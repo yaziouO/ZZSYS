@@ -306,7 +306,6 @@
   .mmg-hint{font-size:13px;color:var(--muted);min-height:18px}
   .mmg-hint.err{color:var(--err)}
   .mmg-hint.ok{color:var(--ok)}
-  .mmg-secret-thumb{width:56px;height:56px;object-fit:cover;border-radius:4px;display:block}
   .extract-gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:6px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
   .extract-gallery::-webkit-scrollbar{display:none}
   .eg-slide{flex:0 0 100%;scroll-snap-align:center;text-align:center;min-width:0}
@@ -639,7 +638,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.50</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.51</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   </header>
@@ -648,12 +647,17 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.50</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.51</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
       <section class="upd-sec">
-        <div class="upd-ver">4.50<em>本次</em></div>
+        <div class="upd-ver">4.51<em>本次</em></div>
+        <div class="upd-line"><span class="upd-tag add">新增</span><span>作战图加主页幻影码开关（默认关，黑底显二维码）；里图 JPG/PNG 并入信息行切换，视频分切改单个成品上限 MB；密度 1/3/5/7 四档、默认 1 位最清晰，拼图/动图/bundle 跟随档位；预览加 💡 白黑底切换（默认白底），精简按钮文案、去长按提示。</span></div>
+        <div class="upd-line"><span class="upd-tag fix">修复</span><span>成品 PNG 紧编码减体积，幻影码估算扣角块；修复保存 JPG 被空链接拦截报 E004；修理解图非视频位深误判，1/5/7 位可剥出。</span></div>
+      </section>
+      <section class="upd-sec">
+        <div class="upd-ver">4.50</div>
         <div class="upd-line"><span class="upd-tag add">新增</span><span>图种式表图、里图信息行各加「还原原图」开关：表图默认长边超 1920 自动缩减，可一键还原原分辨率；里图默认压 JPG 省空间，可一键回 PNG 无损，视频、压缩包等非图片原样直藏。</span></div>
         <div class="upd-line"><span class="upd-tag fix">修复</span><span>成品体积暴涨：不透明 PNG 表图直通原字节、无叠加成品不再重画重存、表图 PNG 紧编码；里图 JPG 质量调到 q95，清晰度与体积更平衡。</span></div>
       </section>
@@ -837,100 +841,63 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 <details id="mmgMainWrap" style="margin-top:10px">
   <summary style="cursor:pointer;font-size:14px;color:var(--text);font-weight:600" style="position:relative;padding-right:42px">作战图（像素隐写）<button type="button" class="zzq" data-q="作战图（像素隐写）：把内容写进像素最低几位，成品还是一张正常图片。
 能藏图片、动图，或一整个视频（视频只能放一个）。
-存储密度 2/5/7 位：档位越高装得越多，表图也越容易看出噪点，解出的视频始终无损。
-纯图片拼图固定按 2 位写入。">?</button></summary>
+存储密度 1/3/5/7 位：档位越低表图越接近原图，档位越高装得越多、噪点越明显；解出的视频/动图始终无损。
+各路径均按所选档位写入。">?</button></summary>
 <div id="mmgBpcCtl" style="margin-top:8px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--card2)">
-    <div style="font-size:12px;color:var(--muted);margin-bottom:6px">存储密度（同一张表图能装多大视频，档位越高容量越大、表图越糊）</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:6px">存储密度</div>
     <div style="display:flex;gap:8px;flex-wrap:nowrap;font-size:12px">
       <div style="flex:1;min-width:0">
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="mmgBpc" value="2" id="mmgBpc2" onchange="mmgDensChg()"> 2位·表图清晰</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="mmgBpc" value="1" id="mmgBpc1" checked onchange="mmgDensChg()"> 1位·最清晰</label>
       </div>
       <div style="flex:1;min-width:0">
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="mmgBpc" value="5" id="mmgBpc5" checked onchange="mmgDensChg()"> 5位·容量×2.5</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="mmgBpc" value="3" id="mmgBpc3" onchange="mmgDensChg()"> 3位·容量×3</label>
       </div>
       <div style="flex:1;min-width:0">
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="mmgBpc" value="7" id="mmgBpc7" onchange="mmgDensChg()"> 7位·容量×3.5</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="mmgBpc" value="5" id="mmgBpc5" onchange="mmgDensChg()"> 5位·容量×5</label>
+      </div>
+      <div style="flex:1;min-width:0">
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="mmgBpc" value="7" id="mmgBpc7" onchange="mmgDensChg()"> 7位·容量×7</label>
       </div>
     </div>
-    <div style="font-size:11px;color:var(--muted);margin-top:4px">选最高档时表图会像噪声，但解出的视频始终无损；藏视频时请勿用表图光棱化。档位对视频与 GIF 动图生效；图片拼图成品固定按 2 位写入。</div>
   </div>
   <div style="display:flex;gap:10px">
     <div class="mmg-drop" id="mmgDropCover" onclick="mmgPick('cover',true)" style="flex:1">
       <div class="t">① 选表图</div><div class="s">点这里选，或拖入</div>
+      <div id="mmgCoverBox" onclick="event.stopPropagation()" style="display:none;flex-direction:column;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)">
+        <div id="mmgCoverList"></div>
+        <div id="mmgCoverNote" style="font-size:12px;color:var(--muted);line-height:1.5;word-break:break-all"></div>
+      </div>
     </div>
     <div class="mmg-drop" id="mmgDropSecrets" onclick="mmgPick('secrets',true)" style="flex:1">
-      <div class="t">② 选里图（多张）</div><div class="s">可一次多选，也可再点这里追加；可藏入图片、动图，或一个视频（视频只能放一个，不能多个视频一起放入）</div>
+      <div class="t">② 选里图（多张）</div><div class="s" id="mmgSecretTip">可一次多选，也可再点这里追加；可藏入图片、动图，或一个视频</div>
+      <div id="mmgSecretList" onclick="event.stopPropagation()" style="text-align:left"></div>
     </div>
   </div>
-  <div id="mmgSecretList" style="margin-top:8px"></div>
+  <div id="mmgCapHint" style="margin-top:8px"></div>
 
 
-  <details style="margin-top:10px">
-    <summary style="cursor:pointer;font-size:13px;color:var(--muted)">里图格式（影响需要多大的表图）</summary>
-    <div class="opt" style="margin-top:6px">
-      <div class="row">
-        <button id="mmgQSlim" class="active" onclick="mmgSetQuality('slim')">省空间 JPEG</button>
-        <button id="mmgQLossless" onclick="mmgSetQuality('lossless')">无损 PNG</button>
-      </div>
-      <div class="note" id="mmgQualityNote">JPEG：体积小 5～10 倍，表图不用很大；还原图肉眼几乎无差。</div>
-    </div>
-  </details>
+  <div id="mmgLimitCtl" style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap">
+    <span style="font-size:12px;color:var(--muted);flex:none">单个成品上限</span>
+    <input id="mmgLimitMB" type="number" min="0" step="0.5" placeholder="留空不切" onchange="mmgLimitChg()" style="width:110px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:12px">
+    <span style="font-size:12px;color:var(--muted);flex:none">MB</span>
+    <button type="button" id="mmgLimitBtn" onclick="mmgLimitToggle()" style="display:inline-flex;align-items:center;gap:5px;width:auto;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--card2);color:var(--muted);font-size:12px;line-height:1.4;cursor:pointer">? 上限说明</button>
+  </div>
+  <div id="mmgLimitBox" style="display:none;font-size:12px;color:var(--muted);line-height:1.7;margin-top:6px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card2)">
+    各平台上限说明：频道 30MB，B站 20MB，贴吧 10MB<br>输入数字会自动切为单图不超过该 MB（按 1MB=1000KB 保守算）。<br>留空则整包装一张，成品可能超过平台上限被压坏；视频被分切后解图时全选会自动合成完整视频，单图也可播放。
+  </div>
 
-  <details id="mmgScaleCtl" style="margin-top:10px">
-    <summary style="cursor:pointer;font-size:13px;color:var(--muted)">表图放大（容量不够时手动加大）</summary>
-    <div class="opt" style="margin-top:6px">
-      <div style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)">
-        自定义
-        <input id="mmgScaleInput" type="number" min="1" step="0.1" value="1" style="width:70px;padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text)">
-        <span>×</span>
-        <button id="mmgScaleBtn" class="btn" style="padding:5px 10px" onclick="mmgApplyScaleInput()">应用</button>
-      </div>
-      <div class="note" id="mmgScaleNote">单张表图容量有上限：手机约可直接嵌入50MB内容，电脑约150MB内容，超过可能导致工具崩溃。</div>
-    </div>
-  </details>
-
-
-  <div id="mmgStrategyCtl" style="display:none;margin-top:8px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--card2)">
-    <div style="font-size:12px;color:var(--muted);margin-bottom:6px">视频嵌入方式</div>
-    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--text)">
-      <input type="radio" name="mmgStrategy" value="orig" id="mmgStrOrig" checked onchange="mmgStrategyChg()"> 原图嵌入（无损，解图剥出即原视频）
+  <div class="gpOptRow" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+    <label id="mmgQrRow" style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);cursor:pointer">
+      <input id="mmgQrOn" type="checkbox" onchange="mmgQrToggle()" style="display:none">
+      <span>主页幻影码</span>
+      <button type="button" class="zzq" data-q="白底看是原图，贴黑底才浮现主页二维码；右下角角落一小块不藏数据" style="position:static;transform:none;flex:none">?</button>
     </label>
   </div>
+
   <div id="mmgPredict" style="display:none;margin-top:8px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--card2);font-size:12px;line-height:1.7;color:var(--text)"></div>
 
 
-  <style>
-    #mmgNoneCtl label, #mmgSegCtl label, #mmgCapCtl label{ color:var(--muted); opacity:.72; transition:color .15s,opacity .15s; font-weight:400; }
-    #mmgNoneCtl label:has(input:checked), #mmgSegCtl label:has(input:checked), #mmgCapCtl label:has(input:checked){ color:var(--text); opacity:1; font-weight:600; }
-  </style>
-  <div id="mmgNoneCtl" style="display:none;margin-top:8px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--card2)">
-    <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer">
-      <input type="radio" name="mmgMode" value="none" id="mmgSegNone" checked onchange="mmgSegModeVis();mmgPredict()"> 不使用分切（整份视频嵌入一张表图）
-    </label>
-  </div>
-  <div id="mmgSegCtl" style="display:none;margin-top:8px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--card2)">
-    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">视频分割藏入多张（大容量分切）</div>
-    <div style="font-size:12px;display:flex;flex-direction:column;gap:6px">
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
-        <input type="radio" name="mmgMode" value="bytes" id="mmgSegModeBytes" onchange="mmgSegModeVis();mmgPredict()"> 按时间切（不可单独播放，但解图时全选即可获得完整视频）
-      </label>
-    </div>
-    <div style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)">
-      每段约
-      <input type="number" id="mmgSegMin" value="1" min="0" max="59" onchange="mmgPredict()" style="width:54px;padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text)" disabled> 分
-      <input type="number" id="mmgSegSec" value="0" min="0" max="59" onchange="mmgPredict()" style="width:54px;padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text)" disabled> 秒
-      <span style="font-size:11px" id="mmgSegModeNote">（点击上方选项启用对应的分切方式）</span>
-    </div>
-  </div>
-
-  
   <div class="hint" id="mmgHint" style="margin-top:8px"></div>
-  <div id="mmgCapCtl" style="display:none;margin-top:8px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--card2)">
-    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">视频分割藏入多张（小容量分切频道用）</div>
-    <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer">
-      <input type="radio" name="mmgMode" value="cap30" id="mmgCap30" onchange="mmgSegModeVis();mmgPredict()"> 单张成品 ≤ 30MB（不可单独播放，但解图时全选即可获得完整视频）
-    </label>
-  </div>
   <div id="mmgMultiFmt" style="display:none;margin-top:8px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--card2)">
     <div style="font-size:12px;color:var(--muted);margin-bottom:8px">多张小图的存储方式</div>
     <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer">
@@ -945,14 +912,14 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
   <div class="result" id="mmgResult" style="display:none;margin-top:12px">
     <div class="box">
-      <img id="mmgPreview" alt="成品预览" style="max-width:100%;border-radius:8px;display:block">
+      <img id="mmgPreview" alt="成品预览" style="max-width:100%;border-radius:8px;display:block;background:#ffffff">
       <div class="cap">这就是成品，外观和表图一模一样，内含多张小图</div>
     </div>
     <div id="mmgSegList" style="display:none;gap:10px;margin-top:10px;flex-wrap:wrap"></div>
-    <div class="save-tip">如果下面按钮点了没反应，就<b>长按上面这张图</b>，选「保存图片 / 存储到相册」</div>
     <div style="display:flex;gap:8px;margin-top:10px" id="mmgDlRow">
-      <a class="mmg-btn mmg-btn-primary" id="mmgDownload" href="#" download="成品.png" style="flex:1;display:inline-flex;align-items:center;justify-content:center">保存成品 PNG（优先长按保存）</a>
-      <a class="mmg-btn" id="mmgDownloadJpg" href="#" download="成品.jpg" onclick="mmgSaveJpg()" style="flex:1;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.09);color:var(--text)">保存为 JPG</a>
+      <a class="mmg-btn mmg-btn-primary" id="mmgDownload" href="#" download="成品.png" style="flex:1;display:inline-flex;align-items:center;justify-content:center">保存成品 PNG</a>
+      <button type="button" class="mmg-btn" id="mmgDownloadJpg" onclick="mmgSaveJpg()" style="flex:1;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.09);color:var(--text);font-family:inherit">保存为 JPG</button>
+      <button type="button" class="mmg-btn mmg-btn-ghost" id="mmgPrevBg" onclick="mmgPrevBgToggle()" title="切换预览背景：白底无痕 / 黑底看码" aria-label="切换预览黑底白底" style="flex:none;padding:9px 14px;font-size:16px;line-height:1">💡</button>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
       <button type="button" class="mmg-btn" id="glowBtn" onclick="glowToggle()">表图光棱化</button>
@@ -5090,82 +5057,120 @@ var mmgSt={cover:null,secrets:[],curPick:null,append:false,quality:'jpeg',scale:
 function mmgEl(id){ return document.getElementById(id); }
 function mmgShowProg(id){ var e=document.getElementById(id); if(e){ e.classList.remove('indet'); e.style.display='block'; var bar=e.querySelector('.bar'); if(bar) bar.style.width='2%'; } }
 function mmgSetProg(id,frac){ var e=document.getElementById(id); if(e){ e.classList.remove('indet'); var bar=e.querySelector('.bar'); if(bar){ var p=Math.max(2,Math.min(100,Math.round(frac*100))); bar.style.width=p+'%'; } } }
-function mmgWriteBits(px,bits,bpc,id,done,base,totalAll){ var bi=0,total=bits.length,pxLen=px.length,j=0,budget=14; function fr(){ var t0=Date.now(); while(j<pxLen){ for(var c2=0;c2<3;c2++){ if(bi>=total)break; var low=0; for(var k=0;k<bpc;k++){ if(bi<total)low|=bits[bi++]<<k; } px[j+c2]=(px[j+c2]&(0xFF<<bpc))|low; } j+=4; if(Date.now()-t0>=budget)break; if(bi>=total)break; } mmgSetProg(id,totalAll?((base+bi)/totalAll):(total?bi/total:1)); if(bi<total){ setTimeout(fr,0); } else { done(); } } fr(); }
+/* ===== 作战图·主页幻影码（复用 gp 固定矩阵与双层合成，默认关） ===== */
+var MMG_QR_ON=false;
+function mmgQrToggle(){ var el=document.getElementById('mmgQrOn'); MMG_QR_ON=!!(el&&el.checked); }
+function mmgMirageRect(w,h){
+  if(!MMG_QR_ON||!GP_QR_ROWS.length) return null;
+  var N=GP_QR_N, R=2, total=N+R*2;
+  var m=Math.round(Math.min(w,h)*0.02)+5;
+  var size=Math.max(96, Math.min(198, Math.round(Math.min(w,h)*0.18)));
+  var cell=Math.floor(size/total); if(cell<1) return null;
+  var q=cell*total;
+  var x=w-m-q, y=h-m-q;
+  if(x<0||y<0) return null;
+  return {w:w,h:h,x:x,y:y,q:q,cell:cell};
+}
+function mmgUsablePx(w,h){ var r=mmgMirageRect(w,h); return w*h-(r?r.q*r.q:0); }
+function mmgApplyMiragePx(px,w,h){
+  var rect=mmgMirageRect(w,h); if(!rect) return null;
+  var N=GP_QR_N,R=2,ix=rect.x,iy=rect.y,iq=rect.q,cell=rect.cell,si=GP_MRG_SI,sc=GP_MRG_SC;
+  var gI=new Float32Array(w*h);
+  var yy,xx,r,c,row,pxx,pyy;
+  for(yy=iy;yy<iy+iq;yy++){ if(yy<0||yy>=h) continue;
+    for(xx=ix;xx<ix+iq;xx++){ if(xx>=0&&xx<w) gI[yy*w+xx]=255; } }
+  for(r=0;r<N;r++){ row=GP_QR_ROWS[r]; if(!row) continue;
+    for(c=0;c<N;c++){ if(row.charAt(c)==='1'){
+      pxx=ix+(c+R)*cell; pyy=iy+(r+R)*cell;
+      for(yy=pyy;yy<pyy+cell;yy++){ if(yy<0||yy>=h) continue;
+        for(xx=pxx;xx<pxx+cell;xx++){ if(xx>=0&&xx<w) gI[yy*w+xx]=0; } }
+    }}}
+  var y,x,o,R,G,B,gC,gi,gc,a,m,crR,crG,crB,outR,outG,outB,rowIn;
+  for(y=0;y<h;y++){
+    rowIn=(y>=iy&&y<iy+iq);
+    for(x=0;x<w;x++){
+      o=(y*w+x)*4;
+      if(!rowIn||x<ix||x>=ix+iq){ px[o+3]=255; continue; }
+      R=px[o]; G=px[o+1]; B=px[o+2];
+      gC=0.299*R+0.587*G+0.114*B;
+      gi=gI[y*w+x]*si; gc=255-(255-gC)*sc;
+      a=(255+gi-gc)/255; if(a<0)a=0; if(a>1)a=1;
+      m=255*a;
+      crR=255-(255-R)*sc; crG=255-(255-G)*sc; crB=255-(255-B)*sc;
+      if(a>1e-3){ outR=(m-255+crR)/a; outG=(m-255+crG)/a; outB=(m-255+crB)/a; }
+      else { outR=crR; outG=crG; outB=crB; }
+      px[o]=outR<0?0:(outR>255?255:outR);
+      px[o+1]=outG<0?0:(outG>255?255:outG);
+      px[o+2]=outB<0?0:(outB>255?255:outB);
+      px[o+3]=m;
+    }
+  }
+  return rect;
+}
+async function mmgEncodePngBlob(cv,w,h){
+  try{ var tight=await gpEncodePngTight(cv,w,h); if(tight&&tight.length) return new Blob([tight],{type:'image/png'}); }catch(e){}
+  var b=await new Promise(function(res){ cv.toBlob(function(x){ res(x); },'image/png'); });
+  if(b) return b;
+  try{ return new Blob([dataUrlToBytes(cv.toDataURL('image/png'))],{type:'image/png'}); }catch(e){ return null; }
+}
+function mmgWriteBits(px,bits,bpc,id,done,base,totalAll,rect){ var bi=0,total=bits.length,pxLen=px.length,j=0,budget=14; var rw=rect?rect.w:0, rx=rect?rect.x:0, ry=rect?rect.y:0, rq=rect?rect.q:0; function inRect(){ if(!rect) return false; var pi=j/4, x=pi%rw, y=(pi/rw)|0; return x>=rx&&x<rx+rq&&y>=ry&&y<ry+rq; } function fr(){ var t0=Date.now(); while(j<pxLen){ if(!inRect()){ for(var c2=0;c2<3;c2++){ if(bi>=total)break; var low=0; for(var k=0;k<bpc;k++){ if(bi<total)low|=bits[bi++]<<k; } px[j+c2]=(px[j+c2]&(0xFF<<bpc))|low; } } j+=4; if(Date.now()-t0>=budget)break; if(bi>=total)break; } mmgSetProg(id,totalAll?((base+bi)/totalAll):(total?bi/total:1)); if(bi<total){ setTimeout(fr,0); } else { done(); } } fr(); }
 function mmgHideProg(id){ var e=document.getElementById(id); if(e){ e.style.display='none'; e.classList.remove('indet'); } }
 function mmgSetMode(m){
   if(mmgEl('mmgTabEmbed')) mmgEl('mmgTabEmbed').classList.add('active');
   if(mmgEl('mmgPaneEmbed')) mmgEl('mmgPaneEmbed').style.display='block';
 }
-function mmgMode(){ var e=document.querySelector('input[name="mmgMode"]:checked'); return e?e.value:''; }
-function mmgStrategy(){ var e=document.querySelector('input[name="mmgStrategy"]:checked'); return e?e.value:'orig'; }
-function mmgStrategyChg(){
-  // 联动：原图嵌入→无损字节细分；降码率2M→默认整段藏进一张表图（仅主动选 cap25/cap30 时按 ≤30MB 分段）
-  var st=mmgStrategy();
-  if(st==='orig'){
-    var m=mmgMode();
-    if(m==='cap25'){ var b=document.getElementById('mmgSegModeBytes'); if(b) b.checked=true; }
-  }
-  mmgSegModeVis(); mmgUpd();
-  mmgPredict();
-}
+function mmgLimitMB(){ var e=mmgEl('mmgLimitMB'); var v=parseFloat(e&&e.value); return (v>0)?v:0; }
+function mmgLimitOn(){ return mmgLimitMB()>0; }
+function mmgMode(){ return mmgLimitOn()?'cap30':'none'; }
+function mmgStrategy(){ return 'orig'; }
+function mmgStrategyChg(){ mmgUpd(); mmgPredict(); }
+function mmgLimitChg(){ mmgUpd(); mmgPredict(); }
+function mmgLimitToggle(){ var b=mmgEl('mmgLimitBox'); if(b) b.style.display=(b.style.display==='none'||!b.style.display)?'block':'none'; }
 function mmgGetBpc(){
   var e=document.querySelector('input[name="mmgBpc"]:checked');
-  var v=e?parseInt(e.value,10):2;
-  return (v===2||v===5||v===7)?v:2;
+  if(!e) throw new Error('请先选择存储密度档位');
+  var v=parseInt(e.value,10);
+  if(v!==1&&v!==3&&v!==5&&v!==7) throw new Error('存储密度档位无效，请重新选择 1/3/5/7 位');
+  return v;
 }
 var mmgPredictBusy=false;
 async function mmgPredict(){
   var el=mmgEl('mmgPredict');
-  var strat=mmgStrategy();
   var hasVideo=(mmgSt.cover&&mmgSt.secrets.length===1&&isVideoSecret(mmgSt.secrets[0]));
   if(!hasVideo){ if(el) el.style.display='none'; return; }
   var cw0=mmgSt.cover.naturalWidth||mmgSt.cover.width||0;
   var ch0=mmgSt.cover.naturalHeight||mmgSt.cover.height||0;
   if(!cw0||!ch0){ if(el) el.style.display='none'; return; }
-  var baseCap=cw0*ch0*3*mmgGetBpc()/8;              // 每像素按所选 bpc 存数据
-  var bytesToFit, label, segNote='', capScale=0;
+  var baseCap=mmgUsablePx(cw0,ch0)*3*mmgGetBpc()/8;              // 每像素按所选 bpc 存数据
+  var bytesToFit, label, segNote='', capScale=0, vlen=0;
   {
     try{
-      var vlen=await fetch(mmgSt.secrets[0].src).then(function(r){return r.arrayBuffer();}).then(function(a){return a.byteLength;});
-      var mMode=mmgMode();
-      if(mMode==='bytes'){
-        // 按时间切：按每段字节估算表图放大倍数（刚好装下该段）
-        var mn=parseInt(mmgEl('mmgSegMin').value||'0',10); if(isNaN(mn)) mn=0;
-        var sc=parseInt(mmgEl('mmgSegSec').value||'10',10); if(isNaN(sc)) sc=10;
-        var segDur=mn*60+sc; if(segDur<1) segDur=10;
-        var dur=await mmgProbeDuration(mmgSt.secrets[0].src);
-        var segCnt=dur>0?Math.max(1,Math.ceil(dur/segDur)):1;
-        bytesToFit=Math.ceil(vlen/segCnt);
-        label='按时间切·每段约 <b>'+(bytesToFit/1048576).toFixed(1)+' MB</b>（无损原视频分 '+segCnt+' 段）';
-      } else if(mMode==='cap30'){
-        // ≤30MB：用 mmgFit30Scale 逼近 30MB 的实际放大倍率（输入框/预测跟随）
-        bytesToFit=vlen;
-        var cap30F=await mmgFit30Scale(cw0,ch0,mmgSt.cover,function(cwT,chT){
+      vlen=await fetch(mmgSt.secrets[0].src).then(function(r){return r.arrayBuffer();}).then(function(a){return a.byteLength;});
+      if(mmgLimitOn()){
+        var limMB=mmgLimitMB();
+        var f30=await mmgFit30Scale(cw0,ch0,mmgSt.cover,function(cwT,chT){
           return new Promise(function(rs){
-            var per=Math.floor(cwT*chT*3*mmgGetBpc()/8)-11;
+            var per=Math.floor(mmgUsablePx(cwT,chT)*3*mmgGetBpc()/8)-11;
             rs(new Uint8Array(Math.max(1,Math.min(vlen,per))));
           });
-        });
-        capScale=Math.min(cap30F,10);
-        label='≤30MB·表图放大至 <b>'+capScale.toFixed(1)+'×</b>（每张成品逼近 30MB，随表图容量自动分多张）';
+        },true);
+        capScale=f30;
+        label='上限 '+limMB+'MB·表图放大至 <b>'+capScale.toFixed(1)+'×</b>（每张成品逼近 '+limMB+'MB，随表图容量自动分多张）';
+        bytesToFit=vlen;
       } else {
         bytesToFit=vlen;
         label='整份视频约 <b>'+(vlen/1048576).toFixed(1)+' MB</b>（无损原视频）';
-        segNote='（若需 >10× 仍装不下，将自动分段多张）';
+        segNote='（整份一张；表图放大后仍装不下会提示换更大表图或压缩视频，不再自动拆多张）';
       }
     }catch(e){ if(el) el.style.display='none'; return; }
   }
   var needScale=Math.sqrt(bytesToFit/Math.max(1,baseCap));
-  var applyScale=capScale>0?capScale:Math.max(1,Math.min(needScale,10));
-  var effScale=(mmgMode()==='bytes'||mmgMode()==='cap30')?applyScale:Math.max(applyScale, mmgSt.scale||1);
+  var applyScale=capScale>0?capScale:Math.max(1,needScale);
+  var effScale=mmgLimitOn()?applyScale:Math.max(applyScale, mmgSt.scale||1);
   // 预测成品保存后大小：放大表图PNG + 嵌入数据×1.7（实测膨胀约1.6，留余量，只往大不往小）
   var estText='';
   try{
-    var mMode=mmgMode(), estMB, estSeg;
-    if(mMode==='cap30'){
-      // ≤30MB 选项不再预估成品MB（每张逼近30MB，无预估意义）
-      estText='';
-    } else {
+    if(!mmgLimitOn()){
       var fScale=applyScale;
       var fw=Math.max(1,Math.round(cw0*fScale)), fh=Math.max(1,Math.round(ch0*fScale));
       var baseSize=await new Promise(function(rs){
@@ -5175,75 +5180,35 @@ async function mmgPredict(){
           c.toBlob(function(b){ rs(b?b.size:0); },'image/png');
         }catch(e){ rs(0); }
       });
-      if(mMode==='bytes'){ estSeg=segCnt||1; var perD=Math.ceil(vlen/estSeg); estMB=estSeg*(baseSize+perD*1.7)/1048576; }
-      else { estSeg=1; estMB=(baseSize+vlen*1.7)/1048576; }
-      estText='<br>成品保存后预估约 <b>'+estMB.toFixed(1)+' MB</b>（每张表图约 '+((estMB/estSeg).toFixed(1))+' MB）';
+      var estMB=(baseSize+vlen*1.7)/1048576;
+      estText='<br>成品保存后预估约 <b>'+estMB.toFixed(1)+' MB</b>';
     }
   }catch(e){ estText=''; }
   if(el){
     el.style.display='block';
-    el.innerHTML=label
+    el.innerHTML=label+segNote
       +'<br>需放大表图至 <b>'+(effScale.toFixed(1))+'×</b>（基础 '+cw0+'×'+ch0+'，基础容量约 '+(baseCap/1048576).toFixed(1)+' MB）'
       +estText;
   }
-  // 自动打开放大功能并应用推荐倍数
+  // 内部记录推荐倍率（已无手动放大控件，不再回写输入框）
   if(!mmgPredictBusy && Math.abs((mmgSt.scale||1)-applyScale)>0.01){
     mmgPredictBusy=true;
-    var sc=mmgEl('mmgScaleCtl'); if(sc) sc.open=true;
-    var inp=mmgEl('mmgScaleInput'); if(inp) inp.value=applyScale.toFixed(1);
-    mmgSetScale(Math.max(1,Math.ceil(applyScale*10)/10));
+    mmgSetScale(Math.max(0.25,Math.ceil(applyScale*10)/10));
     mmgPredictBusy=false;
   }
 }
-function mmgSegOpen(){ return mmgMode()==='bytes'; }
-function mmgSegModeVis(){
-  var m=mmgMode();
-  var note=mmgEl('mmgSegModeNote');
-  if(note){
-    if(m==='none') note.textContent='（不使用分切：整份视频嵌入一张表图）';
-    else if(m==='bytes') note.textContent='（按时间切：解图时全选即可拼回完整视频）';
-    else if(m==='cap30') note.textContent='（单张成品≤30MB：不可单独播放，但解图时全选即可获得完整视频）';
-    else note.textContent='（点击上方选项启用对应的分切方式）';
-  }
-  var segIn=(m==='bytes');
-  ['mmgSegMin','mmgSegSec'].forEach(function(id){ var e=mmgEl(id); if(e){ e.disabled=!segIn; e.style.opacity=segIn?'1':'.5'; } });
-}
+function mmgSegOpen(){ return false; }
+function mmgSegModeVis(){}
 function mmgIsMobile(){
   return /Mobi|Android|iPhone|iPad|iPod|Phone|Opera Mini/i.test(navigator.userAgent) || (navigator.maxTouchPoints&&navigator.maxTouchPoints>1&&window.innerWidth<768);
 }
 function mmgSetScale(s){
   mmgSt.scale=s;
-  [['mmgS1',1],['mmgS2',2],['mmgS3',3],['mmgS5',5]].forEach(function(p){
-    var el=mmgEl(p[0]); if(el) el.classList.toggle('active',mmgSt.scale===p[1]);
-  });
-  var inp=mmgEl('mmgScaleInput'); if(inp) inp.value=s;
-  var note=mmgEl('mmgScaleNote');
-  var isMobile=mmgIsMobile();
-  var cap=isMobile?50000000:150000000;
-  var capMsg='单张表图容量有上限：手机约可直接嵌入50MB内容，电脑约150MB内容，超过可能导致工具崩溃。';
-  if(mmgSt.cover){
-    var cw0=mmgSt.cover.naturalWidth||mmgSt.cover.width||0, ch0=mmgSt.cover.naturalHeight||mmgSt.cover.height||0;
-    if(cw0&&ch0){
-      var memCap=Math.floor(cw0*ch0*s*s*6/8);
-      var capMB=Math.round(memCap/1000000);
-      capMsg+='（当前约 '+capMB+'MB，上限'+(isMobile?'手机 50MB':'电脑 150MB')+'）'+(memCap>cap?('，已超过上限，可能导致崩溃'):'');
-    }
-  }
-  if(note) note.textContent=capMsg;
   if(mmgSt.secrets.length) mmgRenderSecrets();
   mmgUpd();
 }
-function mmgApplyScaleInput(){
-  var inp=mmgEl('mmgScaleInput'); var v=parseFloat(inp&&inp.value);
-  if(isNaN(v)||!(v>=1)){ mmgHint('mmgHint','倍率需为 ≥1 的数字','err'); return; }
-  mmgSetScale(v);
-}
-function mmgSetQuality(mode){
-  mmgSt.quality=(mode==='lossless')?'png':'jpeg';
-  var slim=mmgEl('mmgQSlim'), loss=mmgEl('mmgQLossless'), note=mmgEl('mmgQualityNote');
-  if(slim) slim.classList.toggle('active',mmgSt.quality==='jpeg');
-  if(loss) loss.classList.toggle('active',mmgSt.quality==='png');
-  if(note) note.textContent=(mmgSt.quality==='jpeg')?'JPEG：体积小 5～10 倍，表图不用很大；还原图肉眼几乎无差。':'PNG：无损保真，体积更大，需要更大的表图。';
+function mmgSecFmtToggle(){
+  mmgSt.quality=(mmgSt.quality==='png')?'jpeg':'png';
   try{ mmgRenderSecrets(); }catch(e){}
 }
 function mmgPick(t,append){ mmgSt.curPick=t; mmgSt.append=!!append; var f=mmgEl('mmgFile'); f.value=''; f.click(); }
@@ -5281,42 +5246,63 @@ function mmgErrAppend(id,msg){
 }
 function mmgUpd(){
   mmgEl('mmgEmbedBtn').disabled=!(mmgSt.cover&&mmgSt.secrets.length>0);
-  var seg=mmgEl('mmgSegCtl');
-  var cap=mmgEl('mmgCapCtl');
-  var strat=mmgEl('mmgStrategyCtl');
-  var none=mmgEl('mmgNoneCtl');
   var show=(mmgSt.secrets.length===1 && isVideoSecret(mmgSt.secrets[0]));
-  if(seg) seg.style.display=show?'block':'none';
-  if(cap) cap.style.display=show?'block':'none';
-  if(strat) strat.style.display=show?'block':'none';
-  if(none) none.style.display=show?'block':'none';
   var fmt=mmgEl('mmgMultiFmt');
   if(fmt) fmt.style.display=(!show && mmgSt.secrets.length>1)?'block':'none';
-  mmgSegModeVis();
 }
 function mmgFmtChg(){
   mmgSt.singleImg = !!(mmgEl('mmgFmtSingle') && mmgEl('mmgFmtSingle').checked);
 }
 function mmgRenderDrop(id,img){
   var e=mmgEl(id); e.classList.add('has-img');
-  e.innerHTML='<img src="'+img.src+'" alt="" style="max-width:100%;max-height:170px;border-radius:8px;display:block;margin:0 auto"><div class="t">已选：'+img.width+'×'+img.height+'</div>';
+  var w=img.naturalWidth||img.width||0, h=img.naturalHeight||img.height||0;
+  var nm=img._name||'表图', sz=img._size||0;
+  var box=mmgEl('mmgCoverBox');
+  if(box){
+    box.style.display='flex';
+    mmgEl('mmgCoverList').innerHTML='<div style="position:relative;width:38px" title="'+gpEsc(nm)+'（'+gpFmt(sz)+'）">'
+      +'<div style="width:38px;height:38px;border-radius:7px;overflow:hidden;border:1px solid var(--border);background:var(--card2)"><img src="'+img.src+'" style="width:100%;height:100%;object-fit:cover;display:block"></div>'
+      +'<div style="position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:#e2603f;color:#fff;font-size:11px;line-height:15px;text-align:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.4);user-select:none" title="移除" onclick="mmgDelCover()">×</div>'
+      +'<div style="font-size:10px;color:var(--muted);margin-top:3px;text-align:center;white-space:nowrap">'+gpFmt(sz)+'</div>'
+      +'</div>';
+    mmgEl('mmgCoverNote').innerHTML=w+'×'+h+(sz>0?(' · '+gpFmt(sz)):'');
+  }
+}
+function mmgDelCover(){
+  mmgSt.cover=null;
+  var e=mmgEl('mmgDropCover'); if(e) e.classList.remove('has-img');
+  var box=mmgEl('mmgCoverBox'); if(box){ box.style.display='none'; mmgEl('mmgCoverList').innerHTML=''; mmgEl('mmgCoverNote').innerHTML=''; }
+  mmgUpd(); mmgPredict(); mmgRenderSecrets();
 }
 function mmgRenderSecrets(){
   var box=mmgEl('mmgSecretList');
-  if(!mmgSt.secrets.length){ box.innerHTML=''; return; }
-  var h='<div style="font-size:13px;color:var(--muted)">已选 '+mmgSt.secrets.length+' 张：</div>';
-  var cap=mmgCapacityHint();
-  if(cap) h+='<div style="font-size:12px;margin-top:5px;line-height:1.4">'+cap+'</div>';
-  h+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">';
+  var tip=mmgEl('mmgSecretTip');
+  var capBox=mmgEl('mmgCapHint');
+  if(!mmgSt.secrets.length){ box.innerHTML=''; if(tip) tip.style.display=''; if(capBox) capBox.innerHTML=''; return; }
+  if(tip) tip.style.display='none';
+  if(capBox){ var cap=mmgCapacityHint(); capBox.innerHTML=cap?('<div style="font-size:12px;line-height:1.4">'+cap+'</div>'):''; }
+  var h='';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:8px;row-gap:10px;padding:8px 2px 2px">';
   for(var i=0;i<mmgSt.secrets.length;i++){
-    h+='<div style="position:relative;width:56px;height:56px">'
-      +(mmgSt.secrets[i]._isVideo
-        ?'<div class="mmg-secret-thumb" style="display:flex;align-items:center;justify-content:center;background:var(--card2);color:var(--text);font-size:11px;padding:4px;text-align:center;word-break:break-all">视频<br>'+(mmgSt.secrets[i]._name||'')+'</div>'
-        :'<img src="'+mmgSt.secrets[i].src+'" class="mmg-secret-thumb" alt="'+(i+1)+'">')
-      +'<button type="button" onclick="mmgDel('+i+')" title="删除这张" style="position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;border:0;background:#e06c5b;color:#fff;font-size:13px;line-height:20px;cursor:pointer;padding:0;text-align:center">×</button>'
+    var s=mmgSt.secrets[i], sz=s._size||0, nm=s._name||(i+1);
+    var idt=s._isVideo
+      ?'<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2a2f3a,#1b1f27);color:#e0c06b;font-size:8px;letter-spacing:.5px;text-align:center;padding:2px;word-break:break-all">视频</div>'
+      :'<img src="'+s.src+'" style="width:100%;height:100%;object-fit:cover;display:block">';
+    h+='<div style="position:relative;width:38px" title="'+gpEsc(nm)+'（'+gpFmt(sz)+'）">'
+      +'<div style="width:38px;height:38px;border-radius:7px;overflow:hidden;border:1px solid var(--border);background:var(--card2)">'+idt+'</div>'
+      +'<div style="position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:#e2603f;color:#fff;font-size:11px;line-height:15px;text-align:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.4);user-select:none" title="移除" onclick="mmgDel('+i+')">×</div>'
+      +'<div style="font-size:10px;color:var(--muted);margin-top:3px;text-align:center;white-space:nowrap">'+gpFmt(sz)+'</div>'
       +'</div>';
   }
-  h+='</div>'; box.innerHTML=h;
+  h+='</div>';
+  var total=0; for(var k=0;k<mmgSt.secrets.length;k++){ total+=(mmgSt.secrets[k]._size||0); }
+  var isPng=mmgSt.quality==='png';
+  var secLabel=isPng?'还原原图 ✓':'还原原图';
+  var secTail=isPng?' · <span style="color:var(--muted)">无损 PNG</span>':'';
+  var secTip=isPng?'当前为 PNG 无损打包；点此压成 JPG 省空间':'当前图片里图已压成 JPG（省空间）；点此还原为 PNG 无损打包，透明底保留';
+  h+='<div class="note" style="margin-top:8px">共 '+mmgSt.secrets.length+' 个 · 合计 '+(total>0?gpFmt(total):'—')
+    +' · <span style="cursor:pointer;color:var(--accent)" title="'+secTip+'" onclick="mmgSecFmtToggle()">'+secLabel+'</span>'+secTail+'</div>';
+  box.innerHTML=h;
   try{ mmgEnsureEst(); }catch(e){}
 }
 var _mmgEstBusy=false;
@@ -5364,7 +5350,7 @@ function mmgCapacityHint(){
   var cv=mmgSt.cover, cn=mmgSt.secrets.length;
   if(!cv||!cn) return '';
   if(cv._isGif && cv._gf){
-    var kvG={2:1,5:2,7:3};
+    var kvG={1:1,3:2,5:3,7:3};
     var bv=mmgGetBpc(), bits=kvG[bv]||2, capNow=cv._gf.cap[''+bits]||0;
     var qNow=(mmgSt.quality==='png'?'png':'jpeg'), Sg=mmgEstS();
     var need=0, unk=0;
@@ -5376,7 +5362,7 @@ function mmgCapacityHint(){
       else { unk++; }
     }
     var pct=capNow>0?Math.round(need/capNow*100):0;
-    var ds=cv._gf.ds, tierTxt='2位 '+Math.floor(ds[0]/1024)+' / 5位 '+Math.floor(ds[1]/1024)+' / 7位 '+Math.floor(ds[2]/1024)+' KB';
+    var ds=cv._gf.ds, tierTxt='低档 '+Math.floor(ds[0]/1024)+' / 中档 '+Math.floor(ds[1]/1024)+' / 高档 '+Math.floor(ds[2]/1024)+' KB';
     var col='#5bd08a';
     var head='GIF 成品当前 '+bv+' 位档容量 ≈ '+Math.floor(capNow/1024)+' KB（'+tierTxt+'）';
     var fmtName=(qNow==='png'?'PNG 无损':'JPEG 压缩');
@@ -5394,11 +5380,12 @@ function mmgCapacityHint(){
   if(cn===1 && isGifSecret(mmgSt.secrets[0])) return mmgSingleFileHint(cv,mmgSt.secrets[0],'GIF');
   if(cn===1 && isWebpSecret(mmgSt.secrets[0])) return mmgSingleFileHint(cv,mmgSt.secrets[0],'WebP 动图');
   if(cn===1 && isVideoSecret(mmgSt.secrets[0])) return mmgSingleFileHint(cv,mmgSt.secrets[0],'视频');
+  var bpc=mmgGetBpc();
   var cw=cv.naturalWidth||cv.width, ch=cv.naturalHeight||cv.height;
   if(!cw||!ch) return '请先选好表图，才能实时估算容量';
   var scale=mmgSt.scale||1;
   cw=Math.round(cw*scale); ch=Math.round(ch*scale);
-  var availBytes=Math.floor(cw*ch*3*2/8)-12;
+  var availBytes=Math.floor(mmgUsablePx(cw,ch)*3*bpc/8)-12;
   if(availBytes<=0) return '表图容量不足，请换更大的表图';
   var kv=mmgSt.quality==='png'?0.6:0.08; // 预览估算：JPEG 按照片实际压缩比，提示倍率更贴近实际
   var sumRatio=0, maxH=0;
@@ -5429,7 +5416,6 @@ function mmgCapacityHint(){
     col='#5bd08a';
     txt='<span style="color:var(--muted)">容量不足：生成时会自动放大表图至 '+needScale+'×，直接点生成即可。</span>';
   }
-  if(mmgGetBpc()!==2){ txt+=' <span style="color:var(--muted);font-size:11px">（图片拼图成品固定按 2 位写入，2/5/7 位只作用于视频与 GIF 动图；这里的占用仍按 2 位算）</span>'; }
   var batt='<svg width="16" height="26" viewBox="0 0 16 26" style="flex:none">'
     +'<rect x="2" y="1.5" width="11" height="22" rx="2.5" fill="none" stroke="'+col+'" stroke-width="1.3"/>'
     +'<rect x="5.4" y="0" width="4.2" height="2.2" rx="1" fill="'+col+'"/>'
@@ -5438,7 +5424,7 @@ function mmgCapacityHint(){
   return '<span style="display:inline-flex;align-items:center;gap:7px">'+batt+txt+'</span>';
 }
 // 降码率2M 模式下的容量提示：按降码率段大小估算，而非整份原视频
-function mmgCap30Enabled(){ return mmgMode()==='cap30'; }
+function mmgCap30Enabled(){ return mmgLimitOn(); }
 // 保存所有成品：手机和电脑统一逐个依次保存（一次只触发 1 张，带进度，浏览器只需同意一次多文件下载即全部保存；避免一次点多个大 dataURL 把浏览器卡死）
 
 /* 从 OPFS 逐段读出成品，分块直传给原生落相册（不占 JS 内存） */
@@ -5560,14 +5546,15 @@ function mmgRebuildSegsFrom(fromIdx, imgs){
     else { pbytes=payload; }
     if(!pbytes || !pbytes.length){ await step(i+1); return; }
     var coverIm=imgs[i-fromIdx]; // 一张表图只对应一段
-    var bits=bytesToBits(pbytes,2);
+    var rbpc=meta.bpc||2; var bits=bytesToBits(pbytes,rbpc);
     var c=document.createElement('canvas'); c.width=meta.cw; c.height=meta.ch;
     var cx=c.getContext('2d'); cx.drawImage(coverIm,0,0,meta.cw,meta.ch);
     var d=cx.getImageData(0,0,meta.cw,meta.ch); var px=d.data;
-    mmgWriteBits(px,bits,2,'mmgEmbedProg',function(){
+    var rect=mmgApplyMiragePx(px,meta.cw,meta.ch);
+    mmgWriteBits(px,bits,rbpc,'mmgEmbedProg',async function(){
       cx.putImageData(d,0,0);
-      c.toBlob(function(blob){
-        if(!blob){ try{ blob=new Blob([dataUrlToBytes(c.toDataURL('image/png'))],{type:'image/png'}); }catch(err){ return; } }
+      var blob=await mmgEncodePngBlob(c,meta.cw,meta.ch);
+      if(!blob) return;
         var fr=new FileReader(); fr.onload=function(){
           var url=fr.result;
           var segList=mmgEl('mmgSegList');
@@ -5590,48 +5577,130 @@ function mmgRebuildSegsFrom(fromIdx, imgs){
           if(i===fromIdx){ _rawResult=url; _rawImg=null; }
           (async()=>{ await step(i+1); })();
         }; fr.readAsDataURL(blob);
-      },'image/png');
     });
   })(fromIdx);
 }
 // 单张成品≤30MB 的放大倍率：快速探针校准。
 // 成品PNG ≈ 该尺寸纯表图PNG + 嵌入数据字节×1.7（实测数据膨胀系数约1.6，留余量）。
-// 探针只编码纯表图一次，速度快；倍增+二分找最大 ≤30MB 的放大倍数（分片最少、每张饱满）
-// builder(cw,ch) 返回 Promise<Uint8Array(字节)> = 该表图尺寸下第0张要嵌入的 payload（用于算数据字节数）
-async function mmgFit30Scale(cw0,ch0,reloaded,builder){
-  var cap30=30*1048576;
-  if(!mmgCap30Enabled() && !mmgSegOpen()) return 1;
-  function probe(s){
-    return new Promise(function(rs){
+// 探针在候选倍率下真实写位 + 紧编码测成品真实体积，再二分找最大 ≤上限 的倍率（分片最少、每张饱满、逼近上限）
+// builder(cw,ch) 返回 Promise<Uint8Array(字节)> = 该表图尺寸下第0张要嵌入的 payload（容量不可行返回 null）
+async function mmgFit30Scale(cw0,ch0,reloaded,builder,preferLarge){
+  if(!mmgLimitOn()) return 1;
+  var bpcProbe=mmgGetBpc();
+  var MIN_S=0.25, SAFE=1.05; // 外推安全系数，往大估保证不超限
+  var BITS_PER_PX=3*bpcProbe;
+  function writtenPxOf(px,payLen){ return Math.min(px, Math.floor((payLen*8)/BITS_PER_PX)); }
+  // 取 builder payload（判容量可行 + 段长），不编码
+  function probeOk(s){
+    return (async function(){
       var cw=Math.max(1,Math.round(cw0*s)), ch=Math.max(1,Math.round(ch0*s));
-      var c=document.createElement('canvas'); c.width=cw; c.height=ch;
-      var cx=c.getContext('2d'); cx.drawImage(reloaded,0,0,cw,ch);
-      c.toBlob(function(b){
-        var base=b?b.size:0;
-        builder(cw,ch).then(function(payload){
-          if(!payload){ rs(999*1048576); return; }
-          rs(base+payload.length*1.7);
-        });
-      },'image/png');
-    });
+      var payload=await builder(cw,ch);
+      return {ok:!!payload, payLen:payload?payload.length:0};
+    })();
   }
-  // 倍增找上界（大步长），记录最后一个 ≤30MB 的倍率
-  var good=-1, bad=-1, s=1;
-  for(var i=0;i<14;i++){
-    var sz=await probe(s);
-    if(sz<=cap30){ good=s; s*=1.3; if(s>10){ bad=s; break; } }
-    else { bad=s; break; }
+  // 真编码：仅基准倍率调用一次；payload 传 null 出纯表图（低熵），传字节则写位（高熵）
+  async function encodeReal(s,payload){
+    var cw=Math.max(1,Math.round(cw0*s)), ch=Math.max(1,Math.round(ch0*s));
+    var c=document.createElement('canvas'); c.width=cw; c.height=ch;
+    var cx=c.getContext('2d'); cx.drawImage(reloaded,0,0,cw,ch);
+    if(payload){
+      var d=cx.getImageData(0,0,cw,ch); var px=d.data;
+      var rect=mmgApplyMiragePx(px,cw,ch);
+      var bits=bytesToBits(payload,bpcProbe);
+      var bi=0, rw=rect?rect.w:0, rx=rect?rect.x:0, ry=rect?rect.y:0, rq=rect?rect.q:0;
+      for(var j=0;j<px.length;j+=4){
+        var pi=j/4, xx=pi%rw, yy=(pi/rw)|0;
+        if(rect && (xx<rx||xx>=rx+rq||yy<ry||yy>=ry+rq)) continue;
+        for(var cc=0;cc<3;cc++){
+          if(bi>=bits.length) break;
+          var low=0;
+          for(var k=0;k<bpcProbe;k++){ if(bi<bits.length) low|=bits[bi++]<<k; }
+          px[j+cc]=(px[j+cc]&(0xFF<<bpcProbe))|low;
+        }
+      }
+      cx.putImageData(d,0,0);
+    }
+    var tight=null;
+    try{ tight=await gpEncodePngTight(c,cw,ch); }catch(e){ tight=null; }
+    return {ok:true, size:tight?tight.length:0, px:cw*ch};
   }
-  if(good<0) return 1;
-  if(bad<0) return good;
-  // 二分逼近，找最大 ≤30MB 的倍率
-  var lo=good, hi=bad;
-  for(var j=0;j<10;j++){
-    var mid=(lo+hi)/2;
-    var szm=await probe(mid);
-    if(szm<=cap30) lo=mid; else hi=mid;
+  // 基准标定的两类每像素系数：低熵表图像素 / 高熵写位像素
+  var coverPerPx=0, dataPerPx=0;
+  function estSize(s,payLen){
+    var px=Math.max(1,Math.round(cw0*s))*Math.max(1,Math.round(ch0*s));
+    if(!dataPerPx && !coverPerPx) return px*3; // 兜底：高熵 raw RGB3 字节上限往大估
+    var wp=writtenPxOf(px,payLen||0), ip=px-wp;
+    return (wp*dataPerPx + ip*coverPerPx)*SAFE;
   }
-  return Math.max(1,lo);
+  // 临界倍率真编码测真实体积（仅少数几个倍率调用，避免大文件反复编码）
+  async function realSize(s){
+    var cw=Math.max(1,Math.round(cw0*s)), ch=Math.max(1,Math.round(ch0*s));
+    var payload=await builder(cw,ch);
+    if(!payload) return {ok:false,size:0};
+    var r=await encodeReal(s,payload);
+    return {ok:r.ok, size:r.size};
+  }
+  // 容量可行性随倍率单调（越大越装得下）；只在「容量可行」的倍率里选，绝不返回装不下的倍率
+  var hi=1, pHi=await probeOk(1);
+  while(!pHi.ok && hi<128){ hi*=2; pHi=await probeOk(hi); }
+  if(!pHi.ok) return hi;
+  var lo=MIN_S, okMin=hi;
+  var pMin=await probeOk(MIN_S);
+  if(pMin.ok){ okMin=MIN_S; }
+  else {
+    for(var j=0;j<12;j++){
+      var mid=(lo+hi)/2;
+      var pm=await probeOk(mid);
+      if(pm.ok){ hi=mid; okMin=mid; } else { lo=mid; }
+    }
+  }
+  // 1× 基准标定：纯表图体积 + 写位体积，分别得出低熵/高熵每像素系数（canvas 小、编码快）
+  var baseS=Math.max(1,okMin);
+  var cwB=Math.max(1,Math.round(cw0*baseS)), chB=Math.max(1,Math.round(ch0*baseS));
+  var payloadB=await builder(cwB,chB);
+  if(payloadB){
+    var cov=await encodeReal(baseS,null);
+    var real=await encodeReal(baseS,payloadB);
+    var px0=cov.px, wp0=writtenPxOf(px0,payloadB.length);
+    coverPerPx=cov.size/px0;
+    dataPerPx=Math.max(0,(real.size-cov.size)/Math.max(1,wp0));
+  }
+  if(!preferLarge){
+    // 拼图/GIF 整包：取容量够用的最小倍率，避免把表图无谓放大拖慢写位与编码
+    return Math.max(MIN_S, okMin);
+  }
+  // 视频/bundle 分片：在可行且成品≤上限的区间内取最大倍率，单张装得更多、分片数最少
+  var capBytes=mmgLimitMB()*1048576*0.99; // 留 1% 余量，外推再乘安全系数，仅防编码波动/平台二次压缩超限
+  // 第一步：纯预估倍增找超上限上界，二分缩出候选倍率（不编码，快）
+  var hiL=hi;
+  while(hiL<128){ var pL=await probeOk(hiL); if(!pL.ok || estSize(hiL,pL.payLen)>capBytes) break; hiL*=2; }
+  var lo2=okMin, good=okMin;
+  for(var k=0;k<12;k++){
+    var m2=(lo2+hiL)/2;
+    var pm2=await probeOk(m2);
+    if(pm2.ok && estSize(m2,pm2.payLen)<=capBytes){ good=m2; lo2=m2; } else { hiL=m2; }
+  }
+  // 第二步：临界真编码校验。预估偏保守时向上探到最大可行；预估偏大超限时向下二分收回
+  var rg=await realSize(good);
+  if(rg.ok && rg.size>capBytes){
+    var loR=okMin, hiR=good, goodR=okMin;
+    for(var k=0;k<4;k++){
+      var mR=(loR+hiR)/2;
+      var rm=await realSize(mR);
+      if(rm.ok && rm.size<=capBytes){ goodR=mR; loR=mR; } else { hiR=mR; }
+    }
+    good=goodR;
+  } else if(rg.ok){
+    var up=good;
+    for(var k=0;k<4;k++){
+      var nx=Math.min(128, up*1.2);
+      if(nx<=up*1.01) break;
+      var rn=await realSize(nx);
+      if(rn.ok && rn.size<=capBytes){ up=nx; } else { break; }
+    }
+    good=up;
+  }
+  return Math.max(MIN_S, good);
 }
 function mmgLoad(file, cb){
   function done(){ if(cb) try{ cb(); }catch(e){} }
@@ -5646,7 +5715,7 @@ function mmgLoad(file, cb){
   var u=URL.createObjectURL(file); var img=new Image();
   img.onload=function(){
     if(mmgSt.curPick==='cover'){
-      img._name=file.name; img._isGif=(file.type==='image/gif'||/\.gif$/i.test(file.name));
+      img._name=file.name; img._size=file.size||0; img._isGif=(file.type==='image/gif'||/\.gif$/i.test(file.name));
       mmgSt.cover=img; mmgRenderDrop('mmgDropCover',img); mmgUpd(); mmgPredict();
       if(img._isGif && typeof gfParse==='function'){
         try{
@@ -5694,7 +5763,7 @@ mmgEl('mmgFile').addEventListener('change',function(){
       this.value=''; return;
     }
   }
-  if(mmgSt.curPick==='secrets'&&!mmgSt.append){ mmgSt.secrets=[]; mmgEl('mmgSecretList').innerHTML=''; }
+  if(mmgSt.curPick==='secrets'&&!mmgSt.append){ mmgSt.secrets=[]; var _b=mmgEl('mmgSecretList'); if(_b)_b.innerHTML=''; var _t=mmgEl('mmgSecretTip'); if(_t)_t.style.display=''; }
   if(mmgSt.curPick==='secrets'){ mmgLoadSeq(fs); } else { for(var i=0;i<fs.length;i++) mmgLoad(fs[i]); }
 });
 function mmgBindDrop(id,t){
@@ -5704,7 +5773,7 @@ function mmgBindDrop(id,t){
   e.addEventListener('drop',function(x){
     x.preventDefault();e.classList.remove('drag-over');
     var fs=x.dataTransfer&&x.dataTransfer.files; if(!fs||!fs.length)return;
-    if(t==='secrets'&&!mmgSt.append){ mmgSt.secrets=[]; mmgEl('mmgSecretList').innerHTML=''; }
+    if(t==='secrets'&&!mmgSt.append){ mmgSt.secrets=[]; var _b2=mmgEl('mmgSecretList'); if(_b2)_b2.innerHTML=''; var _t2=mmgEl('mmgSecretTip'); if(_t2)_t2.style.display=''; }
     mmgSt.curPick=t; if(t==='secrets'){ mmgLoadSeq(fs); } else { for(var i=0;i<fs.length;i++) mmgLoad(fs[i]); }
   });
 }
@@ -5790,13 +5859,14 @@ function isGifSecret(img){ return !!(img && (img._isGif || (img.src && img.src.i
 function isVideoSecret(sec){ return !!(sec && sec._isVideo); }
 function isWebpSecret(sec){ return !!(sec && sec._isWebp); }
 function mmgSingleFileHint(cv, sec, kind){
+  var bpc=mmgGetBpc();
   var sc=mmgSt.scale||1;
   var cwg=cv.naturalWidth*sc, chg=cv.naturalHeight*sc;
-  var avail=Math.floor(cwg*chg*3*2/8)-9;
+  var avail=Math.floor(cwg*chg*3*bpc/8)-9;
   var need=sec&&sec._size?sec._size:0;
   if(need&&need>avail){
     var cw0=cv.naturalWidth||cv.width, ch0=cv.naturalHeight||cv.height;
-    var k=Math.ceil(Math.sqrt((need+9)*8/(cw0*ch0*6))*10)/10;
+    var k=Math.ceil(Math.sqrt((need+9)*8/(mmgUsablePx(cw0,ch0)*3*bpc))*10)/10;
     if(k<sc)k=sc;
     return '<span style="color:var(--ok)">'+kind+' 需 '+need+' 字节，当前 '+sc+'× 容量约 '+avail+' 字节不足，生成时将自动放大表图至约 '+k+'×，直接点生成即可。</span>';
   }
@@ -5871,23 +5941,23 @@ async function mmgEmbedVideo(){
       _evTotal=vBytes.length;
       readSeg=async function(st,en){ return vBytes.subarray(st,en); };
     }
-    var bpc=mmgGetBpc(); // 用户所选存储密度（2/5/7）：每通道5位，同一张表图能装约2.5倍视频：每通道3位，单张容量×1.5（同一张表图能装更大视频）
+    var bpc=mmgGetBpc(); // 用户所选存储密度（1/3/5/7）：档位越低表图越无痕，档位越高容量越大
     var raw=drawToCanvas(mmgSt.cover); var cw0=raw.width,ch0=raw.height;
     var scale=mmgSt.scale||1;
     var reloaded=await new Promise(function(res){ raw.toBlob(function(b){var im=new Image();im.onload=function(){res(im);};im.src=URL.createObjectURL(b);},'image/png'); });
     if(mmgCap30Enabled()){
-      // 单张成品≤30MB：放大表图到单张成品逼近30MB（分片最少、每张饱满）
+      // 设了上限：放大表图到单张成品逼近上限 MB（分片最少、每张饱满）
 var f30=await mmgFit30Scale(cw0,ch0,reloaded,async function(cwT,chT){
-        var capBitsT=cwT*chT*3*bpc, perAvailT=Math.floor(capBitsT/8)-11;
+        var capBitsT=mmgUsablePx(cwT,chT)*3*bpc, perAvailT=Math.floor(capBitsT/8)-11;
         var capSegsT=Math.max(1,Math.ceil(_evTotal/perAvailT));
         var segT=await readSeg(0,Math.ceil(_evTotal/capSegsT));
-          var hdrT=new Uint8Array(capSegsT>1?11:9); hdrT.set(MAGIC,0); hdrT[4]=(bpc===2?1:0)|(bpc===3?2:0)|(bpc===5?4:0)|(bpc===7?8:0)|16|(capSegsT>1?32:0);
+          var hdrT=new Uint8Array(capSegsT>1?11:9); hdrT.set(MAGIC,0); hdrT[4]=(bpc===3?2:0)|(bpc===5?4:0)|(bpc===7?8:0)|16|(capSegsT>1?32:0);
           hdrT[5]=(segT.length>>>24)&0xFF; hdrT[6]=(segT.length>>>16)&0xFF; hdrT[7]=(segT.length>>>8)&0xFF; hdrT[8]=segT.length&0xFF;
           if(capSegsT>1){ hdrT[9]=0; hdrT[10]=capSegsT; }
           var wrapT=new Uint8Array(hdrT.length+segT.length); wrapT.set(hdrT,0); wrapT.set(segT,hdrT.length);
           return wrapT;
-      });
-      scale=Math.min(f30,10);
+      },true);
+      scale=f30;
       mmgSetScale(scale);
     }
     // 视频不强制放大表图去装下整段，而是按当前表图容量分段、自动复制表图生成多张成品
@@ -5895,51 +5965,28 @@ var f30=await mmgFit30Scale(cw0,ch0,reloaded,async function(cwT,chT){
     var ctx=canvas.getContext('2d'); ctx.drawImage(reloaded,0,0,canvas.width,canvas.height);
     var cw=canvas.width,ch=canvas.height;
     var data=ctx.getImageData(0,0,cw,ch); var px=data.data;
-    var capBits=cw*ch*3*bpc, perAvail=Math.floor(capBits/8)-11; // 预留最长分片头 11 字节
-    // 用户是否手动选择分段
-    var segOn=mmgSegOpen();
-    var manualSeg=false, segCountByTime=1;
-    if(segOn){
-      var mn=parseInt(mmgEl('mmgSegMin').value||'0',10); var sc=parseInt(mmgEl('mmgSegSec').value||'10',10);
-      if(isNaN(mn)) mn=0; if(isNaN(sc)) sc=10;
-      var segDur=mn*60+sc;
-      if(segDur>=1){
-        var dur=await mmgProbeDuration(vsrc);
-        if(dur>0){ manualSeg=true; segCountByTime=Math.max(1,Math.ceil(dur/segDur)); }
+    var capBits=mmgUsablePx(cw,ch)*3*bpc, perAvail=Math.floor(capBits/8)-11; // 预留最长分片头 11 字节
+    var capSegs;
+    if(!mmgCap30Enabled()){
+      // 未设上限：整包一张，不自动分切；按需要放大表图（无倍率/边长封顶），仍装不下则报错
+      var needScale=Math.ceil(Math.sqrt((_evTotal+9)*8/(mmgUsablePx(cw0,ch0)*3*bpc))*10)/10;
+      if(needScale>scale){
+        scale=needScale; mmgSetScale(scale);
+        canvas.width=Math.max(1,Math.round(cw0*scale)); canvas.height=Math.max(1,Math.round(ch0*scale));
+        ctx.drawImage(reloaded,0,0,canvas.width,canvas.height);
+        cw=canvas.width; ch=canvas.height;
+        data=ctx.getImageData(0,0,cw,ch); px=data.data;
+        capBits=mmgUsablePx(cw,ch)*3*bpc; perAvail=Math.floor(capBits/8)-11;
       }
-    }
-    var capSegs=Math.max(1,Math.ceil(_evTotal/perAvail));
-    // 视频过大、且未手动分段、也未选"单张≤30MB"时：受控放大表图（单边上限 _MMG_MAXSIDE，避免 scale10 把 canvas 撑爆内存），装不下整段就多分段
-    if(capSegs>1 && !manualSeg && !mmgCap30Enabled()){
-      var _MMG_MAXSIDE=3000;
-      var needScale=Math.ceil(Math.sqrt((_evTotal+9)*8/(cw0*ch0*3*bpc))*10)/10;
-      var limScale=Math.max(1,_MMG_MAXSIDE/Math.max(cw0,ch0));
-      if(cw0>=_MMG_MAXSIDE||ch0>=_MMG_MAXSIDE) limScale=1;
-      scale=Math.max(scale,Math.min(needScale,limScale));
-      mmgSetScale(scale);
-      canvas.width=Math.max(1,Math.round(cw0*scale)); canvas.height=Math.max(1,Math.round(ch0*scale));
-      ctx.drawImage(reloaded,0,0,canvas.width,canvas.height);
-      cw=canvas.width; ch=canvas.height;
-      data=ctx.getImageData(0,0,cw,ch); px=data.data;
-      capBits=cw*ch*3*bpc; perAvail=Math.floor(capBits/8)-11;
+      if(_evTotal>perAvail){ mmgHint('mmgHint','容量不足：表图放大后仍放不下整段视频（还差约 '+Math.ceil((_evTotal-perAvail)/1024)+' KB），请换更大的表图或压缩视频；未设上限时不再自动拆多张。','err'); mmgHideProg('mmgEmbedProg'); return; }
+      capSegs=1;
+    } else {
+      // 手动填了上限 MB：按上限切段（保留手动上限切段）
       capSegs=Math.max(1,Math.ceil(_evTotal/perAvail));
     }
-    // 按时间切(manualSeg)：严格按分钟/秒数切段；否则按表图容量自动分段
-    var segCount=manualSeg?segCountByTime:Math.max(1,capSegs);
-    // 按时间切分时，表图刚好放大到能装下该段（不过度放大到逼近30MB）
-    if(manualSeg && segCount>1){
-      var perSeg=Math.ceil(_evTotal/segCount);
-      var needScale=Math.ceil(Math.sqrt((perSeg+11)*8/(cw0*ch0*3*bpc))*10)/10;
-      scale=Math.max(1,needScale); scale=Math.min(scale,10);
-      mmgSetScale(scale);
-      canvas.width=Math.max(1,Math.round(cw0*scale)); canvas.height=Math.max(1,Math.round(ch0*scale));
-      ctx.drawImage(reloaded,0,0,canvas.width,canvas.height);
-      cw=canvas.width; ch=canvas.height;
-      data=ctx.getImageData(0,0,cw,ch); px=data.data;
-      capBits=cw*ch*3*bpc; perAvail=Math.floor(capBits/8)-11;
-    }
+    var segCount=Math.max(1,capSegs);
     var segHdr=segCount>1?11:9; // 分片头 11 字节（含 segIdx/segTotal），普通视频头 9 字节
-    var flags=(bpc===2?1:0)|(bpc===3?2:0)|(bpc===5?4:0)|(bpc===7?8:0)|16|(segCount>1?32:0); // bpc2 + 视频 + 分段标记
+    var flags=(bpc===3?2:0)|(bpc===5?4:0)|(bpc===7?8:0)|16|(segCount>1?32:0); // bpc2 + 视频 + 分段标记
     var urls=[];
     var allBitsTotal=_evTotal*8+segCount*segHdr*8, bitAcc=0;
     for(var s=0;s<segCount;s++){
@@ -5955,10 +6002,11 @@ var f30=await mmgFit30Scale(cw0,ch0,reloaded,async function(cwT,chT){
       var c2=document.createElement('canvas'); c2.width=cw; c2.height=ch;
       var cx2=c2.getContext('2d'); cx2.drawImage(reloaded,0,0,cw,ch);
       var d2=cx2.getImageData(0,0,cw,ch); var px2=d2.data;
-      await new Promise(function(done){ mmgWriteBits(px2,bits,bpc,'mmgEmbedProg',done, bitAcc, allBitsTotal); });
+      var rect=mmgApplyMiragePx(px2,cw,ch);
+      await new Promise(function(done){ mmgWriteBits(px2,bits,bpc,'mmgEmbedProg',done, bitAcc, allBitsTotal, rect); });
       bitAcc+=(seg.length+segHdr)*8;
       cx2.putImageData(d2,0,0);
-      var blob=await new Promise(function(res){ c2.toBlob(function(b){ res(b); },'image/png'); });
+      var blob=await mmgEncodePngBlob(c2,cw,ch);
       // 大成品不留在 JS 内存（上百段相加就是 GB 级）：编码完立刻写进 OPFS 文件，只给第 1 段留预览
       if(useOpfs){
         var ik=(_evTag.replace('zzv','zzp'))+'_img'+s;
@@ -5976,7 +6024,7 @@ var f30=await mmgFit30Scale(cw0,ch0,reloaded,async function(cwT,chT){
         catch(e){ throw new Error('第'+(s+1)+'段数据写盘失败：'+(e&&e.message||e)); } }
       else { window._segPayloads[s]=payload; }
     }
-    window._segMeta={cw:cw,ch:ch,segHdr:segHdr,flags:flags,segCount:segCount};
+    window._segMeta={cw:cw,ch:ch,segHdr:segHdr,flags:flags,segCount:segCount,bpc:bpc};
     // 展示成品
     if(window._rawResult && /^blob:/.test(window._rawResult)){ try{ URL.revokeObjectURL(window._rawResult); }catch(e){} }
     _rawResult=urls[0].url; _rawImg=null; _glowApplied=false;
@@ -6018,6 +6066,7 @@ async function mmgEmbedGif(){
   mmgHint('mmgHint','正在嵌入动图…','');
   mmgShowProg('mmgEmbedProg');
   try{
+    var bpc=mmgGetBpc();
     var gifSrc=mmgSt.secrets[0].src;
     var gifBuf=await fetch(gifSrc).then(function(r){return r.arrayBuffer();});
     var gifBytes=new Uint8Array(gifBuf);
@@ -6025,40 +6074,42 @@ async function mmgEmbedGif(){
     var scale=mmgSt.scale||1;
     var reloaded=await new Promise(function(res){ raw.toBlob(function(b){var im=new Image();im.onload=function(){res(im);};im.src=URL.createObjectURL(b);},'image/png'); });
     // 容量不足自动放大到精确倍率（如 1.5×、2.6×），无需用户手动选
-    var needScale=Math.sqrt((gifBytes.length+9)*8/(cw0*ch0*6));
+    var needScale=Math.sqrt((gifBytes.length+9)*8/(mmgUsablePx(cw0,ch0)*3*bpc));
     if(needScale>scale){ scale=Math.ceil(needScale*10)/10; mmgSetScale(scale); }
     if(mmgCap30Enabled()){
-      // 单张成品≤30MB：放大表图到单张成品逼近30MB（分片最少、每张饱满）
+      // 设了上限：放大表图到单张成品逼近上限 MB（分片最少、每张饱满）
 var f30=await mmgFit30Scale(cw0,ch0,reloaded,function(cwT,chT){
         return new Promise(function(rs){
-          var capBitsT=cwT*chT*3*2, availT=Math.floor(capBitsT/8)-9;
+          var capBitsT=mmgUsablePx(cwT,chT)*3*bpc, availT=Math.floor(capBitsT/8)-9;
           if(gifBytes.length>availT){ rs(null); return; }
-          var hdrT=new Uint8Array(9); hdrT.set(MAGIC,0); hdrT[4]=1|8;
+          var hdrT=new Uint8Array(9); hdrT.set(MAGIC,0); hdrT[4]=(bpc===3?2:0)|8;
           hdrT[5]=(gifBytes.length>>>24)&0xFF; hdrT[6]=(gifBytes.length>>>16)&0xFF; hdrT[7]=(gifBytes.length>>>8)&0xFF; hdrT[8]=gifBytes.length&0xFF;
           var wrapT=new Uint8Array(9+gifBytes.length); wrapT.set(hdrT,0); wrapT.set(gifBytes,9);
           rs(wrapT);
         });
       });
       scale=Math.min(scale,f30);
-      if(scale>10) scale=10;
       mmgSetScale(scale);
     }
     var canvas=document.createElement('canvas'); canvas.width=Math.max(1,Math.round(cw0*scale)); canvas.height=Math.max(1,Math.round(ch0*scale));
     var ctx=canvas.getContext('2d'); ctx.drawImage(reloaded,0,0,canvas.width,canvas.height);
     var cw=canvas.width,ch=canvas.height;
     var data=ctx.getImageData(0,0,cw,ch); var px=data.data;
-    var capBits=cw*ch*3*2, availBytes=Math.floor(capBits/8)-9;
+    var rect=mmgApplyMiragePx(px,cw,ch);
+    var capBits=mmgUsablePx(cw,ch)*3*bpc, availBytes=Math.floor(capBits/8)-9;
     if(gifBytes.length>availBytes){ mmgHint('mmgHint','动图太大（'+gifBytes.length+' 字节），表图自动放大到 '+scale+'× 后仍不够，请换更大的表图或压缩动图。','err'); return; }
-    var flags=(1)|8; // bpc2 + GIF 标记
+    var flags=(bpc===3?2:0)|8; // bpc2 + GIF 标记
     var header=new Uint8Array(9);
     header.set(MAGIC,0); header[4]=flags;
     header[5]=(gifBytes.length>>>24)&0xFF; header[6]=(gifBytes.length>>>16)&0xFF; header[7]=(gifBytes.length>>>8)&0xFF; header[8]=gifBytes.length&0xFF;
     var payload=new Uint8Array(9+gifBytes.length);
     payload.set(header,0); payload.set(gifBytes,9);
-    var bits=bytesToBits(payload,2);
-    await new Promise(function(done){ mmgWriteBits(px,bits,2,'mmgEmbedProg',done); });
+    var bits=bytesToBits(payload,bpc);
+    await new Promise(function(done){ mmgWriteBits(px,bits,bpc,'mmgEmbedProg',done,null,null,rect); });
     ctx.putImageData(data,0,0);
-    canvas.toBlob(function(blob){ if(!blob){ try{ blob=new Blob([dataUrlToBytes(canvas.toDataURL('image/png'))],{type:'image/png'}); }catch(err){ mmgHint('mmgHint','成品导出失败：这张表图太大，先缩小表图再试','err'); mmgHideProg('mmgEmbedProg'); return; } } var fr=new FileReader(); fr.onload=function(){ var url=fr.result; _rawResult=url; _rawImg=null; _glowApplied=false; var _gb=document.getElementById('glowBtn'); if(_gb) _gb.textContent='表图光棱化'; mmgEl('mmgPreview').src=url; mmgEl('mmgDownload').href=url; mmgEl('mmgResult').style.display='block'; mmgHint('mmgHint','完成！动图已整份嵌入，成品 '+cw+'×'+ch+'；用解图剥出可还原成动画（GIF/WebP）。','ok'); mmgHideProg('mmgEmbedProg'); }; fr.readAsDataURL(blob); },'image/png');
+    var blob=await mmgEncodePngBlob(canvas,cw,ch);
+    if(!blob){ mmgHint('mmgHint','成品导出失败：这张表图太大，先缩小表图再试','err'); mmgHideProg('mmgEmbedProg'); return; }
+    var fr=new FileReader(); fr.onload=function(){ var url=fr.result; _rawResult=url; _rawImg=null; _glowApplied=false; var _gb=document.getElementById('glowBtn'); if(_gb) _gb.textContent='表图光棱化'; mmgEl('mmgPreview').src=url; mmgEl('mmgDownload').href=url; mmgEl('mmgResult').style.display='block'; mmgHint('mmgHint','完成！动图已整份嵌入，成品 '+cw+'×'+ch+'；用解图剥出可还原成动画（GIF/WebP）。','ok'); mmgHideProg('mmgEmbedProg'); }; fr.readAsDataURL(blob);
   }catch(e){ mmgHint('mmgHint','出错了：'+e.message,'err'); mmgHideProg('mmgEmbedProg'); }
 }
 var _rawResult=null;
@@ -6238,6 +6289,7 @@ function mmgMakePayloadSrc(opfs, tag, hdr, vFiles){
 async function mmgEmbedBundle(){
   mmgHint('mmgHint','正在嵌入 '+mmgSt.secrets.length+' 个视频…','');
   mmgShowProg('mmgEmbedProg');
+  var bpc=mmgGetBpc();
   const n=mmgSt.secrets.length;
   const hlen=10+4*n;               // bundle 头：magic4+flags1+总长4+个数1+每文件长度4*n
   const useOpfs=mmgOpfsAvailable();
@@ -6248,7 +6300,7 @@ async function mmgEmbedBundle(){
       // OPFS 落盘：逐视频读入→写盘→释放，JS 内存只留单个视频字节；payload 用「内存头 + 磁盘视频文件」按需跨源读
       const hdr=new Uint8Array(hlen);
       hdr[0]=MAGIC[0];hdr[1]=MAGIC[1];hdr[2]=MAGIC[2];hdr[3]=MAGIC[3];
-      hdr[4]=1|64; // bit6=bundle（分段标记在校准/生成时按 capSegs 再写）
+      hdr[4]=(bpc===3?2:0)|64; // bit6=bundle（分段标记在校准/生成时按 capSegs 再写）
       hdr[9]=n;
       const vFiles=[]; let vpos=hlen;
       for(let i=0;i<n;i++){
@@ -6267,7 +6319,7 @@ async function mmgEmbedBundle(){
       totalBytes=arrs.reduce((s,a)=>s+a.length,0);
       const payload=new Uint8Array(hlen+totalBytes);
       payload[0]=MAGIC[0];payload[1]=MAGIC[1];payload[2]=MAGIC[2];payload[3]=MAGIC[3];
-      payload[4]=1|64;
+      payload[4]=(bpc===3?2:0)|64;
       payload[5]=(totalBytes>>>24)&0xFF; payload[6]=(totalBytes>>>16)&0xFF; payload[7]=(totalBytes>>>8)&0xFF; payload[8]=totalBytes&0xFF;
       payload[9]=n;
       let poff=10;
@@ -6280,47 +6332,61 @@ async function mmgEmbedBundle(){
     let scale=mmgSt.scale||1;
     const reloaded=await new Promise(res=>raw.toBlob(b=>{const im=new Image();im.onload=()=>res(im);im.src=URL.createObjectURL(b);},'image/png'));
     // 容量不足自动放大到精确倍率
-    const needScale=Math.sqrt(payloadLen*8/(cw0*ch0*6));
+    const needScale=Math.sqrt(payloadLen*8/(mmgUsablePx(cw0,ch0)*3*bpc));
     if(needScale>scale){ scale=Math.ceil(needScale*10)/10; mmgSetScale(scale); }
     if(mmgCap30Enabled()){
-      // 单张成品≤30MB：放大表图到单张成品逼近30MB（分片最少、每张饱满）；优先装整段但不超过30MB
+      // 设了上限：放大表图到单张成品逼近上限 MB（分片最少、每张饱满）；优先装整段但不超过30MB
       const f30=await mmgFit30Scale(cw0,ch0,reloaded,async function(cwT,chT){
-        const capBitsT=cwT*chT*3*2; const perAvailT=Math.floor(capBitsT/8)-11;
+        const capBitsT=mmgUsablePx(cwT,chT)*3*bpc; const perAvailT=Math.floor(capBitsT/8)-11;
         const capSegsT=Math.max(1,Math.ceil(payloadLen/perAvailT));
         const stT=0, enT=Math.ceil(payloadLen/capSegsT);
         const segT=await _psrc.read(stT,enT-stT);
-        const hdrT=new Uint8Array(11); hdrT.set(MAGIC,0); hdrT[4]=1|64|(capSegsT>1?32:0);
+        const hdrT=new Uint8Array(11); hdrT.set(MAGIC,0); hdrT[4]=(bpc===3?2:0)|64|(capSegsT>1?32:0);
         hdrT[5]=(segT.length>>>24)&0xFF; hdrT[6]=(segT.length>>>16)&0xFF; hdrT[7]=(segT.length>>>8)&0xFF; hdrT[8]=segT.length&0xFF;
         if(capSegsT>1){ hdrT[9]=0; hdrT[10]=capSegsT; }
         const wrapT=new Uint8Array(11+segT.length); wrapT.set(hdrT,0); wrapT.set(segT,11);
         return wrapT;
-      });
+      },true);
       scale=Math.min(scale,f30);
-      if(scale>10) scale=10;
       mmgSetScale(scale);
     }
     let canvas=document.createElement('canvas'); canvas.width=Math.max(1,Math.round(cw0*scale)); canvas.height=Math.max(1,Math.round(ch0*scale));
     let ctx=canvas.getContext('2d'); ctx.drawImage(reloaded,0,0,canvas.width,canvas.height);
     let cw=canvas.width,ch=canvas.height;
-    const capBits=cw*ch*3*2; const perAvail=Math.floor(capBits/8)-11;
-    const capSegs=Math.max(1,Math.ceil(payloadLen/perAvail));
-    _psrc.flag(1|64|(capSegs>1?32:0));
+    const capBits=mmgUsablePx(cw,ch)*3*bpc; const perAvail=Math.floor(capBits/8)-11;
+    let capSegs;
+    if(!mmgCap30Enabled()){
+      // 未设上限：整包一张，不自动分切；放大后仍装不下则报错
+      if(payloadLen>perAvail){ mmgHint('mmgHint','容量不足：表图放大后仍放不下整批视频（还差约 '+Math.ceil((payloadLen-perAvail)/1024)+' KB），请换更大的表图或减少/压缩视频；未设上限时不再自动拆多张。','err'); mmgHideProg('mmgEmbedProg'); return; }
+      capSegs=1;
+    } else {
+      capSegs=Math.max(1,Math.ceil(payloadLen/perAvail));
+    }
+    _psrc.flag((bpc===3?2:0)|64|(capSegs>1?32:0));
     const urls=[];
     for(let s=0;s<capSegs;s++){
       // 每段是 payload 的一个字节切片，套 11 字节分段头
       const st=Math.floor(payloadLen*s/capSegs), en=(s===capSegs-1)?payloadLen:Math.floor(payloadLen*(s+1)/capSegs);
       const seg=await _psrc.read(st,en-st);
-      const hdr=new Uint8Array(11); hdr.set(MAGIC,0); hdr[4]=1|64|(capSegs>1?32:0);
-      hdr[5]=(seg.length>>>24)&0xFF; hdr[6]=(seg.length>>>16)&0xFF; hdr[7]=(seg.length>>>8)&0xFF; hdr[8]=seg.length&0xFF;
-      if(capSegs>1){ hdr[9]=s; hdr[10]=capSegs; }
-      const wrap=new Uint8Array(11+seg.length); wrap.set(hdr,0); wrap.set(seg,11);
-      const bits=bytesToBits(wrap,2);
+      let writeBytes;
+      if(capSegs>1){
+        const hdr=new Uint8Array(11); hdr.set(MAGIC,0); hdr[4]=(bpc===3?2:0)|64|32;
+        hdr[5]=(seg.length>>>24)&0xFF; hdr[6]=(seg.length>>>16)&0xFF; hdr[7]=(seg.length>>>8)&0xFF; hdr[8]=seg.length&0xFF;
+        hdr[9]=s; hdr[10]=capSegs;
+        writeBytes=new Uint8Array(11+seg.length); writeBytes.set(hdr,0); writeBytes.set(seg,11);
+      } else {
+        // 单段整包：bundle 头已在 payload 开头，直接写入；不再套外层分段头（否则解图从外层头读文件个数会得到 0）
+        writeBytes=seg;
+      }
+      const bits=bytesToBits(writeBytes,bpc);
       const c2=document.createElement('canvas'); c2.width=cw; c2.height=ch;
       const cx2=c2.getContext('2d'); cx2.drawImage(reloaded,0,0,cw,ch);
       const d2=cx2.getImageData(0,0,cw,ch); const px2=d2.data;
-      await new Promise(done=>mmgWriteBits(px2,bits,2,'mmgEmbedProg',done));
+      const rect=mmgApplyMiragePx(px2,cw,ch);
+      await new Promise(done=>mmgWriteBits(px2,bits,bpc,'mmgEmbedProg',done,null,null,rect));
       cx2.putImageData(d2,0,0);
-      const url=await new Promise(res=>c2.toBlob(b=>{const u=URL.createObjectURL(b);res(gpRegBlob(u,b));},'image/png'));
+      const blob=await mmgEncodePngBlob(c2,cw,ch);
+      const url=gpRegBlob(URL.createObjectURL(blob),blob);
       urls.push({url:url,idx:s});
     }
     if(window._rawResult && /^blob:/.test(window._rawResult)){ try{ URL.revokeObjectURL(window._rawResult); }catch(e){} }
@@ -6709,7 +6775,7 @@ async function gfwEmbed(){
     if(!mmgSt.cover._isGif){ mmgHint('mmgHint','表图不是 GIF 动图（选 .gif 文件才会走这条）','err'); return; }
     if(!mmgSt.secrets.length){ mmgHint('mmgHint','先选里图','err'); return; }
     if(mmgSt.secrets.some(function(s){ return s._isVideo; })){ mmgHint('mmgHint','GIF 表图只能藏图片，视频请换 PNG 表图','err'); return; }
-    var bpc = document.getElementById('mmgBpc2').checked ? 1 : (document.getElementById('mmgBpc7').checked ? 3 : 2);
+    var bpc = document.getElementById('mmgBpc1').checked ? 1 : (document.getElementById('mmgBpc3').checked ? 2 : 3);
     mmgShowProg('mmgEmbedProg'); mmgSetProg('mmgEmbedProg',0.05);
     mmgHint('mmgHint','正在读表图…','');
     var coverBlob=await (await fetch(mmgSt.cover.src)).blob();
@@ -6774,6 +6840,8 @@ async function gfwEmbed(){
 async function mmgEmbed(){
   mmgHint('mmgHint','正在处理…','');
   mmgShowProg('mmgEmbedProg');
+  // 每次新嵌入先清掉上一轮的分片缓存，避免换表图/换里图后残留旧分片
+  window._segPayloads=[]; window._segMeta=null;
   try{
     try{ mmgEl('mmgDownloadJpg').style.display=''; }catch(e){}
     // 表图是 GIF 动图：走「像素层藏原图」分支，成品仍是那张动图
@@ -6782,7 +6850,7 @@ async function mmgEmbed(){
     if(mmgSt.secrets.length===1 && (isGifSecret(mmgSt.secrets[0])||isWebpSecret(mmgSt.secrets[0]))) return await mmgEmbedGif();
     if(mmgSt.secrets.length===1 && isVideoSecret(mmgSt.secrets[0])) return await mmgEmbedVideo();
     if(mmgSt.secrets.length>1 && mmgSt.secrets.every(isVideoSecret)) return await mmgEmbedBundle();
-    var bpc=2;
+    var bpc=mmgGetBpc();
     var raw=drawToCanvas(mmgSt.cover); var cw0=raw.width,ch0=raw.height;
     var scale=mmgSt.scale||1;
     var reloaded=await new Promise(function(res){ raw.toBlob(function(b){var im=new Image();im.onload=function(){res(im);};im.src=URL.createObjectURL(b);},'image/png'); });
@@ -6791,7 +6859,7 @@ async function mmgEmbed(){
     var cw=canvas.width,ch=canvas.height;
     var data=ctx.getImageData(0,0,cw,ch); var px=data.data;
     var n=mmgSt.secrets.length;
-    var capBits=cw*ch*3*bpc, availBytes=Math.floor(capBits/8)-12;
+    var capBits=mmgUsablePx(cw,ch)*3*bpc, availBytes=Math.floor(capBits/8)-12;
     var kv=mmgSt.quality==='png'?0.6:0.25;
     // 里图按原图画质设定（JPEG省空间/PNG无损）；每张按原比例横排拼接（统一高度 S、宽按比例，无白边非方形）
     var sumRatio=0; for(var k0=0;k0<n;k0++){ var s0=mmgSt.secrets[k0]; sumRatio+=(s0.naturalWidth||s0.width)/(s0.naturalHeight||s0.height); }
@@ -6823,7 +6891,7 @@ async function mmgEmbed(){
         ctx=canvas.getContext('2d'); ctx.drawImage(reloaded,0,0,canvas.width,canvas.height);
         cw=canvas.width; ch=canvas.height;
         data=ctx.getImageData(0,0,cw,ch); px=data.data;
-        capBits=cw*ch*3*bpc; availBytes=Math.floor(capBits/8)-12;
+        capBits=mmgUsablePx(cw,ch)*3*bpc; availBytes=Math.floor(capBits/8)-12;
       } else { break; }
     }
     if(secretBytes===null){ mmgHint('mmgHint','容量不够：表图自动放大后仍放不下。减少里图数量或换更大表图。','err'); return; }
@@ -6831,30 +6899,32 @@ async function mmgEmbed(){
       // 单张成品≤30MB：放大表图到单张成品逼近30MB（每张饱满）
 var f30=await mmgFit30Scale(cw0,ch0,reloaded,function(cwT,chT){
         return new Promise(function(rs){
-          var capBitsT=cwT*chT*3*bpc, availT=Math.floor(capBitsT/8)-12;
+          var capBitsT=mmgUsablePx(cwT,chT)*3*bpc, availT=Math.floor(capBitsT/8)-12;
           if(secretBytes.length+hlenMulti>availT){ rs(null); return; }
-          var hdrCal=mmgBuildMultiHeader((bpc===2?1:0)|4|(mmgSt.quality==='png'?0:2)|(singleImg?128:0), n, S, mws, mlen, singleImg, secretBytes.length);
+          var hdrCal=mmgBuildMultiHeader(4|(mmgSt.quality==='png'?0:2)|(singleImg?128:0), n, S, mws, mlen, singleImg, secretBytes.length);
           var payloadCal=new Uint8Array(hdrCal.length+secretBytes.length); payloadCal.set(hdrCal,0); payloadCal.set(secretBytes,hdrCal.length);
           rs(payloadCal);
         });
       });
       scale=Math.min(scale,f30);
-      if(scale>10) scale=10;
       mmgSetScale(scale);
       canvas.width=Math.max(1,Math.round(cw0*scale)); canvas.height=Math.max(1,Math.round(ch0*scale));
       ctx=canvas.getContext('2d'); ctx.drawImage(reloaded,0,0,canvas.width,canvas.height);
       cw=canvas.width; ch=canvas.height;
       data=ctx.getImageData(0,0,cw,ch); px=data.data;
     }
-    var flags=(bpc===2?1:0)|4|(mmgSt.quality==='png'?0:2)|(singleImg?128:0);
+    var flags=4|(mmgSt.quality==='png'?0:2)|(singleImg?128:0);
     var header=mmgBuildMultiHeader(flags,n,S,mws,mlen,singleImg,secretBytes.length);
     var hlen=header.length;
     var payload=new Uint8Array(hlen+secretBytes.length);
     payload.set(header,0); payload.set(secretBytes,hlen);
     var bits=bytesToBits(payload,bpc);
-    await new Promise(function(done){ mmgWriteBits(px,bits,bpc,'mmgEmbedProg',done); });
+    var rect=mmgApplyMiragePx(px,cw,ch);
+    await new Promise(function(done){ mmgWriteBits(px,bits,bpc,'mmgEmbedProg',done,null,null,rect); });
     ctx.putImageData(data,0,0);
-    canvas.toBlob(function(blob){ if(!blob){ try{ blob=new Blob([dataUrlToBytes(canvas.toDataURL('image/png'))],{type:'image/png'}); }catch(err){ mmgHint('mmgHint','成品导出失败：这张表图太大，先缩小表图再试','err'); mmgHideProg('mmgEmbedProg'); return; } } var fr=new FileReader(); fr.onload=function(){ var url=fr.result; _rawResult=url; _rawImg=null; _glowApplied=false; var _gb=document.getElementById('glowBtn'); if(_gb) _gb.textContent='表图光棱化'; mmgEl('mmgPreview').src=url; mmgEl('mmgDownload').href=url; mmgEl('mmgResult').style.display='block'; mmgHint('mmgHint','完成！成品 '+cw+'×'+ch+'，内含 '+n+' 张小图（'+(singleImg?'独立小图':'拼成长条')+'·'+(mmgSt.quality==='png'?'PNG':'JPEG')+'·小图约 '+S+'px）。','ok'); mmgHideProg('mmgEmbedProg'); }; fr.readAsDataURL(blob); },'image/png');
+    var blob=await mmgEncodePngBlob(canvas,cw,ch);
+    if(!blob){ mmgHint('mmgHint','成品导出失败：这张表图太大，先缩小表图再试','err'); mmgHideProg('mmgEmbedProg'); return; }
+    var fr=new FileReader(); fr.onload=function(){ var url=fr.result; _rawResult=url; _rawImg=null; _glowApplied=false; var _gb=document.getElementById('glowBtn'); if(_gb) _gb.textContent='表图光棱化'; mmgEl('mmgPreview').src=url; mmgEl('mmgDownload').href=url; mmgEl('mmgResult').style.display='block'; mmgHint('mmgHint','完成！成品 '+cw+'×'+ch+'，内含 '+n+' 张小图（'+(singleImg?'独立小图':'拼成长条')+'·'+(mmgSt.quality==='png'?'PNG':'JPEG')+'·小图约 '+S+'px）。','ok'); mmgHideProg('mmgEmbedProg'); }; fr.readAsDataURL(blob);
   }catch(e){ mmgHint('mmgHint','出错了：'+e.message,'err'); mmgHideProg('mmgEmbedProg'); }
 }
 // 多小图还原统一走主取图页（主取图已识别多小图成品并自动切分）
@@ -7357,8 +7427,8 @@ function bitsToBytes(bits){
 /* ============ 取图 ============ */
 async function extractFromBits(collect){
   const isMagic=h=>!!h&&((h[0]===MAGIC[0]&&h[1]===MAGIC[1]&&h[2]===MAGIC[2]&&h[3]===MAGIC[3])||gpIsNamesMagic(h));
-  function flagsBpc(fl){ if((fl&16)===16){ if((fl&2)===2)return 3; if((fl&4)===4)return 5; if((fl&8)===8)return 7; if((fl&1)===1)return 2; return 1; } if((fl&1)===1)return 2; if((fl&2)===2)return 3; return 1; }
-  function okBpc(bp,h){ return isMagic(h) && flagsBpc(h[4])===bp; }
+  function flagsBpc(fl){ if((fl&16)===16){ if((fl&2)===2)return 3; if((fl&4)===4)return 5; if((fl&8)===8)return 7; if((fl&1)===1)return 2; return 1; } return 0; }
+  function okBpc(bp,h){ var fb=flagsBpc(h[4]); return isMagic(h) && (fb===0||fb===bp); }
   let bpc=7;
   let header=await collect(bpc,HEADER_LEN);
   if(!okBpc(bpc,header)){ bpc=5; header=await collect(5,HEADER_LEN); if(!okBpc(5,header)){ bpc=4; header=await collect(4,HEADER_LEN); if(!okBpc(4,header)){ bpc=3; header=await collect(3,HEADER_LEN); if(!okBpc(3,header)){ bpc=2; header=await collect(2,HEADER_LEN); if(!okBpc(2,header)){ bpc=1; header=await collect(1,HEADER_LEN); if(!okBpc(1,header)) return null; } } } } }
@@ -13025,6 +13095,15 @@ function mmgSaveJpg(){
   if(!s||s===''){ var h=document.getElementById('mmgHint'); if(h) h.textContent=zzTag('请先生成成品',true,'mmgHint'); return; }
   var a=document.createElement('a'); a.href=s; a.download='成品.jpg';
   document.body.appendChild(a); a.click(); setTimeout(function(){ document.body.removeChild(a); },100);
+}
+
+var MMG_PREV_BG='white';
+function mmgPrevBgToggle(){
+  MMG_PREV_BG=(MMG_PREV_BG==='white')?'black':'white';
+  var p=document.getElementById('mmgPreview');
+  if(p) p.style.background=(MMG_PREV_BG==='white')?'#ffffff':'#000000';
+  var b=document.getElementById('mmgPrevBg');
+  if(b) b.title=(MMG_PREV_BG==='white')?'当前白底：点此切黑底看码':'当前黑底：点此切回白底';
 }
 
 /* 下载本工具：把当前页面 HTML 存成文件 */
