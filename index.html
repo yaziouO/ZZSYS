@@ -251,6 +251,11 @@
   .btn-primary{background:var(--accent);color:#22304a}
   .btn-primary:disabled{background:var(--card2);color:var(--muted)}
   .btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}
+  .gp-secret-split{display:flex;gap:8px;margin-top:8px}
+  .gp-secret-btn{border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);
+    font-size:13px;font-weight:600;padding:10px 6px;text-align:center;cursor:pointer;min-width:0}
+  .gp-secret-btn.alt{color:var(--muted);font-weight:500}
+  .gp-secret-btn:active{filter:brightness(1.12)}
 
   .result{margin-top:18px;display:none}
   .result.show{display:block}
@@ -638,7 +643,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.51</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.52</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   </header>
@@ -647,12 +652,17 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.51</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.52</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
       <section class="upd-sec">
-        <div class="upd-ver">4.51<em>本次</em></div>
+        <div class="upd-ver">4.52<em>本次</em></div>
+        <div class="upd-line"><span class="upd-tag add">新增</span><span>图种式成品新增「动画 WebP」档：静态图、GIF、动画 WebP 三类载体统一转成动画 WebP，体积比 GIF 更小；分卷、分段轮转、多载体、大文件流式取图一并适配；设备不支持时直接提示，不自动降级。解图结果行标注成品工具归属（图种式/作战图/图夹/光棱图/动图原图），一眼看出用哪个工具做的。</span></div>
+        <div class="upd-line"><span class="upd-tag fix">修复</span><span>修动画 WebP 循环次数与背景色字段顺序（原先写成有限循环、背景透明）；补 GIF 载体切 WebP 档时的重转；动图识别兼容 WebP 多帧。</span></div>
+      </section>
+      <section class="upd-sec">
+        <div class="upd-ver">4.51</div>
         <div class="upd-line"><span class="upd-tag add">新增</span><span>作战图加主页幻影码开关（默认关，黑底显二维码）；里图 JPG/PNG 并入信息行切换，视频分切改单个成品上限 MB；密度 1/3/5/7 四档、默认 1 位最清晰，拼图/动图/bundle 跟随档位；预览加 💡 白黑底切换（默认白底），精简按钮文案、去长按提示。</span></div>
         <div class="upd-line"><span class="upd-tag fix">修复</span><span>成品 PNG 紧编码减体积，幻影码估算扣角块；修复保存 JPG 被空链接拦截报 E004；修理解图非视频位深误判，1/5/7 位可剥出。</span></div>
       </section>
@@ -730,7 +740,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
     <summary style="cursor:pointer;font-size:14px;color:var(--text);font-weight:600" style="position:relative;padding-right:42px">新·图种式（直通隐写）<button type="button" class="zzq" data-q="图种式：把里图原样塞进图片文件里，成品就是一张普通图片。
 ① 载体图：任意图片，GIF 会保留动画。
 ② 里图：图片/视频/音频/压缩包/安装包/文档/任何文件都可尝试，可多选。
-成品格式 PNG = 无损直通（推荐）；GIF = 兼容更广，部分平台只认 GIF。
+成品格式 PNG = 无损直通（推荐）；GIF = 兼容更广，部分平台只认 GIF；动画 WebP = 动态载体体积更小，老设备不支持时会直接提示。
 可加 2～4 位密码；回到上方「解图」页放进成品即可原样剥出。
 「单个成品上限」填多少 MB：每张成品不超过它，装不下会自动切成多张，解图时全选可自动合成；留空就整包装一张。开救生网格时只出整张，需要装得进上限。">?</button></summary>
     <div class="opt" style="margin-top:8px">
@@ -747,9 +757,14 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
         </div>
       </div>
 
+      <input type="file" id="gpSecretAlbum" accept="image/*,video/*,.gif,.webp,.mp4" multiple style="display:none" onchange="gpOnSecrets(this)">
       <input type="file" id="gpSecretFile" accept="*/*" multiple style="display:none" onchange="gpOnSecrets(this)">
-      <div class="mmg-drop" id="gpDropSecrets" onclick="document.getElementById('gpSecretFile').click()" style="flex:1 1 0;min-width:0">
+      <div class="mmg-drop" id="gpDropSecrets" style="flex:1 1 0;min-width:0">
         <div class="t"><span class="gpL">② 选里图（可多选）</span><span class="gpS">② 里图</span></div>
+        <div class="gp-secret-split">
+          <div class="gp-secret-btn alt" style="flex:2 1 0" onclick="document.getElementById('gpSecretAlbum').click()">相册</div>
+          <div class="gp-secret-btn alt" style="flex:1 1 0" onclick="document.getElementById('gpSecretFile').click()">文件</div>
+        </div>
         <div class="s" id="gpSecretTip"><span class="gpL">可多选:图片/视频/音频/压缩包/安装包/文档/任何文件都可尝试；这里不选就沿用「主隐图 · ② 选里图」里已选的</span><span class="gpS">可多选:图片/视频/音频/压缩包/安装包/文档/任何文件都可尝试</span></div>
         <div id="gpSecretList" onclick="event.stopPropagation()" style="text-align:left"></div>
       </div>
@@ -819,6 +834,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
         <select id="gpOutFmt" onchange="gpFmtChanged()" style="flex:1;min-width:150px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:12px">
           <option value="png" selected>PNG（频道/B站用，贴吧选GIF）</option>
           <option value="gif">GIF（贴吧用,PNG表图也可转为GIF）</option>
+          <option value="webp">动画 WebP（动态载体，体积更小）</option>
         </select>
       </div>
       <div id="gpFmtNote" style="display:none;font-size:12px;color:var(--muted);margin-top:6px">救生网格已开启：静态图不再转 GIF，成品固定 PNG</div>
@@ -9195,6 +9211,27 @@ async function gpCoverToPng(u8, mime, W, H){
   return {fmt:'png', ext:'.png', mime:'image/png', bytes:new Uint8Array(await blob.arrayBuffer()), origW:sw, origH:sh};
 }
 
+async function gpCoverToWebp(u8, mime, W, H){
+  var im=await gpImgFromBytes(u8, mime||'image/*');
+  var sw=im.naturalWidth||im.width, sh=im.naturalHeight||im.height;
+  if(!sw||!sh) throw new Error('图片尺寸读不到');
+  var s=1;
+  if(!W||!H){ s=gpCarrierScale(sw,sh); }
+  var cv=document.createElement('canvas'), cx, dw, dh;
+  if(!W||!H){
+    W=Math.max(1,Math.round(sw*s)); H=Math.max(1,Math.round(sh*s));
+    cv.width=W; cv.height=H; cx=cv.getContext('2d');
+    cx.imageSmoothingEnabled=true; cx.imageSmoothingQuality='high';
+    cx.drawImage(im,0,0,W,H);
+  }else{
+    cv.width=W; cv.height=H; cx=cv.getContext('2d');
+    s=Math.max(W/sw, H/sh); dw=sw*s; dh=sh*s;
+    cx.drawImage(im, (W-dw)/2, (H-dh)/2, dw, dh);
+  }
+  var bytes=await gpWebpAssemble([{canvas:cv,durMs:100}], cv.width, cv.height, GP_WEBP_Q);
+  return {fmt:'webp', ext:'.webp', mime:'image/webp', bytes:bytes, origW:sw, origH:sh};
+}
+
 /* 每段 payload 留在本地，供生成后单张换表图；OPFS 不可用就不留，避免内存翻倍 */
 var _gpPayKeys=[], _gpPaySeq=0;
 async function gpPayDropOld(){
@@ -9245,7 +9282,8 @@ async function gpSwapCoverChanged(e){
       }
       newF={fmt:'gif', ext:'.gif', mime:'image/gif', bytes:gb1};
     } else {
-      newF=await gpCoverToPng(u8, f.type, W, H);
+      if(gpOutFmt()==='webp'){ newF=await gpCoverToWebp(u8, f.type, W, H); }
+      else { newF=await gpCoverToPng(u8, f.type, W, H); }
       if(gpOutFmt()==='gif'){
         try{ var __newG=await gpPngBytesToGif(newF.bytes); if(__newG) newF={fmt:'gif', ext:'.gif', mime:'image/gif', bytes:__newG}; }catch(e3){}
       }
@@ -9261,12 +9299,13 @@ async function gpSwapCoverChanged(e){
     }
     if(!payload||!payload.length) throw new Error('这张成品的数据读不回来了');
     var FC=await gpStampCarrier(newF, '', it.stamp.meta, it.stamp.rcBuf);
-    var res=gpWrap(FC,payload);
+    var res = FC.fmt==='webp' ? gpInjectWebp(FC.bytes,payload) : gpWrap(FC,payload);
     var chk=null; try{ chk=gpTryGifPass(res); }catch(e2){}
     if(!chk||(!chk.seg&&!chk.enc)) throw new Error('换表图后校验没通过，已放弃这次修改');
     if(it.url){ try{ URL.revokeObjectURL(it.url); }catch(_){ } }
     it.url=URL.createObjectURL(new Blob([res],{type:(FC&&FC.mime)||'image/png'}));
     it.bytes=res.length;
+    if(FC && FC.ext){ it.name=it.name.replace(/\.(gif|png|webp)$/i, FC.ext); }
     var img=document.getElementById('gpPartImg'+j); if(img) img.src=it.url;
     var a=document.getElementById('gpPartA'+j);
     if(a){ a.href=it.url; a.textContent='保存第 '+(j+1)+' 张（'+gpFmt(it.bytes)+'）'; }
@@ -9349,6 +9388,7 @@ function gpCarrierClean(F){
     if(!F||!F.bytes) return F;
     var b=F.bytes, out=null;
     if(F.fmt==='png') out=gpStripPngPayload(b);
+    else if(gpWebpIsRiff(b)) out=gpStripWebpPayload(b);
     else if(b[0]===0x47&&b[1]===0x49&&b[2]===0x46) out=gpStripComments(b);
     if(out && out.length && out.length!==b.length){
       return {fmt:F.fmt, ext:F.ext, mime:F.mime, bytes:out, cleaned:b.length-out.length};
@@ -9377,7 +9417,8 @@ async function gpBuildSegs(list, mb){
     }
   }
   if(gpSt && gpSt.bytes){
-    __c4=gpCarrierClean({fmt:'gif', ext:'.gif', mime:'image/gif', bytes:gpSt.bytes});
+    var __stW = gpWebpIsRiff(gpSt.bytes);
+    __c4=gpCarrierClean({fmt:__stW?'webp':'gif', ext:__stW?'.webp':'.gif', mime:__stW?'image/webp':'image/gif', bytes:gpSt.bytes});
     if(__c4.cleaned){ gpSt.bytes=__c4.bytes; __clnNote+=__c4.cleaned; }
   }
   if(gpSt && gpSt.png && gpSt.png.length){
@@ -9444,7 +9485,7 @@ async function gpBuildSegs(list, mb){
     ext=ext?ext.toLowerCase():'';
     if(ext!=='mp4'&&ext!=='mov'&&ext!=='m4v'){ return 'fallback'; }
   }
-  var baseName=((gpSt.name||'成品').replace(/\.(gif|png)$/i,''))+'_seg';
+  var baseName=((gpSt.name||'成品').replace(/\.(gif|png|webp)$/i,''))+'_seg';
   var reserve=Math.max(180000, Math.floor(space*0.06));
   var budget=Math.max(524288, space-reserve);
   /* v463：每段按「这一张实际要用的载体」算预算。以前所有段共用最大那张载体的余量，
@@ -9623,7 +9664,7 @@ async function gpBuildSegs(list, mb){
     }
     if(!Fcur || !Fcur.bytes || !Fcur.bytes.length){ say('载体读取失败，先选一张载体再试',1); return 'stop'; }
     var FC=await gpStampCarrier(Fcur,lb||'', metaObj, rcBuf);
-    var res=gpWrap(FC,payload);
+    var res = FC.fmt==='webp' ? gpInjectWebp(FC.bytes,payload) : gpWrap(FC,payload);
     /* v461：首帧会被重写重编码，载体可能涨几十 KB；成品实际字节超上限时把这张的载体缩小重做 */
     var __ovTry=0;
     while(res && res.length>limit && __ovTry<2 && Fcur && Fcur.fmt==='gif' && Fcur.bytes && Fcur.bytes.length){
@@ -9721,7 +9762,7 @@ async function gpJoinSegs(items){
 }
 
 /* ===== 成品格式：GIF（注释块） / PNG（私有辅助块 zzTp） ===== */
-function gpOutFmt(){ var el=document.getElementById('gpOutFmt'); return (el&&el.value==='png')?'png':'gif'; }
+function gpOutFmt(){ var el=document.getElementById('gpOutFmt'); var v=el?el.value:''; return (v==='png'||v==='webp')?v:'gif'; }
 function gpCrc32(buf){
   var T=gpCrc32._t;
   if(!T){
@@ -9818,14 +9859,15 @@ function gpRcToggle(){
   try{
     var f=document.getElementById('gpOutFmt');
     var opt=f?f.querySelector('option[value="gif"]'):null;
+    var optW=f?f.querySelector('option[value="webp"]'):null;
     var nt=document.getElementById('gpFmtNote');
     if(f&&opt){
       if(GP_RC_ON){
         if(f.value!=='png') window.GP_FMT_BACK=f.value;
-        f.value='png'; opt.disabled=true;
+        f.value='png'; opt.disabled=true; if(optW) optW.disabled=true;
         if(nt) nt.style.display='block';
       }else{
-        opt.disabled=false;
+        opt.disabled=false; if(optW) optW.disabled=false;
         if(window.GP_FMT_BACK){ f.value=window.GP_FMT_BACK; window.GP_FMT_BACK=''; }
         if(nt) nt.style.display='none';
       }
@@ -10255,7 +10297,7 @@ async function gpRescueGrid(img){
     var rc=await gpRcRead(img); if(!rc) return null;
     var rec=gpRsParse(rc.bytes); if(!rec||!rec.thumb||!rec.thumb.length) return null;
     var url=await blobToDataURL(new Blob([rec.thumb],{type:'image/jpeg'}));
-    return {url:url,type:'image/jpeg',useJpeg:true,kind:'救生网格小样',gridLen:rc.len};
+    return {url:url,type:'image/jpeg',useJpeg:true,tool:'作战图',kind:'救生网格小样',gridLen:rc.len};
   }catch(e){ return null; }
 }
 /* 底边预留：v522 起密码不印成品画面；此 reserve 仅兼容旧逻辑保留，加密成品不写救生网格。 */
@@ -10536,6 +10578,12 @@ async function gpStampCarrier(F,label,meta,rc){
       if(!tight||!tight.length) return F;
       return {fmt:'png', ext:'.png', mime:'image/png', bytes:tight, png:null, rcLen:rcLen, rcCap:rcCap};
     }
+    if(F.fmt==='webp'){
+      var seq=await gpWebpFramesFromCarrier(F.bytes,'image/webp');
+      seq.frames[0].canvas=cv;   /* overlay 只盖第一帧，后续帧原样保留（对齐 GIF 行为） */
+      var wb=await gpWebpAssemble(seq.frames,seq.w,seq.h);
+      return {fmt:'webp', ext:'.webp', mime:'image/webp', bytes:wb, rcLen:rcLen, rcCap:rcCap};
+    }
     var px=cx.getImageData(0,0,w,h).data;
     var frame=gpGifFrameBody(px,w,h,0,0);
     return {fmt:'gif', ext:'.gif', mime:'image/gif', bytes:gpGifReplaceFirstFrame(F.bytes,frame), png:null, rcLen:rcLen, rcCap:rcCap};
@@ -10559,6 +10607,10 @@ async function gpPngBytesToGif(u8){
 async function gpCarrierOut(){
   var fmt=gpOutFmt();
   if(!gpSt.bytes && !(gpSt.png&&gpSt.png.length)) return null;
+  if(fmt==='webp'){
+    if(gpSt.bytes) return {fmt:'webp', ext:'.webp', mime:'image/webp', bytes:gpSt.bytes};
+    return null;
+  }
   if(fmt==='gif'){
     if(gpSt.bytes) return {fmt:'gif', ext:'.gif', mime:'image/gif', bytes:gpSt.bytes};
     if(gpSt.png && gpSt.png.length){
@@ -10730,6 +10782,174 @@ function gpGifFrameCount(u8){
   }
   return frames;
 }
+/* ================= 动态 WebP 成品档（#111） ================= */
+var GP_WEBP_CHUNK='STGN';           /* 私有 RIFF chunk FourCC */
+var GP_WEBP_Q=0.8;
+function gpWebpIsRiff(u8){ return wp2gIsWebp(u8); }
+/* 设备能力：能编码 WebP 且能逐帧解码动画 WebP 载体（isTypeSupported 个别实现返回 Promise） */
+async function gpWebpSupported(){
+  try{
+    if(typeof ImageDecoder==='undefined') return false;
+    if(ImageDecoder.isTypeSupported){ var r=ImageDecoder.isTypeSupported('image/webp'); if(r&&r.then) return await r; return !!r; }
+    return true;
+  }catch(e){ return false; }
+}
+function _gpWU32(n){ return [n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]; }
+function _gpWU24(n){ return [n&255,(n>>>8)&255,(n>>>16)&255]; }
+function _gpWConcat(arrs){ var t=0,i; for(i=0;i<arrs.length;i++) t+=arrs[i].length; var o=new Uint8Array(t),p=0; for(i=0;i<arrs.length;i++){ o.set(arrs[i],p); p+=arrs[i].length; } return o; }
+function _gpWChunk(tag,data){
+  var pad=data.length%2?1:0;
+  var four=[tag.charCodeAt(0),tag.charCodeAt(1),tag.charCodeAt(2),tag.charCodeAt(3)];
+  return _gpWConcat([new Uint8Array([...four,..._gpWU32(data.length)]),data,new Uint8Array(pad)]);
+}
+/* 剥静态 WebP 外壳：只留帧数据子 chunk（ALPH/VP8/VP8L），丢弃静态 VP8X/ICCP/EXIF/XMP */
+function _gpWPeelStatic(u8){
+  var picked=[],hasAlpha=false,off=12;
+  while(off+8<=u8.length){
+    var tag=String.fromCharCode(u8[off],u8[off+1],u8[off+2],u8[off+3]);
+    var len=u8[off+4]|(u8[off+5]<<8)|(u8[off+6]<<16)|(u8[off+7]<<24);
+    if(tag==='ALPH'){ hasAlpha=true; picked.push(u8.slice(off,off+8+len+(len%2?1:0))); }
+    else if(tag==='VP8 '||tag==='VP8L'){ picked.push(u8.slice(off,off+8+len+(len%2?1:0))); }
+    off+=8+len+(len%2?1:0);
+  }
+  return {inner:_gpWConcat(picked),hasAlpha:hasAlpha};
+}
+/* canvas → 静态 WebP 帧子 chunk */
+async function gpWebpCanvasFrame(cv,quality){
+  var blob=await new Promise(function(res){ cv.toBlob(function(b){ res(b); },'image/webp',quality||GP_WEBP_Q); });
+  if(!blob) throw new Error('WebP 编码失败');
+  var u8=new Uint8Array(await blob.arrayBuffer());
+  return _gpWPeelStatic(u8);
+}
+/* 拼装动画 WebP；frames:[{canvas,durMs}] */
+async function gpWebpAssemble(frames,w,h,quality){
+  quality=quality||GP_WEBP_Q;
+  var subs=[],anyAlpha=false,i;
+  for(i=0;i<frames.length;i++){
+    var fr=await gpWebpCanvasFrame(frames[i].canvas,quality);
+    subs.push({inner:fr.inner,dur:frames[i].durMs||100});
+    if(fr.hasAlpha) anyAlpha=true;
+  }
+  var flags=(anyAlpha?0x10:0x00)|0x02;   /* Alpha L=0x10(bit4), Animation A=0x02(bit1) */
+  var vp8x=new Uint8Array([flags,0,0,0,..._gpWU24(w-1),..._gpWU24(h-1)]);
+  var anim=new Uint8Array([0,0,0,255, 0,0]);   /* 背景色 BGRA 4B（不透明黑）+ Loop 2B LE=0 无限循环 */
+  var chunks=[_gpWChunk('VP8X',vp8x),_gpWChunk('ANIM',anim)];
+  for(i=0;i<subs.length;i++){
+    var s=subs[i];
+    var body=new Uint8Array([..._gpWU24(0),..._gpWU24(0),..._gpWU24(w-1),..._gpWU24(h-1),..._gpWU24(Math.min(16777215,s.dur)),0x02]);
+    chunks.push(_gpWChunk('ANMF',_gpWConcat([body,s.inner])));
+  }
+  var all=_gpWConcat(chunks);
+  return _gpWConcat([new Uint8Array([0x52,0x49,0x46,0x46]),new Uint8Array(_gpWU32(all.length+4)),new Uint8Array([0x57,0x45,0x42,0x50]),all]);
+}
+/* 扫 RIFF chunks：cb(tag,body,start,end,len) */
+function _gpWScanChunks(u8,cb){
+  if(!gpWebpIsRiff(u8)) return;
+  var off=12;
+  while(off+8<=u8.length){
+    var tag=String.fromCharCode(u8[off],u8[off+1],u8[off+2],u8[off+3]);
+    var len=u8[off+4]|(u8[off+5]<<8)|(u8[off+6]<<16)|(u8[off+7]<<24);
+    cb(tag,u8.subarray(off+8,off+8+len),off,off+8+len,len);
+    off+=8+len+(len%2?1:0);
+  }
+}
+/* 动画 WebP 帧计数（数 ANMF 块）；静态 / 非 WebP 返回 0 */
+function gpWebpFrameCount(u8){
+  if(!u8||!gpWebpIsRiff(u8)) return 0;
+  var n=0;
+  _gpWScanChunks(u8,function(tag){ if(tag==='ANMF') n++; });
+  return n;
+}
+/* 剥掉已有私有 STGN 块（旧成品当表图不摞第二个块） */
+function gpStripWebpPayload(webp){
+  var cuts=[],i;
+  _gpWScanChunks(webp,function(tag,body,start,end){ if(tag===GP_WEBP_CHUNK) cuts.push([start,end]); });
+  if(!cuts.length) return webp;
+  var drop=0; for(i=0;i<cuts.length;i++) drop+=cuts[i][1]-cuts[i][0];
+  var o=new Uint8Array(webp.length-drop),src=0,dst=0;
+  for(i=0;i<cuts.length;i++){ var c0=cuts[i][0],c1=cuts[i][1]; if(c0>src){ o.set(webp.subarray(src,c0),dst); dst+=c0-src; } src=c1; }
+  if(src<webp.length) o.set(webp.subarray(src),dst);
+  var size=o.length-8; o[4]=size&255; o[5]=(size>>>8)&255; o[6]=(size>>>16)&255; o[7]=(size>>>24)&255;
+  return o;
+}
+/* 注入私有块：body = GP_TAG + payload（指纹沿用空字节，与 PNG/GIF 一致） */
+function gpInjectWebp(webp,payload){
+  webp=gpStripWebpPayload(webp);
+  var body=_gpWConcat([new Uint8Array(GP_TAG),payload]);
+  var priv=_gpWChunk(GP_WEBP_CHUNK,body);
+  var out=_gpWConcat([webp,priv]);
+  var size=out.length-8; out[4]=size&255; out[5]=(size>>>8)&255; out[6]=(size>>>16)&255; out[7]=(size>>>24)&255;
+  return out;
+}
+/* 读出私有块 body（GP_TAG + payload），没有返回 null */
+function gpReadWebpChunk(u8){
+  var found=null;
+  _gpWScanChunks(u8,function(tag,body){ if(tag===GP_WEBP_CHUNK&&!found) found=body.slice(); });
+  return found;
+}
+/* GIF 逐帧光栅化：复用 gfParse 的 LZW 索引/调色板/GCE，在累积画布上按处置合成 */
+function _gpWGifFrames(u8){
+  var g=gfParse(u8);
+  if(!g||!g.frames.length) throw new Error('GIF 解析失败');
+  var W=g.w,H=g.h,fi,fr,trans,tIdx,pi,x,y,oi,dx,dy,di;
+  var base=document.createElement('canvas'); base.width=W; base.height=H;
+  var bctx=base.getContext('2d',{willReadFrequently:true});
+  bctx.clearRect(0,0,W,H);
+  var frames=[];
+  for(fi=0;fi<g.frames.length;fi++){
+    fr=g.frames[fi];
+    var img=bctx.getImageData(0,0,W,H);
+    var pal=fr.pal;
+    trans=!!(fr.gce&&fr.gce.transFlag); tIdx=trans?fr.gce.transIdx:-1;
+    for(y=0;y<fr.h;y++){ for(x=0;x<fr.w;x++){
+      oi=fr.idx[y*fr.w+x];
+      if(trans&&oi===tIdx) continue;
+      pi=oi*3; dx=fr.left+x; dy=fr.top+y; di=(dy*W+dx)*4;
+      img.data[di]=pal[pi]; img.data[di+1]=pal[pi+1]; img.data[di+2]=pal[pi+2]; img.data[di+3]=255;
+    }}
+    bctx.putImageData(img,0,0);
+    var copy=document.createElement('canvas'); copy.width=W; copy.height=H;
+    copy.getContext('2d').drawImage(base,0,0);
+    frames.push({canvas:copy,durMs:(fr.gce?fr.gce.delay:10)*10});
+    if(fr.gce&&fr.gce.disposal===2){ bctx.clearRect(fr.left,fr.top,fr.w,fr.h); }
+  }
+  return {w:W,h:H,frames:frames,anim:frames.length>1};
+}
+/* 动画 WebP 逐帧解码（ImageDecoder 已做处置合成） */
+async function _gpWWebpFrames(u8){
+  var dec=new ImageDecoder({data:u8,type:'image/webp'});
+  await dec.tracks.ready;
+  var tr=dec.tracks.selectedTrack,N=(tr&&tr.frameCount)||1;
+  var W=0,H=0,canvas=null,ctx=null,frames=[];
+  for(var i=0;i<N;i++){
+    var r=await dec.decode({frameIndex:i}); var img=r.image;
+    var w=img.displayWidth||img.codedWidth,h=img.displayHeight||img.codedHeight;
+    if(!canvas){ W=w;H=h;canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d',{willReadFrequently:true}); }
+    ctx.clearRect(0,0,W,H); try{ ctx.drawImage(img,0,0,W,H); }catch(e){}
+    var copy=document.createElement('canvas'); copy.width=W; copy.height=H; copy.getContext('2d').drawImage(canvas,0,0);
+    frames.push({canvas:copy,durMs:Math.max(2,Math.round((img.duration||100000)/1000))});
+    try{ img.close(); }catch(e){}
+  }
+  try{ dec.close(); }catch(e){}
+  return {w:W,h:H,frames:frames,anim:N>1};
+}
+/* 静态图单帧 */
+async function _gpWStillFrames(u8,mime){
+  var im=await gpImgFromBytes(u8,mime||'image/*');
+  var W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
+  var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  var cx=cv.getContext('2d'); cx.fillStyle='#ffffff'; cx.fillRect(0,0,W,H); cx.drawImage(im,0,0,W,H);
+  return {w:W,h:H,frames:[{canvas:cv,durMs:100}],anim:false};
+}
+/* 按载体类型分流取帧序列 */
+async function gpWebpFramesFromCarrier(u8,mime){
+  if(gfIsGif(u8)) return _gpWGifFrames(u8);
+  if(gpWebpIsRiff(u8)){
+    if(await gpWebpSupported()) return _gpWWebpFrames(u8);
+    throw new Error('当前设备不支持解码动画 WebP');
+  }
+  return _gpWStillFrames(u8,mime);
+}
 function gpConcatU8(list){
   var n=0,i; for(i=0;i<list.length;i++) n+=list[i].length;
   var o=new Uint8Array(n), off=0;
@@ -10802,8 +11022,8 @@ function gpGifSplitN(u8, n, weights){
 }
 function gpHasAnimCarrier(){
   try{
-    if(gpSt && gpSt.bytes && gpGifFrameCount(gpSt.bytes)>1) return true;
-    for(var hi=0;hi<_gpSegCovers.length;hi++){ var hc=_gpSegCovers[hi]; if(hc && hc.bytes && hc.fmt==='gif' && gpGifFrameCount(hc.bytes)>1) return true; }
+    if(gpSt && gpSt.bytes && (gpGifFrameCount(gpSt.bytes)>1 || gpWebpFrameCount(gpSt.bytes)>1)) return true;
+    for(var hi=0;hi<_gpSegCovers.length;hi++){ var hc=_gpSegCovers[hi]; if(hc && hc.bytes && ((hc.fmt==='gif'&&gpGifFrameCount(hc.bytes)>1)||(hc.fmt==='webp'&&gpWebpFrameCount(hc.bytes)>1))) return true; }
   }catch(e){}
   return false;
 }
@@ -10943,7 +11163,7 @@ function gpRenderCarrierList(){
   var html='<div style="display:flex;flex-wrap:wrap;gap:8px;row-gap:10px;padding:2px">';
   for(var i=0;i<n;i++){
     var it=_gpSegCovers[i];
-    var badge=(i===0?'基准':('第'+(i+1)+'张'))+(it.fmt==='gif'&&it.bytes&&gpGifFrameCount(it.bytes)>1?'·动':'');
+    var badge=(i===0?'基准':('第'+(i+1)+'张'))+((it._anim||(it.fmt==='gif'&&it.bytes&&gpGifFrameCount(it.bytes)>1))?'·动':'');
     var nm=it.name||('第'+(i+1)+'张');
     html+='<div style="position:relative;width:40px" title="'+gpEsc(nm)+' · '+gpFmt(it.bytes.length)+'">'
       +'<div style="width:38px;height:38px;border-radius:7px;overflow:hidden;border:1px solid var(--border);background:var(--card2)">'
@@ -11058,7 +11278,7 @@ async function gpAddCarriers(list){
     try{
       var __fu8=new Uint8Array(await list[0].arrayBuffer());
       if(__fu8[0]===0x47&&__fu8[1]===0x49&&__fu8[2]===0x46 && gpGifFrameCount(__fu8)>1){ __gif0=__fu8; }
-      if(!__gif0){
+      if(!__gif0 && gpOutFmt()!=='webp'){
         var __im0=await gpImgFromBytes(base.bytes, base.mime);
         __png0=await gpCoverToPng(__fu8, list[0].type||'', 0, 0);
       }
@@ -11089,11 +11309,19 @@ async function gpAppendCarriers(files){
     for(var i=0;i<files.length;i++){
       var u8=new Uint8Array(await files[i].arrayBuffer());
       var item=null;
-      if(u8[0]===0x47&&u8[1]===0x49&&u8[2]===0x46 && gpGifFrameCount(u8)>1){
+      var __isGif=u8[0]===0x47&&u8[1]===0x49&&u8[2]===0x46;
+      if(__isGif && gpGifFrameCount(u8)>1 && gpOutFmt()!=='webp'){
         var gb0=u8;
         item={name:files[i].name||'', bytes:gb0, orig:u8, fmt:'gif', ext:'.gif', mime:'image/gif'};
       } else {
-        item=await gpCoverToPng(u8, files[i].type||'', 0, 0);
+        if(gpOutFmt()==='webp'){
+          if(__isGif || gpWebpIsRiff(u8)){
+            var wb0=await gpU8ToWebp(u8, files[i].type||'');
+            item={name:files[i].name||'', bytes:wb0.bytes, fmt:'webp', ext:'.webp', mime:'image/webp', _anim:wb0.frames.length>1};
+          } else {
+            item=await gpCoverToWebp(u8, files[i].type||'', 0, 0); item._anim=false;
+          }
+        } else { item=await gpCoverToPng(u8, files[i].type||'', 0, 0); }
         item.name=files[i].name||'';
       }
       var dup=false;
@@ -11144,10 +11372,16 @@ function gpAddCarrier(f){
   gpSt.file=f;
   var isGif=/gif/i.test(f.type||'')||/\.gif$/i.test(f.name||'');
   if(GP_RC_ON){ gpCarrierAsPng(f, isGif); return; }
-  if(isGif){ gpSt.png=null; try{ gpSyncFmtForGif(); }catch(e){} gpUseRawGif(f); return; }
+  if(isGif){
+    gpSt.png=null;
+    if(gpOutFmt()==='webp'){ gpConvertToWebp(f); return; }
+    try{ gpSyncFmtForGif(); }catch(e){} gpUseRawGif(f); return;
+  }
   /* 静态图：按成品格式承载。成品选 PNG 时直接用 PNG，不做 256 色量化；只有成品要 GIF 才转 GIF */
   try{ gpSyncFmtForStill(); }catch(e){}
-  if(gpOutFmt()==='png'){ gpSt.bytes=null; gpCarrierToPng(f); }
+  var fmt=gpOutFmt();
+  if(fmt==='png'){ gpSt.bytes=null; gpCarrierToPng(f); }
+  else if(fmt==='webp'){ gpSt.png=null; gpConvertToWebp(f); }
   else { gpSt.png=null; gpConvertToGif(f); }
 }
 /* 静态图 → 无损 PNG 载体（成品选 PNG 时使用） */
@@ -11204,8 +11438,10 @@ function gpFmtChanged(fromAuto){
   gpUpdEst();
   var f=gpSt.file; if(!f) return;
   var isGif=/gif/i.test(f.type||'')||/\.gif$/i.test(f.name||'');
-  if(isGif||GP_RC_ON) return;
-  if(gpOutFmt()==='gif'){ if(!gpSt.bytes) gpConvertToGif(f); }
+  if(GP_RC_ON) return;
+  var fmt=gpOutFmt();
+  if(fmt==='gif'){ if(!isGif && !gpSt.bytes) gpConvertToGif(f); }
+  else if(fmt==='webp'){ if(!gpSt.bytes || !gpWebpIsRiff(gpSt.bytes)) gpConvertToWebp(f); }
   else if(!(gpSt.png&&gpSt.png.length)){ gpCarrierToPng(f); }
 }
 /* 救生网格开启时的载体接入：静态图按 PNG 承载，并按“单个成品上限”自动放大表图 */
@@ -11388,6 +11624,25 @@ async function gpConvertToGif(f){
   img.onerror=function(){ alert('这不是有效的图片文件'); URL.revokeObjectURL(url); };
   img.src=url;
 }
+/* 载体 → 动画 WebP 成品容器：静态图 / GIF / 动画 WebP 三类载体统一转码 */
+async function gpU8ToWebp(u8, mime){
+  var seq=await gpWebpFramesFromCarrier(u8, mime||'image/*');
+  var webp=await gpWebpAssemble(seq.frames, seq.w, seq.h);
+  return {bytes:webp, w:seq.w, h:seq.h, frames:seq.frames};
+}
+async function gpConvertToWebp(f){
+  if(!(await gpWebpSupported())){ alert('当前设备不支持动画 WebP，请改用 PNG 或 GIF 档'); gpSetOutFmt('png'); return; }
+  try{
+    var u8=new Uint8Array(await f.arrayBuffer());
+    var wb=await gpU8ToWebp(u8, f.type||gpMimeByName(f.name));
+    gpSt.bytes=wb.bytes; gpSt.png=null; gpSt.name=f.name;
+    document.getElementById('gpCarrierImg').src=URL.createObjectURL(new Blob([wb.bytes],{type:'image/webp'}));
+    document.getElementById('gpCarrier').textContent=f.name+' → 动画 WebP · '+wb.w+'×'+wb.h+' · '+gpFmt(wb.bytes.length);
+    document.getElementById('gpCarrierBox').style.display='flex';
+    var cTip=document.getElementById('gpCarrierTip'); if(cTip) cTip.style.display='none';
+    gpRenderSecrets(); gpUpdEst();
+  }catch(e){ alert('转 WebP 失败：'+((e&&e.message)||e)); }
+}
 
 /* 里图里的 PNG 自动转 JPG（白底、质量 0.86），藏进去的文件更小 */
 function gpSecretToJpeg(f){
@@ -11515,7 +11770,8 @@ function gpUpdEst(){
   var secText = gpSecrets.length
     ? gpFmt(gpSecrets.reduce(function(a,b){ return a+b.size; },0))
     : ('主隐图里已选的 '+mainN+' 个（按实际字节算）');
-  est.textContent='成品大约 = 载体 '+gpFmt(carBytes.length)+' + 里图 '+secText+' ＋ 注释头 20 字节左右';
+  var headTxt = gpOutFmt()==='webp' ? '私有块头十几字节' : '注释头 20 字节左右';
+  est.textContent='成品大约 = 载体 '+gpFmt(carBytes.length)+' + 里图 '+secText+' ＋ '+headTxt;
 }
 
 /* ===== 内置 GIF89a 编码器：把任意图片像素转成 GIF 载体 ===== */
@@ -11719,7 +11975,7 @@ function gpStripComments(u8){
 /* 从成品图里把当初注入的那段 payload 原样剥出来（换表图用，无需任何本地备份） */
 function gpStripPayload(u8){
   if(!u8||u8.length<20) return null;
-  var c=(u8[0]===0x89&&u8[1]===0x50&&u8[2]===0x4E&&u8[3]===0x47) ? gpReadPngChunk(u8) : gpReadComment(u8);
+  var c=(u8[0]===0x89&&u8[1]===0x50&&u8[2]===0x4E&&u8[3]===0x47) ? gpReadPngChunk(u8) : (gpWebpIsRiff(u8) ? gpReadWebpChunk(u8) : gpReadComment(u8));
   if(!c) return null;
   var off=0;
   if(gpTagAt(c,0,GP_TAG,GP_TAG_OLD)) off=GP_TAG.length;
@@ -11736,7 +11992,7 @@ function gpStripPayload(u8){
 function gpTryGifPass(buf){
   var u8=(buf&&buf.byteLength!==undefined&&typeof buf.slice==='function')? (buf instanceof Uint8Array?buf:new Uint8Array(buf)) : null;
   if(!u8||u8.length<20) return null;
-  var c=(u8[0]===0x89&&u8[1]===0x50&&u8[2]===0x4E&&u8[3]===0x47) ? gpReadPngChunk(u8) : gpReadComment(u8);
+  var c=(u8[0]===0x89&&u8[1]===0x50&&u8[2]===0x4E&&u8[3]===0x47) ? gpReadPngChunk(u8) : (gpWebpIsRiff(u8) ? gpReadWebpChunk(u8) : gpReadComment(u8));
   if(!c) return null;
   var off=0;
   if(gpTagAt(c,0,GP_TAG,GP_TAG_OLD)) off=GP_TAG.length;
@@ -11806,7 +12062,7 @@ async function gpBuildParts(list, mb){
       say('按这个上限要切成 '+sheets+' 张，最多 60 张；请把上限至少调到 '+gpSuggestMb(totBytes, cb.length, 60, 2000)+' MB 再试',1);
       return;
     }
-    var baseName=((gpSt.name||'成品').replace(/\.(gif|png)$/i,''))+'_p';
+    var baseName=((gpSt.name||'成品').replace(/\.(gif|png|webp)$/i,''))+'_p';
     var items=[];
     for(var j=0;j<jobs.length;j++){
       say('正在生成第 '+(j+1)+' / '+jobs.length+' 张…');
@@ -11825,7 +12081,7 @@ async function gpBuildParts(list, mb){
       }
       if(!Fcur || !Fcur.bytes || !Fcur.bytes.length){ say('载体读取失败，先选一张载体再试',1); return 'stop'; }
       var FC=await gpStampCarrier(Fcur,lb||'', metaObj, rcBuf);
-      var res=gpWrap(FC,payload);
+      var res = FC.fmt==='webp' ? gpInjectWebp(FC.bytes,payload) : gpWrap(FC,payload);
       var payH=await gpPayKeep(payload);
       items.push({url:URL.createObjectURL(new Blob([res],{type:(FC&&FC.mime)||F.mime})),
                   bytes:res.length, raw:res, name:baseName+('00'+(j+1)).slice(-3)+((FC&&FC.ext)||F.ext),
@@ -11990,13 +12246,13 @@ async function gpBuild(){
     gpNewPw();
     var encPayload=await gpEncPayload(payload, gpCurPw);
     var FS=await gpStampCarrier(F, '', {kind:0, name:(list[0]&&list[0].name)||'成品', total:total, count:n, idx:0, ptotal:0}, ((gpCurPw||!list[0]||!GP_RC_ON)?null:function(cap){ return gpRsMake([{name:(list[0].name||'成品'), size:(arrs[0]?arrs[0].length:0), arr:arrs[0], mime:(list[0].file&&list[0].file.type)||''}], cap); }));
-    var res=gpWrap(FS,encPayload);
+    var res = FS.fmt==='webp' ? gpInjectWebp(FS.bytes,encPayload) : gpWrap(FS,encPayload);
     var blob=new Blob([res],{type:F.mime});
     var url=URL.createObjectURL(blob);
     document.getElementById('gpPrev').src=url;
     var dl=document.getElementById('gpDl');
     dl.href=url;
-    dl.setAttribute('download',(gpSt.name||'成品').replace(/\.(gif|png)$/i,'')+'_成品'+F.ext);
+    dl.setAttribute('download',(gpSt.name||'成品').replace(/\.(gif|png|webp)$/i,'')+'_成品'+F.ext);
     out.style.display='';
     document.getElementById('gpAfter').textContent='还原方法：切到「解图」页，把这张成品拖进去（或点选），会直接拆出里面的 '+n+' 个文件。';
     var warn=gpPlatLimitHint(res.length), tails3=gpPngAnimNote();
@@ -12127,6 +12383,25 @@ async function gpBigPngChunk(file){
     if(ty==='zzTp') return {start:pos+8,len:len,end:pos+8+len};
     if(ty==='IEND') return null;
     pos+=8+len+4;
+  }
+  return null;
+}
+
+/* WebP：沿 RIFF chunk 扫到 STGN 私有块，返回数据起止 */
+async function gpBigWebpChunk(file){
+  var head=await gpBigReadSpan(file,0,12);
+  if(head.length<12) return null;
+  if(!(head[0]===0x52&&head[1]===0x49&&head[2]===0x46&&head[3]===0x46)) return null;
+  if(!(head[8]===0x57&&head[9]===0x45&&head[10]===0x42&&head[11]===0x50)) return null;
+  var pos=12;
+  while(pos+8<=file.size){
+    var hd=await gpBigReadSpan(file,pos,8);
+    if(hd.length<8) break;
+    var tag=String.fromCharCode(hd[0],hd[1],hd[2],hd[3]);
+    var len=hd[4]|(hd[5]<<8)|(hd[6]<<16)|(hd[7]<<24);
+    var bodyStart=pos+8, bodyEnd=bodyStart+len;
+    if(tag===GP_WEBP_CHUNK) return {start:bodyStart, len:len, end:bodyEnd};
+    pos=bodyEnd+(len%2?1:0);
   }
   return null;
 }
@@ -12278,7 +12553,7 @@ async function gpBigExtract(file,item){
   note('读取结构…');
 
   /* 结构定位优先交给原生（Java 用 FileChannel 随机读块头，PNG 尾部成品块也不需扫过整图） */
-  var isPng=false, chunk=null, commentStart=-1, scanned=false;
+  var isPng=false, isWebp=false, chunk=null, commentStart=-1, scanned=false;
   if(window.Android && Android.scanStructure && window.__gpNative===true){
     var sj='';
     try{ sj=Android.scanStructure(file.size); }catch(e0){ sj=''; }
@@ -12291,23 +12566,27 @@ async function gpBigExtract(file,item){
     }
   }
   if(!scanned){
-    var head8=await gpBigReadSpan(file,0,8);
-    isPng=(head8[0]===0x89&&head8[1]===0x50&&head8[2]===0x4E&&head8[3]===0x47);
+    var head12=await gpBigReadSpan(file,0,12);
+    isPng=(head12[0]===0x89&&head12[1]===0x50&&head12[2]===0x4E&&head12[3]===0x47);
+    isWebp=!isPng && head12[0]===0x52&&head12[1]===0x49&&head12[2]===0x46&&head12[3]===0x46
+           && head12[8]===0x57&&head12[9]===0x45&&head12[10]===0x42&&head12[11]===0x50;
     if(isPng){ chunk=await gpBigPngChunk(file); if(!chunk) throw new Error('这张图里没有本工具的成品块'); }
+    else if(isWebp){ chunk=await gpBigWebpChunk(file); if(!chunk) throw new Error('这张 WebP 里没有本工具的成品块'); }
     else {
       commentStart=await gpBigGifCommentStart(file);
       if(commentStart<0) throw new Error('这张图里没有本工具的注释数据（可能被平台转码或压缩过）');
     }
   }
 
-  var base=isPng?chunk.start:commentStart;
+  var continuous=isPng||isWebp;
+  var base=continuous?chunk.start:commentStart;
   var head=null;
   if(window.Android && Android.peekPayload && window.__gpNative===true){
     var hb='';
-    try{ hb=Android.peekPayload(base, 0, 256, !isPng); }catch(e2){ hb=''; }
+    try{ hb=Android.peekPayload(base, 0, 256, !continuous); }catch(e2){ hb=''; }
     if(hb) head=gpB64U8(hb);
   }
-  if(!head) head=isPng ? await gpBigReadSpan(file,base,Math.min(256,chunk.len)) : await gpBigPeek(file,commentStart,256);
+  if(!head) head=continuous ? await gpBigReadSpan(file,base,Math.min(256,chunk.len)) : await gpBigPeek(file,commentStart,256);
   var payloadOff=0;
   if(gpTagAt(head,0,GP_TAG,GP_TAG_OLD)){
     if(head.length>=13 && head[6]===0x5A&&head[7]===0x5A&&head[8]===0x46&&head[9]===0x50){
@@ -12321,27 +12600,27 @@ async function gpBigExtract(file,item){
   var ph=null;
   if(window.Android && Android.peekPayload && window.__gpNative===true){
     var pb='';
-    try{ pb=Android.peekPayload(base, payloadOff, 320, !isPng); }catch(e3){ pb=''; }
+    try{ pb=Android.peekPayload(base, payloadOff, 320, !continuous); }catch(e3){ pb=''; }
     if(pb) ph=gpB64U8(pb);
   }
   if(!ph){
-    if(isPng){ ph=await gpBigReadSpan(file,base+payloadOff,320); }
+    if(continuous){ ph=await gpBigReadSpan(file,base+payloadOff,320); }
     else { var tmp=await gpBigPeek(file,commentStart,payloadOff+320); ph=tmp.subarray(payloadOff); }
   }
   if(gpTagAt(ph,0,GP_ENC_TAG,GP_ENC_TAG_OLD))
     throw gpFallback('这张成品是加密的，流式路径解不了');
 
-  var name='', mime='application/octet-stream', fileSkip=payloadOff, kind='raw';
+  var name='', mime='application/octet-stream', fileSkip=payloadOff, kind='raw', tool='';
   var isSeg=ph.length>=24&&gpTagAt(ph,0,GP_SEG_TAG,GP_SEG_TAG_OLD);
   var isPrt=ph.length>=20&&gpTagAt(ph,0,GP_PART_TAG,GP_PART_TAG_OLD);
   var isBundle=ph.length>=14&&ph[0]===0x53&&ph[1]===0x54&&ph[2]===0x47&&(ph[3]===0x4F||ph[3]===0x4E)&&((ph[4]&64)===64);
   var limit=0;
   if(isSeg){
     var nl=(ph[22]<<8)|ph[23];
-    if(ph.length>=24+nl){ name=gpFromUtf8(ph.subarray(24,24+nl)); fileSkip=payloadOff+24+nl; mime='video/mp4'; kind='seg'; }
+    if(ph.length>=24+nl){ name=gpFromUtf8(ph.subarray(24,24+nl)); fileSkip=payloadOff+24+nl; mime='video/mp4'; kind='seg'; tool='图种式'; }
   } else if(isPrt){
     var nl2=(ph[18]<<8)|ph[19];
-    if(ph.length>=20+nl2){ name=gpFromUtf8(ph.subarray(20,20+nl2)); fileSkip=payloadOff+20+nl2; mime=gpMimeByName(name); kind='part'; }
+    if(ph.length>=20+nl2){ name=gpFromUtf8(ph.subarray(20,20+nl2)); fileSkip=payloadOff+20+nl2; mime=gpMimeByName(name); kind='part'; tool='图种式'; }
   } else if(isBundle){
     var bn=ph[9], bhl=10+4*bn, bname='';
     if(gpIsNamesMagic(ph)){
@@ -12356,11 +12635,11 @@ async function gpBigExtract(file,item){
       var sniff=null;
       if(window.Android && Android.peekPayload && window.__gpNative===true){
         var sb='';
-        try{ sb=Android.peekPayload(base, payloadOff+bhl, 400, !isPng); }catch(e4){ sb=''; }
+        try{ sb=Android.peekPayload(base, payloadOff+bhl, 400, !continuous); }catch(e4){ sb=''; }
         if(sb) sniff=gpB64U8(sb);
       }
       if(!sniff){
-        sniff=isPng ? await gpBigReadSpan(file,base+payloadOff+bhl,400)
+        sniff=continuous ? await gpBigReadSpan(file,base+payloadOff+bhl,400)
                     : (await gpBigPeek(file,commentStart,payloadOff+bhl+400)).subarray(payloadOff+bhl, payloadOff+bhl+400);
       }
       var btype=mmgSniffType(sniff);
@@ -12378,15 +12657,15 @@ async function gpBigExtract(file,item){
   if(!name){ var _oext=gpExtOfName(item&&item.name); name=String(item&&item.name||'作战实验室').replace(/\.[^.]+$/,'')+(_oext||'.bin'); }
 
   /* 快路：原生直读（只对「刚选中的那个文件」有效，Java 会核对大小；失败自动退回分块传输） */
-  var nativeWant = limit>0 ? limit : (isPng ? Math.max(0, chunk.end-(chunk.start+fileSkip)) : 0);
+  var nativeWant = limit>0 ? limit : (continuous ? Math.max(0, chunk.end-(chunk.start+fileSkip)) : 0);
   if(window.Android && Android.spanStart && Android.spanState && window.__gpNative===true){
     var okNative=false;
-    try{ okNative=Android.spanStart(name, mime, file.size, isPng?chunk.start:commentStart, fileSkip, nativeWant, !isPng); }
+    try{ okNative=Android.spanStart(name, mime, file.size, continuous?chunk.start:commentStart, fileSkip, nativeWant, !continuous); }
     catch(e){ okNative=false; }
     if(okNative){
       note('原生直读中：'+name);
       var nb=await gpSpanWait(cap,limit);
-      if(nb>0 && (!limit || nb>=limit)) return {gpSaved:{name:name, bytes:nb, kind:kind, mime:mime}};
+      if(nb>0 && (!limit || nb>=limit)) return {gpSaved:{name:name, bytes:nb, kind:kind, mime:mime}, tool:tool};
       note('原生直读没走通，改用分块传输…');
     }
   }
@@ -12395,7 +12674,7 @@ async function gpBigExtract(file,item){
   sink.limit=limit;
   note('开始写入：'+name);
   try{
-    if(isPng){
+    if(continuous){
       var endOff=chunk.end;
       if(limit>0) endOff=Math.min(endOff, chunk.start+fileSkip+limit);
       await gpBigStreamPngChunk(file,chunk.start,fileSkip,endOff,sink);
@@ -12409,7 +12688,7 @@ async function gpBigExtract(file,item){
     throw new Error('成品数据不完整（应有 '+limit+' 字节，只读到 '+sink.total+'），可能被平台压过或没下载全');
   }
   Android.fileEnd();
-  return {gpSaved:{name:name, bytes:sink.total, kind:kind, mime:mime}};
+  return {gpSaved:{name:name, bytes:sink.total, kind:kind, mime:mime}, tool:tool};
 }
 
 /* 原生直读：JS 只给偏移量，Java 顺序读 content:// 流直接写盘，字节不进 JS 内存 */
@@ -12573,6 +12852,8 @@ async function gpAppNativeExtract(){
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', gpAppModeInit); else gpAppModeInit();
 
+/* 结果行的工具归属前缀：【图种式】/【作战图】/【图夹】/【光棱图】/【动图原图】 */
+function gpToolTag(r){ return (r&&r.tool)?('【'+r.tool+'】'):''; }
 function extractOne(item){
   // item: {img, file}
   const file=item && item.file;
@@ -12616,6 +12897,7 @@ function extractOneMem(item){
             gltRevealRGBA(gid.data,gcv.width,gcv.height,gltTh,gltRev);
             gctx.putImageData(gid,0,0);
             return {url:gcv.toDataURL('image/png'), type:'image/png', useJpeg:false,
+                    tool:'光棱图',
                     glt:{img:item.img, th:gltTh, rev:gltRev},
                     kind:'光棱图（'+(gltRev?'反转':'正显')+'·阈值'+gltTh+'）'};
           }
@@ -12623,14 +12905,14 @@ function extractOneMem(item){
       }
     }catch(eGlt){}
     var gfFiles=gfTryExtract(gfB);
-    if(gfFiles&&gfFiles.length) return {isBundle:true, bundleFiles:gfFiles, kind:'GIF 动图·原图'};
+    if(gfFiles&&gfFiles.length) return {isBundle:true, bundleFiles:gfFiles, tool:'动图原图', kind:'GIF 动图·原图'};
     // 图夹兼容成品（PNG 的 IDAT 尾部 / GIF 的 STEGDATA 块）
     if(window.tjpExtractAsync){
       var tjpRes=null;
       try{ tjpRes=await window.tjpExtractAsync(gfB,'',prog); }catch(eT){}
       if(tjpRes&&tjpRes.files&&tjpRes.files.length){
         var tjpFiles=tjpRes.files.map(function(f){ return {bytes:f.bytes, type:mmgSniffType(f.bytes), name:f.name}; });
-        return {isBundle:true, bundleFiles:tjpFiles, kind:'图夹（'+tjpRes.kind+'）'};
+        return {isBundle:true, bundleFiles:tjpFiles, tool:'图夹', kind:'图夹（'+tjpRes.kind+'）'};
       }
       if(tjpRes&&tjpRes.needPwd){
         var tjpPw=(window.prompt('这张成品用图夹加密过，请输入密码','')||'').trim();
@@ -12639,7 +12921,7 @@ function extractOneMem(item){
           var tjp2=await window.tjpExtractAsync(gfB,tjpPw,prog);
           if(tjp2&&tjp2.files&&tjp2.files.length){
             var tjpFiles2=tjp2.files.map(function(f){ return {bytes:f.bytes, type:mmgSniffType(f.bytes), name:f.name}; });
-            return {isBundle:true, bundleFiles:tjpFiles2, kind:'图夹（'+tjp2.kind+'）'};
+            return {isBundle:true, bundleFiles:tjpFiles2, tool:'图夹', kind:'图夹（'+tjp2.kind+'）'};
           }
           throw new Error('密码不对，或这张图被平台压缩过；请用原图重试');
         }
@@ -12658,9 +12940,9 @@ function extractOneMem(item){
       if(!gpRes) throw new Error('密码不对，或这张图被平台压缩/转码了；先用原图重试');
     }
     if(gpRes){
-      if(gpRes.part) return {gpPart:gpRes.part, kind:'GIF/PNG 分卷'};
-      if(gpRes.seg) return {gpSeg:gpRes.seg, kind:'GIF/PNG 独立段'};
-      return {isBundle:true, bundleFiles:gpRes.files, kind:'图种直通（多文件）'};
+      if(gpRes.part) return {gpPart:gpRes.part, tool:'图种式', kind:'GIF/PNG/WebP 分卷'};
+      if(gpRes.seg) return {gpSeg:gpRes.seg, tool:'图种式', kind:'GIF/PNG/WebP 独立段'};
+      return {isBundle:true, bundleFiles:gpRes.files, tool:'图种式', kind:'图种直通（多文件）'};
     }
     if(prog) prog('尝试像素隐写解码…',0.65);
     // 大像素成品（>600 万像素）自动走流式逐行解码，避免一次性解压出上百 MB 像素导致崩
@@ -12678,15 +12960,15 @@ function extractOneMem(item){
       if(stgo){
         if(stgo.error) throw new Error(stgo.error);
         if(stgo.singleImg) return mmgDecodeSingleImgs(stgo)
-          .then(urls=>({urls,type:stgo.type,useJpeg:stgo.useJpeg,kind:'多小图'}));
+          .then(urls=>({urls,type:stgo.type,useJpeg:stgo.useJpeg,tool:'作战图',kind:'多小图'}));
         if(stgo.meta) return mmgSliceMosaic(stgo.blob,stgo.meta)
-          .then(urls=>({urls,type:stgo.type,useJpeg:stgo.useJpeg,kind:'多小图'}));
-        if(stgo.isBundle&&!stgo.isSeg) return {isBundle:true, bundleFiles:stgo.bundleFiles, kind:'多文件混合'};
+          .then(urls=>({urls,type:stgo.type,useJpeg:stgo.useJpeg,tool:'作战图',kind:'多小图'}));
+        if(stgo.isBundle&&!stgo.isSeg) return {isBundle:true, bundleFiles:stgo.bundleFiles, tool:'作战图', kind:'多文件混合'};
         if(stgo.isVideo){
-          if(stgo.isSeg) return {segBytes:stgo.blob, segIdx:stgo.segIdx, segTotal:stgo.segTotal, isSeg:true, kind:'视频分片'};
-          var vu=gpRegBlob(URL.createObjectURL(stgo.blob), stgo.blob); return {videoUrl:vu,type:stgo.type||'video/mp4',useJpeg:false,isVideo:true,kind:'视频'};
+          if(stgo.isSeg) return {segBytes:stgo.blob, segIdx:stgo.segIdx, segTotal:stgo.segTotal, isSeg:true, tool:'作战图', kind:'视频分片'};
+          var vu=gpRegBlob(URL.createObjectURL(stgo.blob), stgo.blob); return {videoUrl:vu,type:stgo.type||'video/mp4',useJpeg:false,isVideo:true,tool:'作战图',kind:'视频'};
         }
-        return blobToDataURL(stgo.blob).then(url=>({url,type:stgo.type,useJpeg:stgo.useJpeg,isGif:stgo.isGif,isWebp:stgo.isWebp,kind:stgo.isGif?'GIF':(stgo.isWebp?'WebP 动图':'主隐写')}));
+        return blobToDataURL(stgo.blob).then(url=>({url,type:stgo.type,useJpeg:stgo.useJpeg,isGif:stgo.isGif,isWebp:stgo.isWebp,tool:'作战图',kind:stgo.isGif?'GIF':(stgo.isWebp?'WebP 动图':'主隐写')}));
       }
       throw new Error('没有藏东西，或这张图被平台压缩/转码过；请用原图（以「文件」方式发送）再试');
     }).catch(err=>{
@@ -12694,10 +12976,10 @@ function extractOneMem(item){
       return stgoCanvasSoft(item.img).then(async r=>{
         if(r){
           if(r.singleImg) return mmgDecodeSingleImgs(r)
-            .then(urls=>({urls,type:r.type,useJpeg:r.useJpeg,kind:'多小图'}));
+            .then(urls=>({urls,type:r.type,useJpeg:r.useJpeg,tool:'作战图',kind:'多小图'}));
           if(r.meta) return mmgSliceMosaic(r.blob,r.meta)
-            .then(urls=>({urls,type:r.type,useJpeg:r.useJpeg,kind:'多小图'}));
-          return r;
+            .then(urls=>({urls,type:r.type,useJpeg:r.useJpeg,tool:'作战图',kind:'多小图'}));
+          return Object.assign({}, r, {tool:'作战图'});
         }
         // 主取图不再尝试解局部混淆图：那条路要在整张图上做块缝检测再试各种矩形，
         // 大图一卡就是一秒以上，比「解出来」更伤体验。混淆图统一到专用还原工具里解。
@@ -12748,7 +13030,7 @@ function gltApplyTune(i){
     var a=document.getElementById('gltSaveA'+i); if(a) a.href=url;
     var lbl=document.getElementById('gltThLbl'+i); if(lbl) lbl.textContent=c.th;
     var cp=document.getElementById('gltCap'+i);
-    if(cp) cp.textContent='第 '+(i+1)+' 张 ✓ 已剥出（光棱图（'+(c.rev?'反转':'正显')+'·阈值'+c.th+'））';
+    if(cp) cp.textContent=(c.tool?'【'+c.tool+'】':'')+'第 '+(i+1)+' 张 ✓ 已剥出（光棱图（'+(c.rev?'反转':'正显')+'·阈值'+c.th+'））';
   }catch(e){}
 }
 function sendTo(i,kind){
@@ -12828,7 +13110,7 @@ async function doExtract(){
       if(r&&r.gpSaved){
         var gs=r.gpSaved;
         var where=(gs.mime&&gs.mime.indexOf('video/')===0)?'相册·视频':'本机存储';
-        item.innerHTML='<div class="cap">第 '+(i+1)+' 张 ✓ 已直接存到'+where+'：'+gpEsc(gs.name)+'（'+gpFmt(gs.bytes)+'）'
+        item.innerHTML='<div class="cap">'+gpToolTag(r)+'第 '+(i+1)+' 张 ✓ 已直接存到'+where+'：'+gpEsc(gs.name)+'（'+gpFmt(gs.bytes)+'）'
           +'<br><span class="sub">大成品不在页面里预览，去手机相册/文件里看</span></div>';
         mmgSetProg('mmgExtractProg',(i+1)/list.length);
         continue;
@@ -12837,7 +13119,7 @@ async function doExtract(){
         gpSegItems.push(r.gpSeg);
         var sg=r.gpSeg, sgu=URL.createObjectURL(new Blob([sg.bytes],{type:'video/mp4'}));
         item.setAttribute('data-seg', sg.gid.join('-'));
-        item.innerHTML='<div class="cap">第 '+(i+1)+' 张 ✓ 独立段 '+(sg.idx+1)+' / '+sg.total+'（'+gpEsc(sg.name)+'，'+gpDurTxt(sg.durMs)+'）</div>'
+        item.innerHTML='<div class="cap">'+gpToolTag(r)+'第 '+(i+1)+' 张 ✓ 独立段 '+(sg.idx+1)+' / '+sg.total+'（'+gpEsc(sg.name)+'，'+gpDurTxt(sg.durMs)+'）</div>'
           +'<video src="'+sgu+'" controls preload="metadata" playsinline onerror="gpSegVideoErr(this)" style="max-width:100%;max-height:46vh;border-radius:8px;background:#000;margin:6px 0"></video>'
           +'<a class="btn btn-primary" href="'+sgu+'" download="'+gpEsc(gpSegFileName(sg))+'" style="display:flex;align-items:center;justify-content:center">保存这一段</a>'
           +((window.Android&&Android.fileBegin)?('<button class="btn btn-ghost" style="margin-top:6px" onclick="gpOpenInSystemPlayer(\''+sgu+'\',\''+gpEsc(gpSegFileName(sg))+'\',\'video/mp4\',this)">画面不出来？用系统播放器打开</button>'):'');
@@ -12846,7 +13128,7 @@ async function doExtract(){
       }
       if(r&&r.gpPart){
         gpPartItems.push(r.gpPart);
-        item.innerHTML='<div class="cap">第 '+(i+1)+' 张 ✓ 已收集分卷 '+(r.gpPart.idx+1)+' / '+r.gpPart.total+'（'+gpEsc(r.gpPart.name)+'）</div>';
+        item.innerHTML='<div class="cap">'+gpToolTag(r)+'第 '+(i+1)+' 张 ✓ 已收集分卷 '+(r.gpPart.idx+1)+' / '+r.gpPart.total+'（'+gpEsc(r.gpPart.name)+'）</div>';
         mmgSetProg('mmgExtractProg',(i+1)/list.length);
         continue;
       }
@@ -12858,18 +13140,18 @@ async function doExtract(){
         } else {
           segParts.push({idx:r.segIdx, opfs:null, bytes:r.segBytes, total:r.segTotal, isBundle:!!r.isBundle});
         }
-        item.innerHTML='<div class="cap">第 '+(i+1)+' 张 ✓ 已收集'+(r.isBundle?'多文件':'视频')+'分片（第 '+((r.segIdx||0)+1)+' / '+r.segTotal+' 段）</div>';
+        item.innerHTML='<div class="cap">'+gpToolTag(r)+'第 '+(i+1)+' 张 ✓ 已收集'+(r.isBundle?'多文件':'视频')+'分片（第 '+((r.segIdx||0)+1)+' / '+r.segTotal+' 段）</div>';
         continue;
       }
       if(r.isBundle&&r.bundleFiles){
-        const h=mmgRenderBundleFiles(r.bundleFiles,i+1,'已剥出 '+r.bundleFiles.length+' 个文件'+(r.kind?'（'+r.kind+'）':'（混合）'));
+        const h=mmgRenderBundleFiles(r.bundleFiles,i+1,gpToolTag(r)+'已剥出 '+r.bundleFiles.length+' 个文件'+(r.kind?'（'+r.kind+'）':'（混合）'));
         item.innerHTML=h;
         continue;
       }
       if(r.urls){
         if(!window._zoomGals) window._zoomGals=[];
         var galIdx=window._zoomGals.length; window._zoomGals.push(r.urls);
-        let h2='<div class="cap">第 '+(i+1)+' 张 ✓ 已剥出（多小图，共 '+r.urls.length+' 张）</div>';
+        let h2='<div class="cap">'+gpToolTag(r)+'第 '+(i+1)+' 张 ✓ 已剥出（多小图，共 '+r.urls.length+' 张）</div>';
         h2+='<div class="eg-wrap"><div class="extract-gallery" onscroll="egScroll(this)">';
         for(let gi=0;gi<r.urls.length;gi++){
           h2+='<div class="eg-slide"><img src="'+r.urls[gi]+'" alt="小图'+(gi+1)+'" onclick="zoomOpenGal('+galIdx+','+gi+')">'
@@ -12884,16 +13166,16 @@ async function doExtract(){
       } else if(r.isVideo){
         var vname='视频'+String(i+1).padStart(digits,'0')+(mmgExtFor(r.type).indexOf('bin')>=0?'.mp4':mmgExtFor(r.type));
         item.innerHTML='<video src="'+r.videoUrl+'" controls style="max-width:100%;max-height:60vh;border-radius:8px"></video>'
-          +'<div class="cap">第 '+(i+1)+' 张 ✓ 已剥出（视频）</div>'
+          +'<div class="cap">'+gpToolTag(r)+'第 '+(i+1)+' 张 ✓ 已剥出（视频）</div>'
           +'<a class="btn btn-primary" href="'+r.videoUrl+'" download="'+gpEsc(vname)+'">保存视频'+(i+1)+'</a>'
           +((window.Android&&Android.fileBegin)?('<button class="btn btn-ghost" style="margin-top:6px" onclick="gpOpenInSystemPlayer(\''+r.videoUrl+'\',\''+gpEsc(vname)+'\',\''+((r.type&&r.type.indexOf('video')===0)?r.type:'video/mp4')+'\',this)">画面不出来？用系统播放器打开</button>'):'');
       } else {
         item.innerHTML='<img src="'+r.url+'" alt="还原'+(i+1)+'" onclick="zoomOpen(this.src)" style="cursor:zoom-in">'
-          +'<div class="cap">第 '+(i+1)+' 张 ✓ 已剥出'+(r.kind?'（'+r.kind+'）':'')+'</div>'
+          +'<div class="cap">'+gpToolTag(r)+'第 '+(i+1)+' 张 ✓ 已剥出'+(r.kind?'（'+r.kind+'）':'')+'</div>'
           +'<div class="save-tip">长按图片保存</div>'
           +'<a class="btn btn-primary" href="'+r.url+'" download="原图'+String(i+1).padStart(digits,'0')+(r.type==='image/gif'?'.gif':(r.type==='image/webp'?'.webp':(r.useJpeg?'.jpg':'.png')))+'">保存第'+(i+1)+'张</a>';
         if(r.glt){
-          gltResCtx[i]={img:r.glt.img, rev:!!r.glt.rev, th:r.glt.th, url:r.url};
+          gltResCtx[i]={img:r.glt.img, rev:!!r.glt.rev, th:r.glt.th, url:r.url, tool:r.tool};
           item.innerHTML+='<div style="margin-top:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.10);border-radius:8px;background:rgba(255,255,255,.04)">'
             +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
             +'<span style="font-size:12px;color:var(--muted);white-space:nowrap">显形阈值</span>'
