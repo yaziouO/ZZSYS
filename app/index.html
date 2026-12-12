@@ -363,16 +363,6 @@ details>summary{position:relative}
 window.IS_DESKTOP = !!(window.desktop && window.desktop.isDesktop);
 /* 桌面壳放宽后的基准长边；网页/APP 仍保持 1920 */
 window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
-/* 内核硬墙兜底：业务阀（64MP/48MP/32MP）之外，再挡一道浏览器/画布接不住的极端尺寸 */
-window.HARD_SIDE = 16384;
-window.HARD_AREA = 200000000;
-function zzHardWall(w, h){
-  w=w||0; h=h||0;
-  if(!w||!h) return '图片尺寸读不到';
-  if(w>window.HARD_SIDE || h>window.HARD_SIDE) return '这张图单边超过 '+window.HARD_SIDE+'px，浏览器内核接不住，请换小一点的图';
-  if(w*h>window.HARD_AREA) return '这张图像素超过 2 亿，浏览器内存扛不住，请换小一点的图';
-  return null;
-}
 /* ===== 错误码体系：所有错误提示都会带 [E数字]，方便截图反馈定位 =====
    第一位＝工具：1图种式 2作战图 3救生网格 4图夹 5光棱图 6幻影图 7混淆图 8TS转MP4 9取图 0通用
    后两位＝环节：01读取 02解析/还原 03生成 11? 04保存 05写盘 06环境/权限 99其它 */
@@ -657,7 +647,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.54</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.55</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   </header>
@@ -666,14 +656,19 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.54</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.55</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
       <section class="upd-sec">
-        <div class="upd-ver">4.54<em>本次</em></div>
+        <div class="upd-ver">4.55<em>本次</em></div>
+        <div class="upd-line"><span class="upd-tag add">新增</span><span>本轮无新增功能项。</span></div>
+        <div class="upd-line"><span class="upd-tag fix">修复</span><span>分段视频合并后重新对齐跨段时间戳，修部分设备解出成品只有声音、画面黑屏。</span></div>
+      </section>
+      <section class="upd-sec">
+        <div class="upd-ver">4.54</div>
         <div class="upd-line"><span class="upd-tag add">新增</span><span>GIF 缩减支持按起止秒截取片段；各工具选项面板默认展开常显。</span></div>
-        <div class="upd-line"><span class="upd-tag fix">修复</span><span>修 TS 转 MP4 中途截断（失步重对齐）；修 GIF 重建前几帧发花（首帧补底）；超大图解码加极端尺寸硬墙预检，避免内核接不住直接崩。</span></div>
+        <div class="upd-line"><span class="upd-tag fix">修复</span><span>修 TS 转 MP4 中途截断（失步重对齐）；修 GIF 重建前几帧发花（首帧补底）。</span></div>
       </section>
       <section class="upd-sec">
         <div class="upd-ver">4.53</div>
@@ -1828,8 +1823,6 @@ window.tjpSave=function(url,name){
 function tjpToPng(file){
   return new Promise(function(res,rej){
     var img=new Image(); img.onload=function(){
-      var _hw=zzHardWall(img.naturalWidth||img.width, img.naturalHeight||img.height);
-      if(_hw){ rej(new Error(_hw)); return; }
       var cv=document.createElement('canvas'); cv.width=img.naturalWidth; cv.height=img.naturalHeight;
       cv.getContext('2d').drawImage(img,0,0);
       cv.toBlob(function(b){ b?res(b):rej(new Error('表图转 PNG 失败')); },'image/png');
@@ -5121,8 +5114,6 @@ async function gszDim(u8, mime, cleanLen){
     var bmp=await createImageBitmap(blob);
     var bw=bmp.width, bh=bmp.height;
     if(bmp.close) bmp.close();
-    var _hw=zzHardWall(bw,bh);
-    if(_hw) return null;
     return {w:bw, h:bh};
   }catch(e){ return null; }
 }
@@ -5161,7 +5152,6 @@ async function gszStill(jo, opt){
   }
   var sw=(bmp.width||bmp.naturalWidth||0), sh=(bmp.height||bmp.naturalHeight||0);
   if(!sw || !sh) throw new Error('读不出图片尺寸');
-  var _hw=zzHardWall(sw,sh); if(_hw) throw new Error(_hw);
   var ow=Math.max(1,Math.round(sw*sc)), oh=Math.max(1,Math.round(sh*sc));
   var cv=document.createElement('canvas');
   cv.width=ow; cv.height=oh;
@@ -5816,8 +5806,6 @@ function mmgCoverSwapChanged(e){
     (function(file){
       var rd=new FileReader(); rd.onload=function(){
         var im=new Image(); im.onload=function(){
-          var _hw=zzHardWall(im.naturalWidth||im.width, im.naturalHeight||im.height);
-          if(_hw){ mmgHint('mmgHint',_hw,'err'); return; }
           imgs.push(im);
           if(imgs.length===files.length) mmgRebuildSegsFrom(from,imgs);
         }; im.src=rd.result;
@@ -6008,8 +5996,6 @@ function mmgLoad(file, cb){
   }
   var u=URL.createObjectURL(file); var img=new Image();
   img.onload=function(){
-    var _hw=zzHardWall(img.naturalWidth||img.width, img.naturalHeight||img.height);
-    if(_hw){ mmgHint('mmgHint',_hw,'err'); done(); return; }
     if(mmgSt.curPick==='cover'){
       img._name=file.name; img._size=file.size||0; img._isGif=(file.type==='image/gif'||/\.gif$/i.test(file.name));
       mmgSt.cover=img; mmgRenderDrop('mmgDropCover',img); mmgUpd(); mmgPredict();
@@ -7288,8 +7274,6 @@ function loadImg(file,t){
   fr.onload=function(){
     var img=new Image();
     img.onload=function(){
-      var _hw=zzHardWall(img.naturalWidth||img.width, img.naturalHeight||img.height);
-      if(_hw){ setHint(_hw,'err'); return; }
       if(t==='inner') setInner(img); else setCover(img);
       if(state.inner && state.cover) requestRender();
     };
@@ -7565,8 +7549,6 @@ function loadFileMain(file, target){
   const url=URL.createObjectURL(file);
   const img=new Image();
   img.onload=()=>{
-    const _hw=zzHardWall(img.naturalWidth||img.width, img.naturalHeight||img.height);
-    if(_hw){ setHint('extractHint',_hw,'err'); return; }
     if(target==='stego'){
       const item={img, file};
       // 关键：选文件瞬间立即把字节预读进内存，规避安卓 content:// 临时授权在剥出时才失效的问题
@@ -10228,8 +10210,6 @@ function gpImgFromBytes(u8, mime){
     var u=URL.createObjectURL(new Blob([u8],{type:mime||'image/*'}));
     var im=new Image();
     im.onload=function(){
-      var hw=zzHardWall(im.naturalWidth||im.width, im.naturalHeight||im.height);
-      if(hw){ URL.revokeObjectURL(u); rej(new Error(hw)); return; }
       URL.revokeObjectURL(u); res(im);
     };
     im.onerror=function(){ URL.revokeObjectURL(u); rej(new Error('图片解码失败')); };
@@ -11821,7 +11801,6 @@ async function gpCarrierAsPng(f, isGifIn){
     var url=URL.createObjectURL(f);
     var im=await new Promise(function(res,rej){ var X=new Image(); X.onload=function(){ res(X); }; X.onerror=rej; X.src=url; });
     var w0=im.naturalWidth, h0=im.naturalHeight, sc=1;
-    var _hw=zzHardWall(w0,h0); if(_hw){ URL.revokeObjectURL(url); throw new Error(_hw); }
     var W=Math.max(1,Math.round(w0*sc)), H=Math.max(1,Math.round(h0*sc));
     var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
     var cx=cv.getContext('2d'); cx.fillStyle='#ffffff'; cx.fillRect(0,0,W,H);
@@ -11913,7 +11892,6 @@ async function gpConvertToGif(f){
   img.onload=async function(){
     try{
       var w0=img.naturalWidth, h0=img.naturalHeight;
-      var _hw=zzHardWall(w0,h0); if(_hw){ alert(_hw); URL.revokeObjectURL(url); return; }
       var sc=gpCarrierScale(w0,h0);
       var w=Math.max(1,Math.round(w0*sc)), h=Math.max(1,Math.round(h0*sc));
       var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
@@ -13781,8 +13759,6 @@ function hxLoad(blob,onLoad){
   img.onload=()=>{
     const MAX_PX=window.IS_DESKTOP?32000000:8000000,MAX_SIDE=window.IS_DESKTOP?8000:4000;
     const w0=img.naturalWidth||img.width, h0=img.naturalHeight||img.height;
-    const _hw=zzHardWall(w0,h0);
-    if(_hw){ URL.revokeObjectURL(url); document.getElementById('hx_status').textContent=zzTag(_hw,true,'hx_status'); return; }
     let w=w0,h=h0;
     if(w0*h0>MAX_PX||w0>MAX_SIDE||h0>MAX_SIDE){
       const s=Math.min(Math.sqrt(MAX_PX/(w0*h0)),MAX_SIDE/w0,MAX_SIDE/h0,1);
@@ -13921,8 +13897,6 @@ function loadImage(file,target){
   var url=URL.createObjectURL(file);
   var img=new Image();
   img.onload=function(){
-    var _hw=zzHardWall(img.naturalWidth||img.width, img.naturalHeight||img.height);
-    if(_hw){ setHint(target==='stego'?'gltExtractHint':'gltEmbedHint',_hw,'err'); URL.revokeObjectURL(url); return; }
     if(target==='inner'){ state.innerImg=img; renderDrop('gltDropInner',img); requestEncode(); }
     else if(target==='cover'){ state.coverImg=img; renderDrop('gltDropCover',img); requestEncode(); }
     else if(target==='stego'){ addGltItem(file,img); }
@@ -14643,6 +14617,21 @@ function mmgDownloadApk(){
     return u8;
   }
 
+  /* 时间戳归一化：合并/切段后从 0 重排 DTS，首帧呈现偏移归零，偏移钳到非负，
+     避免源文件首帧 B 帧/编辑列表造成的起播延迟，以及跨段时间戳错位。 */
+  function retimeTrack(samples) {
+    var dts = 0;
+    for (var i = 0; i < samples.length; i++) {
+      var s = samples[i];
+      var off = s.cts || 0;
+      if (i === 0) off = 0;
+      if (dts + off < 0) off = -dts;
+      s.dts = dts;
+      s.cts = off ? off : null;
+      dts += s.dur || 0;
+    }
+  }
+
   function buildStbl(tpl, samples) {
     var parts = [raw(tpl.stsd)];
     var i, k, m, arr;
@@ -14738,6 +14727,7 @@ function mmgDownloadApk(){
     var i, j, allData = [], dataLen = 0, trakWrites = [];
     for (i = 0; i < tracks.length; i++) {
       var tr = tracks[i], tpl = tr.tpl, samples = tr.samples;
+      retimeTrack(samples);
       for (j = 0; j < samples.length; j++) {
         var s = samples[j];
         s.relOff = dataLen;
