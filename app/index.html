@@ -359,6 +359,20 @@ details>summary{position:relative}
 </style>
 <style id="mmgLbStyle">#mmgLightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:99999;align-items:center;justify-content:center;cursor:zoom-out}#mmgLightbox img{max-width:92vw;max-height:88vh;border-radius:10px;box-shadow:0 8px 40px rgba(0,0,0,.6)}</style>
 <script>
+/* 运行环境：桌面壳（Electron）注入 window.desktop；网页/APP 下为 false */
+window.IS_DESKTOP = !!(window.desktop && window.desktop.isDesktop);
+/* 桌面壳放宽后的基准长边；网页/APP 仍保持 1920 */
+window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
+/* 内核硬墙兜底：业务阀（64MP/48MP/32MP）之外，再挡一道浏览器/画布接不住的极端尺寸 */
+window.HARD_SIDE = 16384;
+window.HARD_AREA = 200000000;
+function zzHardWall(w, h){
+  w=w||0; h=h||0;
+  if(!w||!h) return '图片尺寸读不到';
+  if(w>window.HARD_SIDE || h>window.HARD_SIDE) return '这张图单边超过 '+window.HARD_SIDE+'px，浏览器内核接不住，请换小一点的图';
+  if(w*h>window.HARD_AREA) return '这张图像素超过 2 亿，浏览器内存扛不住，请换小一点的图';
+  return null;
+}
 /* ===== 错误码体系：所有错误提示都会带 [E数字]，方便截图反馈定位 =====
    第一位＝工具：1图种式 2作战图 3救生网格 4图夹 5光棱图 6幻影图 7混淆图 8TS转MP4 9取图 0通用
    后两位＝环节：01读取 02解析/还原 03生成 11? 04保存 05写盘 06环境/权限 99其它 */
@@ -643,7 +657,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.53</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.54</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   </header>
@@ -652,12 +666,17 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.53</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.54</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
       <section class="upd-sec">
-        <div class="upd-ver">4.53<em>本次</em></div>
+        <div class="upd-ver">4.54<em>本次</em></div>
+        <div class="upd-line"><span class="upd-tag add">新增</span><span>GIF 缩减支持按起止秒截取片段；各工具选项面板默认展开常显。</span></div>
+        <div class="upd-line"><span class="upd-tag fix">修复</span><span>修 TS 转 MP4 中途截断（失步重对齐）；修 GIF 重建前几帧发花（首帧补底）；超大图解码加极端尺寸硬墙预检，避免内核接不住直接崩。</span></div>
+      </section>
+      <section class="upd-sec">
+        <div class="upd-ver">4.53</div>
         <div class="upd-line"><span class="upd-tag add">新增</span><span>主页幻影码二维码下方加一行提示小字「保存本图↑扫码解图」，不带衬底、随背景直接浮现；局部混淆制作端改为纯手动框选：空白处拖新框、按住已有框整体移位，清单逐条删除或一键清空，拖动吸附网格并限制边界。</span></div>
         <div class="upd-line"><span class="upd-tag fix">修复</span><span>局部混淆还原支持手动多框逐个精锁，圈偏或认不准的框跳过并明确提示，不再用错位矩形硬解；主解图失败卡片按钮改名「转到局部混淆」。</span></div>
       </section>
@@ -1243,7 +1262,7 @@ async function lgAtScale(s){
   return {s:s,cv:cv,W:W,H:H,size:bytes.length};
 }
 /* 内存阀：只防浏览器崩，不是分辨率上限。约 16MP，够到 4000×4000 */
-var LG_AREA_MAX=16000000;
+var LG_AREA_MAX=window.IS_DESKTOP?48000000:16000000;
 function lgApply(o, note){
   if(lgFit && lgFit.cv && lgFit.cv!==o.cv){ lgFit.cv.width=1; lgFit.cv.height=1; }
   lgFit={cv:o.cv,W:o.W,H:o.H,size:o.size};
@@ -1262,11 +1281,11 @@ async function lgRefresh(){
   /* 没填上限：老规矩，长边压到 1920 为止
      填了上限：尺寸完全由 MB 说话，一路放大到贴着上限为止 */
   if(limit<=0){
-    lgApply(await lgAtScale(Math.min(1,1920/long0)));
+    lgApply(await lgAtScale(Math.min(1,DESKTOP_MAXSIDE/long0)));
     return;
   }
   var target=limit*0.96;
-  var sBase=Math.min(1,1920/long0);
+  var sBase=Math.min(1,DESKTOP_MAXSIDE/long0);
   var cur=await lgAtScale(sBase);
   var sMax=Math.min(Math.sqrt(LG_AREA_MAX/(lgRawW*lgRawH)), 8);
   if(cur.size>target){
@@ -1809,6 +1828,8 @@ window.tjpSave=function(url,name){
 function tjpToPng(file){
   return new Promise(function(res,rej){
     var img=new Image(); img.onload=function(){
+      var _hw=zzHardWall(img.naturalWidth||img.width, img.naturalHeight||img.height);
+      if(_hw){ rej(new Error(_hw)); return; }
       var cv=document.createElement('canvas'); cv.width=img.naturalWidth; cv.height=img.naturalHeight;
       cv.getContext('2d').drawImage(img,0,0);
       cv.toBlob(function(b){ b?res(b):rej(new Error('表图转 PNG 失败')); },'image/png');
@@ -2121,7 +2142,7 @@ window.tjpDoExtract=function(){
     </div>
     <input type="file" id="pk_file" accept="image/*" hidden onchange="pkPick(this.files);this.value=''">
     <div class="hint" id="pk_status" style="margin-top:8px">尚未选择图片</div>
-    <div id="pk_opts" style="display:none;margin-top:10px">
+    <div id="pk_opts" style="margin-top:10px">
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
         <label style="flex:1 1 120px;min-width:100px;font-size:12px;color:var(--muted)">块径
           <select id="pk_bs" onchange="pkSelUpdate()" style="width:100%;margin-top:4px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:12px">
@@ -4236,7 +4257,7 @@ window.pkUnmixSilent=function(bs,dir,ratio){
     </div>
     <input type="file" id="wp2g_file" accept="image/webp,.webp" multiple hidden onchange="wp2gPick(this.files);this.value=''">
     <div class="hint" id="wp2g_status" style="margin-top:8px">尚未选择文件</div>
-    <div id="wp2g_opts" style="display:none;margin-top:10px">
+    <div id="wp2g_opts" style="margin-top:10px">
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <label style="flex:1 1 30%;min-width:110px;font-size:12px;color:var(--muted)">尺寸
           <select id="wp2g_scale" style="width:100%;margin-top:4px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:12px">
@@ -4269,7 +4290,7 @@ window.pkUnmixSilent=function(bs,dir,ratio){
       </div>
       <div class="hint" id="wp2g_head" style="margin-top:8px"></div>
     </div>
-    <button class="btn btn-primary" id="wp2g_btn" style="width:100%;margin-top:10px;display:none" onclick="wp2gRun()">开始转 GIF</button>
+    <button class="btn btn-primary" id="wp2g_btn" style="width:100%;margin-top:10px" onclick="wp2gRun()">开始转 GIF</button>
     <div class="result" id="wp2g_result" style="display:none">
       <div id="wp2g_list"></div>
     </div>
@@ -4293,7 +4314,7 @@ window.pkUnmixSilent=function(bs,dir,ratio){
     </div>
     <input type="file" id="gsz_file" accept="image/gif,image/png,image/jpeg,image/webp,.gif,.png,.jpg,.jpeg,.webp" multiple hidden onchange="gszPick(this.files)">
     <div class="hint" id="gsz_status" style="margin-top:8px">尚未选择文件</div>
-    <div id="gsz_opts" style="display:none;margin-top:10px">
+    <div id="gsz_opts" style="margin-top:10px">
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <label style="flex:1 1 30%;min-width:110px;font-size:12px;color:var(--muted)">尺寸
           <select id="gsz_scale" style="width:100%;margin-top:4px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:12px">
@@ -4337,9 +4358,17 @@ window.pkUnmixSilent=function(bs,dir,ratio){
         <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="gsz_diff" checked>帧差分（无损）</label>
         <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="gsz_dedupe">合并重复帧</label>
       </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <label style="flex:1 1 30%;min-width:110px;font-size:12px;color:var(--muted)">截取开始（秒，留空从头）
+          <input id="gsz_tstart" type="number" min="0" step="0.1" placeholder="留空从头" style="width:100%;margin-top:4px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:13px">
+        </label>
+        <label style="flex:1 1 30%;min-width:110px;font-size:12px;color:var(--muted)">截取结束（秒，留空到尾）
+          <input id="gsz_tend" type="number" min="0" step="0.1" placeholder="留空到尾" style="width:100%;margin-top:4px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:13px">
+        </label>
+      </div>
       <div class="hint" id="gsz_head" style="margin-top:8px"></div>
     </div>
-    <button class="btn btn-primary" id="gsz_btn" style="width:100%;margin-top:10px;display:none" onclick="gszRun()">开始缩减</button>
+    <button class="btn btn-primary" id="gsz_btn" style="width:100%;margin-top:10px" onclick="gszRun()">开始缩减</button>
     <div class="result" id="gsz_result" style="display:none">
       <div id="gsz_list"></div>
     </div>
@@ -4360,7 +4389,7 @@ window.pkUnmixSilent=function(bs,dir,ratio){
     </div>
     <input type="file" id="tsm_file" accept=".ts,.m2ts,.mts,.flv,.mkv,video/*" hidden onchange="tsmPick(this.files[0])">
     <div class="hint" id="tsm_status" style="margin-top:8px">尚未选择文件</div>
-    <button class="btn btn-primary" id="tsm_btn" style="width:100%;margin-top:10px;display:none" onclick="tsmRun()">开始转换</button>
+    <button class="btn btn-primary" id="tsm_btn" style="width:100%;margin-top:10px" onclick="tsmRun()">开始转换</button>
     <div class="result" id="tsm_result" style="display:none">
       <div class="box" id="tsm_info" style="font-size:12px;color:var(--muted);line-height:1.7"></div>
       <div id="tsm_play" style="margin-top:8px"></div>
@@ -4384,8 +4413,8 @@ window.pkUnmixSilent=function(bs,dir,ratio){
     </div>
     <input type="file" id="vc_file" accept="video/mp4,.mp4" hidden onchange="vcPick(this.files)">
     <div class="hint" id="vc_status" style="margin-top:8px">尚未选择视频</div>
-    <div id="vc_opts" style="display:none;margin-top:10px">
-      <video id="vc_prev" controls preload="metadata" playsinline style="width:100%;max-height:46vh;border-radius:8px;background:#000;display:block"></video>
+    <div id="vc_opts" style="margin-top:10px">
+      <video id="vc_prev" controls preload="metadata" playsinline style="width:100%;max-height:46vh;border-radius:8px;background:#000;display:none"></video>
       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
         <button type="button" class="btn btn-ghost" style="flex:1 1 40%;font-size:13px" onclick="vcMark('s')">标起点（当前时间）</button>
         <button type="button" class="btn btn-ghost" style="flex:1 1 40%;font-size:13px" onclick="vcMark('e')">标终点</button>
@@ -4402,7 +4431,7 @@ window.pkUnmixSilent=function(bs,dir,ratio){
       </div>
       <div class="hint" id="vc_line" style="margin-top:8px"></div>
     </div>
-    <button class="btn btn-primary" id="vc_btn" style="width:100%;margin-top:10px;display:none" onclick="vcRun()">开始裁剪</button>
+    <button class="btn btn-primary" id="vc_btn" style="width:100%;margin-top:10px" onclick="vcRun()">开始裁剪</button>
     <div class="result" id="vc_result" style="display:none">
       <div id="vc_list"></div>
     </div>
@@ -4425,6 +4454,12 @@ function gszSec(ms){
   if(s2<60) return s2.toFixed(1)+' 秒';
   var m=Math.floor(s2/60), r2=s2-m*60;
   return m+' 分 '+r2.toFixed(0)+' 秒';
+}
+function gszParseSec(id){
+  var el=document.getElementById(id);
+  if(!el || el.value==='') return null;
+  var v=parseFloat(el.value);
+  return (isNaN(v) || v<0)? null : v;
 }
 function gszPct(a,b){
   if(!b) return '';
@@ -4496,6 +4531,34 @@ function gfMergePal(pal, palLen, target, transSet){
   return {pal:out, bits:nb, trans:tIdx, used:n, lut:lut};
 }
 
+/* RGB 最近邻缩放 */
+function gfScaleRGB(rgb, w, h, nw, nh){
+  var out=new Uint8Array(nw*nh*3), x, y, sx, sy, si, di;
+  for(y=0;y<nh;y++){
+    sy=Math.min(h-1, Math.floor(y*h/nh));
+    for(x=0;x<nw;x++){
+      sx=Math.min(w-1, Math.floor(x*w/nw));
+      si=(sy*w+sx)*3; di=(y*nw+x)*3;
+      out[di]=rgb[si]; out[di+1]=rgb[si+1]; out[di+2]=rgb[si+2];
+    }
+  }
+  return out;
+}
+
+/* RGB 最近邻量化到调色板，返回索引图 */
+function gfQuantRGB(rgb, pal, n, w, h){
+  var out=new Uint8Array(w*h), p, c, r, g, b, bi, bd, dr, dg, db, d;
+  for(p=0;p<w*h;p++){
+    r=rgb[p*3]; g=rgb[p*3+1]; b=rgb[p*3+2]; bi=0; bd=1e18;
+    for(c=0;c<n;c++){
+      dr=r-pal[c*3]; dg=g-pal[c*3+1]; db=b-pal[c*3+2];
+      d=dr*dr+dg*dg+db*db; if(d<bd){ bd=d; bi=c; }
+    }
+    out[p]=bi;
+  }
+  return out;
+}
+
 /* 核心：重建 GIF */
 function gfRebuildGif(u8, opt){
   window.__gszT={st:'parse',i:-1,t:Date.now()};
@@ -4510,16 +4573,56 @@ function gfRebuildGif(u8, opt){
   var doDiff=!!(opt && opt.diff);
   var doDedupe=!!(opt && opt.dedupe);
 
+  /* 时间轴：按起止秒截取区间（留空=不限） */
+  var startMs=(opt && opt.tstart>0)? opt.tstart*1000 : 0;
+  var endMs=(opt && opt.tend>0)? opt.tend*1000 : Infinity;
+  var cumMs=0, frameStart=new Array(N), frameEnd=new Array(N);
+  for(i=0;i<N;i++){
+    var d0=(fr0[i].gce? fr0[i].gce.delay : 10);
+    frameStart[i]=cumMs; cumMs+=d0*10; frameEnd[i]=cumMs;
+  }
+  if(endMs>cumMs) endMs=cumMs;
+  if(startMs>cumMs) startMs=cumMs;
+  if(endMs<=startMs) return {err:'截取结束时间需晚于开始时间'};
+  var rangeKeep=new Array(N);
+  for(i=0;i<N;i++){ rangeKeep[i]=(frameEnd[i]>startMs && frameStart[i]<endMs); }
+
   /* 抽帧：按比例保留，跳过的帧延时累加到下一个保留帧，总时长不变 */
   var picked=[], acc=0, keepF;
   for(i=0;i<N;i++){
+    if(!rangeKeep[i]) continue;
     acc += (fr0[i].gce? fr0[i].gce.delay : 10);
     keepF=(Math.floor((i+1)*fpsPct/100) > Math.floor(i*fpsPct/100));
     if(i===N-1) keepF=true;
     if(keepF){ picked.push({f:fr0[i], dly:acc}); acc=0; }
   }
-  if(!picked.length) return {err:'没有可用帧'};
+  if(!picked.length) return {err:'截取区间内没有可用帧'};
   if(acc>0) picked[picked.length-1].dly += acc;
+
+  /* 去片头时，成品首帧缺少前序叠加垫底；先把源帧从头合成到区间首帧，补成不透明全幅底图 */
+  var firstKeep=-1;
+  for(i=0;i<N;i++){ if(rangeKeep[i]){ firstKeep=i; break; } }
+  var baseRGB=null;
+  if(startMs>0 && firstKeep>0){
+    baseRGB=new Uint8Array(W*H*3);
+    var baseMask=new Uint8Array(W*H);
+    for(var fi=0; fi<=firstKeep; fi++){
+      var ff=fr0[fi], fp=ff.pal, ftI=(ff.gce&&ff.gce.transFlag)?(ff.gce.transIdx&255):-1;
+      var fidx=ff.idx||ff.i||ff.idxs; if(!fidx) continue;
+      var fl=ff.left||0, fty=ff.top||0, fw=ff.w||1, fh=ff.h||1;
+      var fdsp=ff.gce?(ff.gce.disposal||0):0;
+      if(fdsp===2||fdsp===3) baseMask.fill(0);
+      for(var fy=0;fy<fh;fy++){
+        for(var fx=0;fx<fw;fx++){
+          var gx=fl+fx, gy=fty+fy; if(gx<0||gx>=W||gy<0||gy>=H) continue;
+          var vi=fidx[fy*fw+fx]&255;
+          if(ftI>=0&&vi===ftI) continue;
+          if(fp){ var po=vi*3; baseRGB[(gy*W+gx)*3]=fp[po]; baseRGB[(gy*W+gx)*3+1]=fp[po+1]; baseRGB[(gy*W+gx)*3+2]=fp[po+2]; }
+          baseMask[gy*W+gx]=1;
+        }
+      }
+    }
+  }
 
   /* 是否统一色表 + 有没有透明 */
   var localPal=false;
@@ -4582,9 +4685,21 @@ function gfRebuildGif(u8, opt){
       }
     }
 
+    var isBaseFrame=(baseRGB && i===0);
+    if(isBaseFrame){
+      var brgb=(sc!==1)? gfScaleRGB(baseRGB,W,H,nw,nh) : baseRGB;
+      var bpal=fr.pal, bn=fr.palLen||256, bbits=1;
+      while((1<<bbits)<bn) bbits++; if(bbits<2)bbits=2; if(bbits>8)bbits=8;
+      var bcap=1<<bbits, blst=new Uint8Array(bcap*3);
+      if(bpal) blst.set(bpal.subarray(0, Math.min(bpal.length,bcap*3)));
+      idx2=gfQuantRGB(brgb, blst, bcap, nw, nh);
+      fPal=blst; fBits=bbits; fTrans=-1;
+    }
+
     var disp=(fr.gce? (fr.gce.disposal||0) : 0);
-    var full=(oleft===0 && otop===0 && ow===cvW && oh===cvH);
+    var full=(oleft===0 && otop===0 && ow===cvW && oh===cvH) || isBaseFrame;
     var useLeft=oleft, useTop=otop, useW=ow, useH=oh, useIdx=idx2, outDisp=disp, empty=false;
+    if(isBaseFrame){ useLeft=0; useTop=0; useW=nw; useH=nh; useIdx=idx2; outDisp=1; }
     var keyArr=null;
 
     if(doDiff && full && (disp===0 || disp===1)){
@@ -4791,7 +4906,9 @@ async function gszRun(){
     fps: parseInt(document.getElementById('gsz_fps').value,10)||100,
     diff: !!document.getElementById('gsz_diff').checked,
     dedupe: !!document.getElementById('gsz_dedupe').checked,
-    quality: parseFloat(document.getElementById('gsz_quality').value)||0.8
+    quality: parseFloat(document.getElementById('gsz_quality').value)||0.8,
+    tstart: gszParseSec('gsz_tstart'),
+    tend: gszParseSec('gsz_tend')
   };
   for(var z=0;z<gszOut.length;z++){ try{ URL.revokeObjectURL(gszOut[z].url); }catch(e){} }
   gszOut=[];
@@ -5002,9 +5119,11 @@ async function gszDim(u8, mime, cleanLen){
   try{
     var blob=new Blob([u8.subarray(0, cleanLen||u8.length)], {type:mime||'image/png'});
     var bmp=await createImageBitmap(blob);
-    var r={w:bmp.width, h:bmp.height};
+    var bw=bmp.width, bh=bmp.height;
     if(bmp.close) bmp.close();
-    return r;
+    var _hw=zzHardWall(bw,bh);
+    if(_hw) return null;
+    return {w:bw, h:bh};
   }catch(e){ return null; }
 }
 
@@ -5042,6 +5161,7 @@ async function gszStill(jo, opt){
   }
   var sw=(bmp.width||bmp.naturalWidth||0), sh=(bmp.height||bmp.naturalHeight||0);
   if(!sw || !sh) throw new Error('读不出图片尺寸');
+  var _hw=zzHardWall(sw,sh); if(_hw) throw new Error(_hw);
   var ow=Math.max(1,Math.round(sw*sc)), oh=Math.max(1,Math.round(sh*sc));
   var cv=document.createElement('canvas');
   cv.width=ow; cv.height=oh;
@@ -5183,7 +5303,7 @@ function tsmPick(f){
   document.getElementById('tsm_result').style.display='none';
 }
 async function tsmRun(){
-  if(!tsmFile) return;
+  if(!tsmFile){ var st0=document.getElementById('tsm_status'); if(st0){ st0.style.color='#e06c6c'; st0.textContent='先选一个 TS / FLV / MKV 文件'; } return; }
   var btn=document.getElementById('tsm_btn'), st=document.getElementById('tsm_status');
   btn.disabled=true; btn.textContent='读取文件…';
   st.style.color='var(--muted)';
@@ -5696,6 +5816,8 @@ function mmgCoverSwapChanged(e){
     (function(file){
       var rd=new FileReader(); rd.onload=function(){
         var im=new Image(); im.onload=function(){
+          var _hw=zzHardWall(im.naturalWidth||im.width, im.naturalHeight||im.height);
+          if(_hw){ mmgHint('mmgHint',_hw,'err'); return; }
           imgs.push(im);
           if(imgs.length===files.length) mmgRebuildSegsFrom(from,imgs);
         }; im.src=rd.result;
@@ -5886,6 +6008,8 @@ function mmgLoad(file, cb){
   }
   var u=URL.createObjectURL(file); var img=new Image();
   img.onload=function(){
+    var _hw=zzHardWall(img.naturalWidth||img.width, img.naturalHeight||img.height);
+    if(_hw){ mmgHint('mmgHint',_hw,'err'); done(); return; }
     if(mmgSt.curPick==='cover'){
       img._name=file.name; img._size=file.size||0; img._isGif=(file.type==='image/gif'||/\.gif$/i.test(file.name));
       mmgSt.cover=img; mmgRenderDrop('mmgDropCover',img); mmgUpd(); mmgPredict();
@@ -7164,6 +7288,8 @@ function loadImg(file,t){
   fr.onload=function(){
     var img=new Image();
     img.onload=function(){
+      var _hw=zzHardWall(img.naturalWidth||img.width, img.naturalHeight||img.height);
+      if(_hw){ setHint(_hw,'err'); return; }
       if(t==='inner') setInner(img); else setCover(img);
       if(state.inner && state.cover) requestRender();
     };
@@ -7439,6 +7565,8 @@ function loadFileMain(file, target){
   const url=URL.createObjectURL(file);
   const img=new Image();
   img.onload=()=>{
+    const _hw=zzHardWall(img.naturalWidth||img.width, img.naturalHeight||img.height);
+    if(_hw){ setHint('extractHint',_hw,'err'); return; }
     if(target==='stego'){
       const item={img, file};
       // 关键：选文件瞬间立即把字节预读进内存，规避安卓 content:// 临时授权在剥出时才失效的问题
@@ -8505,19 +8633,20 @@ async function tsRemuxToMp4(input, onProg){
 
   /* 第 1 遍：PAT/PMT 找 pid */
   var pmtPid=-1, vPid=-1, aPid=-1, vType=-1, aType=-1;
-  for(var i=0;i<N;i++){
-    var o=i*188;
-    if(b[o]!==0x47) continue;
+  var posP=0;
+  while(posP+188<=b.length){
+    if(b[posP]!==0x47){ var np=posP+1; while(np<b.length && b[np]!==0x47) np++; posP=np; continue; }
+    var o=posP;
     var pid=((b[o+1]&0x1F)<<8)|b[o+2];
     var pusi=(b[o+1]&0x40)!==0;
-    if(!pusi) continue;
+    if(!pusi){ posP+=188; continue; }
     var af=(b[o+3]>>4)&3, p=o+4;
     if(af===3) p=o+5+b[o+4];
-    else if(af===2) continue;
-    if(p>=o+188) continue;
+    else if(af===2){ posP+=188; continue; }
+    if(p>=o+188){ posP+=188; continue; }
     var ptr=b[p]; var s0=p+1+ptr;
     if(pid===0){
-      if(b[s0]!==0x00) continue;
+      if(b[s0]!==0x00){ posP+=188; continue; }
       var slen=((b[s0+1]&0x0F)<<8)|b[s0+2];
       for(var q=s0+8;q+4<=s0+3+slen-4;q+=4){
         var progNum=((b[q]<<8)|b[q+1]);
@@ -8526,19 +8655,21 @@ async function tsRemuxToMp4(input, onProg){
       }
       if(pmtPid>=0) break;
     }
+    posP+=188;
   }
   if(pmtPid<0) throw new Error('这不是有效的 TS：没找到节目表（PAT）');
-  for(var i2=0;i2<N;i2++){
-    var o2=i2*188;
-    if(b[o2]!==0x47) continue;
+  var posM=0;
+  while(posM+188<=b.length){
+    if(b[posM]!==0x47){ var nm=posM+1; while(nm<b.length && b[nm]!==0x47) nm++; posM=nm; continue; }
+    var o2=posM;
     var pid2=((b[o2+1]&0x1F)<<8)|b[o2+2];
-    if(pid2!==pmtPid) continue;
-    if(((b[o2+1]&0x40)===0)===false){ /* ok */ } else continue;
+    if(pid2!==pmtPid){ posM+=188; continue; }
+    if(((b[o2+1]&0x40)===0)===false){ /* ok */ } else { posM+=188; continue; }
     var af2=(b[o2+3]>>4)&3, p2=o2+4;
     if(af2===3) p2=o2+5+b[o2+4];
-    else if(af2===2) continue;
+    else if(af2===2){ posM+=188; continue; }
     var ptr2=b[p2]; var s2=p2+1+ptr2;
-    if(b[s2]!==0x02) continue;
+    if(b[s2]!==0x02){ posM+=188; continue; }
     var slen2=((b[s2+1]&0x0F)<<8)|b[s2+2];
     var pil=((b[s2+10]&0x0F)<<8)|b[s2+11];
     var q2=s2+12+pil;
@@ -8555,33 +8686,37 @@ async function tsRemuxToMp4(input, onProg){
   if(vPid<0 && aPid<0) throw new Error('TS 里没找到能识别的视频/音频流');
   if(vType===0x24) throw new Error('这是 HEVC(H.265) 视频，当前重封装只支持 H.264');
 
-  /* 第 2 遍：收集 PES（按 pid 缓冲，PUSI 处切包） */
+  /* 第 2 遍：收集 PES（按 pid 缓冲，PUSI 处切包；失步时重搜同步字节重新对齐） */
   var vPes=[], aPes=[];
   var curV=null, curA=null, bufV=[], bufA=[];
   prog('解析 TS 包…',0.05);
-  for(var i3=0;i3<N;i3++){
-    var o3=i3*188;
-    if(b[o3]!==0x47){ continue; }
+  var pos=0, total=b.length;
+  while(pos+188<=total){
+    if(b[pos]!==0x47){
+      var ns=pos+1; while(ns<total && b[ns]!==0x47) ns++;
+      pos=ns; continue;
+    }
+    var o3=pos;
     var pid3=((b[o3+1]&0x1F)<<8)|b[o3+2];
-    if(pid3!==vPid && pid3!==aPid) continue;
     var pusi3=(b[o3+1]&0x40)!==0;
     var af3=(b[o3+3]>>4)&3, p3=o3+4;
     if(af3===3) p3=o3+5+b[o3+4];
-    else if(af3===2) continue;
-    if(p3>=o3+188) continue;
+    else if(af3===2){ pos+=188; continue; }
+    if(p3>=o3+188){ pos+=188; continue; }
     var payload=b.subarray(p3,o3+188);
     if(pid3===vPid){
       if(pusi3){
         if(bufV.length){ var pb=tcat(bufV); var pe=parsePes(pb); if(pe) vPes.push(pe); bufV=[]; }
       }
       bufV.push(payload);
-    }else{
+    }else if(pid3===aPid){
       if(pusi3){
         if(bufA.length){ var pb2=tcat(bufA); var pe2=parsePes(pb2); if(pe2) aPes.push(pe2); bufA=[]; }
       }
       bufA.push(payload);
     }
-    if((i3&4095)===0){ prog('解析 TS 包…',0.05+0.25*((i3+1)/N)); if((i3&8191)===0) await tick(); }
+    pos+=188;
+    if((pos&8191)===0){ prog('解析 TS 包…',0.05+0.25*(pos/total)); await tick(); }
   }
   if(bufV.length){ var pv=tcat(bufV); var ev=parsePes(pv); if(ev) vPes.push(ev); }
   if(bufA.length){ var pa=tcat(bufA); var ea=parsePes(pa); if(ea) aPes.push(ea); }
@@ -10092,7 +10227,11 @@ function gpImgFromBytes(u8, mime){
   return new Promise(function(res,rej){
     var u=URL.createObjectURL(new Blob([u8],{type:mime||'image/*'}));
     var im=new Image();
-    im.onload=function(){ URL.revokeObjectURL(u); res(im); };
+    im.onload=function(){
+      var hw=zzHardWall(im.naturalWidth||im.width, im.naturalHeight||im.height);
+      if(hw){ URL.revokeObjectURL(u); rej(new Error(hw)); return; }
+      URL.revokeObjectURL(u); res(im);
+    };
     im.onerror=function(){ URL.revokeObjectURL(u); rej(new Error('图片解码失败')); };
     im.src=u;
   });
@@ -10456,7 +10595,7 @@ var GP_RC_OLD={pitch:16, dot:16, r:2};
 var GP_RC_ON=false;
 var GP_HEAL_ON=false;
 var GP_KEEP_ORIG=false;  /* 默认缩：长边>1920 等比缩到1920；true=保持原图不缩 */
-var GP_MAXSIDE=1920;
+var GP_MAXSIDE=window.IS_DESKTOP?4096:1920;
 function gpCarrierScale(w,h){
   if(GP_KEEP_ORIG) return 1;
   var lg=Math.max(w||0,h||0);
@@ -10464,7 +10603,7 @@ function gpCarrierScale(w,h){
 }
 var GP_RC_MAGIC=[0x8B,0x4C,0x52];
 /* 网格解码的像素阀：只防空图，不是分辨率上限。2400 万像素 ≈ 6000×4000 */
-var GP_RC_PX_MAX=24000000;
+var GP_RC_PX_MAX=window.IS_DESKTOP?64000000:24000000;
 function gpRcTooBig(w,h){ return !!(w&&h&&w*h>GP_RC_PX_MAX); }
 /* 从一张成品里把救生网格的标题小样救回来（主数据没了也能用） */
 async function gpRescueGrid(img){
@@ -11646,7 +11785,7 @@ function gpRcPngBudget(){
 }
 /* 在预算内寻找尽量大的尺寸：放大封顶 1920；原图超出预算时仍会按预算缩小兜底 */
 async function gpRcFitByBudget(cv,W,H,size0,budget){
-  var MAXSIDE=1920, cur={cv:cv,W:W,H:H,png:null,size:size0,changed:false}, it, i;
+  var MAXSIDE=DESKTOP_MAXSIDE, cur={cv:cv,W:W,H:H,png:null,size:size0,changed:false}, it, i;
   cur.png=await gpCanvasToPngBytes(cv);
   for(it=0; it<3; it++){
     var r=budget/cur.size;
@@ -11682,6 +11821,7 @@ async function gpCarrierAsPng(f, isGifIn){
     var url=URL.createObjectURL(f);
     var im=await new Promise(function(res,rej){ var X=new Image(); X.onload=function(){ res(X); }; X.onerror=rej; X.src=url; });
     var w0=im.naturalWidth, h0=im.naturalHeight, sc=1;
+    var _hw=zzHardWall(w0,h0); if(_hw){ URL.revokeObjectURL(url); throw new Error(_hw); }
     var W=Math.max(1,Math.round(w0*sc)), H=Math.max(1,Math.round(h0*sc));
     var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
     var cx=cv.getContext('2d'); cx.fillStyle='#ffffff'; cx.fillRect(0,0,W,H);
@@ -11773,6 +11913,7 @@ async function gpConvertToGif(f){
   img.onload=async function(){
     try{
       var w0=img.naturalWidth, h0=img.naturalHeight;
+      var _hw=zzHardWall(w0,h0); if(_hw){ alert(_hw); URL.revokeObjectURL(url); return; }
       var sc=gpCarrierScale(w0,h0);
       var w=Math.max(1,Math.round(w0*sc)), h=Math.max(1,Math.round(h0*sc));
       var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
@@ -13638,8 +13779,10 @@ function hxLoad(blob,onLoad){
   const url=URL.createObjectURL(blob);
   const img=new Image();
   img.onload=()=>{
-    const MAX_PX=8000000,MAX_SIDE=4000;
+    const MAX_PX=window.IS_DESKTOP?32000000:8000000,MAX_SIDE=window.IS_DESKTOP?8000:4000;
     const w0=img.naturalWidth||img.width, h0=img.naturalHeight||img.height;
+    const _hw=zzHardWall(w0,h0);
+    if(_hw){ URL.revokeObjectURL(url); document.getElementById('hx_status').textContent=zzTag(_hw,true,'hx_status'); return; }
     let w=w0,h=h0;
     if(w0*h0>MAX_PX||w0>MAX_SIDE||h0>MAX_SIDE){
       const s=Math.min(Math.sqrt(MAX_PX/(w0*h0)),MAX_SIDE/w0,MAX_SIDE/h0,1);
@@ -13778,6 +13921,8 @@ function loadImage(file,target){
   var url=URL.createObjectURL(file);
   var img=new Image();
   img.onload=function(){
+    var _hw=zzHardWall(img.naturalWidth||img.width, img.naturalHeight||img.height);
+    if(_hw){ setHint(target==='stego'?'gltExtractHint':'gltEmbedHint',_hw,'err'); URL.revokeObjectURL(url); return; }
     if(target==='inner'){ state.innerImg=img; renderDrop('gltDropInner',img); requestEncode(); }
     else if(target==='cover'){ state.coverImg=img; renderDrop('gltDropCover',img); requestEncode(); }
     else if(target==='stego'){ addGltItem(file,img); }
@@ -14926,6 +15071,7 @@ function vcPick(fs){
       vcUrl=URL.createObjectURL(f);
       var pv=document.getElementById('vc_prev');
       pv.src=vcUrl;
+      pv.style.display='block';
       document.getElementById('vc_opts').style.display='';
       document.getElementById('vc_btn').style.display='';
       document.getElementById('vc_head').value='0';
