@@ -647,7 +647,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.57</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.58</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   </header>
@@ -656,12 +656,17 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.57</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.58</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
+<section class="upd-sec">
+<div class="upd-ver">4.58<em>本次</em></div>
+<div class="upd-line"><span class="upd-tag add">新增</span><span>本轮无新增功能项。</span></div>
+<div class="upd-line"><span class="upd-tag fix">修复</span><span>图种式分段时给每段动图补全首帧，不再出现大片底色和一小块残影。</span></div>
+</section>
       <section class="upd-sec">
-        <div class="upd-ver">4.57<em>本次</em></div>
+        <div class="upd-ver">4.57</div>
         <div class="upd-line"><span class="upd-tag add">新增</span><span>Webp转GIF 升级为「Webp/视频转GIF」：可直选 MP4/MOV/WebM，抽帧 8–30fps，超长自动降帧；尺寸按长边自动缩放，480p/720p/360p 三档，选视频默认 480p，原本更小的不放大。</span></div>
         <div class="upd-line"><span class="upd-tag fix">修复</span><span>关掉「帧差分」原来只转出第一帧，现在逐帧完整；GIF 缩减的无损剥离不再丢循环标记，处理完照常循环；切换文件时尺寸档按类型复位。</span></div>
       </section>
@@ -9999,7 +10004,7 @@ async function gpBuildSegs(list, mb){
   document.getElementById('gpAfter').textContent='还原方法：切到「解图」页，把这几张一起选中——每张单独就能播放那一段；全部选上会自动合成一个完整视频并给保存按钮。';
   var tails2=gpPngAnimNote();
   say('完成：切成 '+items.length+' 张，每张一段（每段都能单独播放），集齐可无损合成完整视频；缺哪段解图页会直接标出来'+(__ovN?('。⚠ 有 '+__ovN+' 张超过 '+mb+' MB 上限（最大 '+gpFmt(__ovMax)+'），请把上限调到 '+__ovMb+' MB 以上再重做'):'')
-      +(autoGifSegs?('。载体动图也按段切成了 '+autoGifSegs.length+' 段，每张成品用的是其中一段'+(autoGifRisk?'（原动图含局部更新帧，个别段可能有残影）':'')):'')+(multiGifSegs?multiGifNote:'')
+      +(autoGifSegs?('。载体动图也按段切成了 '+autoGifSegs.length+' 段，每张成品用的是其中一段'+(autoGifRisk?'（原动图含局部更新帧，个别段可能有残影）':'（每段首帧已补成完整画面）')):'')+(multiGifSegs?multiGifNote:'')
       +(gifScaled?('。动图太大，已缩：'+__shNote):'')
       +(tails2?('。'+tails2):''),'ok');
   gpUpdEst();
@@ -11280,6 +11285,59 @@ function gpConcatU8(list){
 /* 载体动图跟着分段：把一张 GIF 按帧切成 n 个完整 GIF（帧字节原样，不动画面）
    weights 用每段视频的时长，让动图段长与视频段长成比例；每段至少 1 帧。
    返回 {segs:[Uint8Array], counts:[帧数], risky:bool}；帧数不够或结构异常返回 null。 */
+/* v597：分段时用前面的帧合成整幅画面，给「段首是局部更新帧」的段补一张完整首帧。
+   这样每段单独播放画面都是完整的，不再出现「大片底色 + 一小块」。 */
+var _gpGifSplitCache={u8:null,g:null};
+function gpGifParseCached(u8){
+  if(_gpGifSplitCache.u8===u8 && _gpGifSplitCache.g) return _gpGifSplitCache.g;
+  var g=null;
+  try{ g=gfParse(u8); }catch(e){ g=null; }
+  _gpGifSplitCache={u8:u8,g:g};
+  return g;
+}
+function gpGifComposeAt(g, upto){
+  if(!g||!g.frames||!g.frames.length) return null;
+  var W=g.w,H=g.h,cv=new Uint8Array(W*H*4),i;
+  var bg=[0,0,0];
+  if(g.gct && g.gctLen){ bg=[g.gct[0],g.gct[1],g.gct[2]]; }
+  for(i=0;i<W*H;i++){ cv[i*4]=bg[0]; cv[i*4+1]=bg[1]; cv[i*4+2]=bg[2]; cv[i*4+3]=255; }
+  var prev=null,saved=null,fi,x,y;
+  function fillRect(f){
+    for(y=0;y<f.h;y++){ var cy=f.top+y; if(cy<0||cy>=H) continue;
+      for(x=0;x<f.w;x++){ var cx=f.left+x; if(cx<0||cx>=W) continue;
+        var o=(cy*W+cx)*4; cv[o]=bg[0]; cv[o+1]=bg[1]; cv[o+2]=bg[2]; cv[o+3]=255; } }
+  }
+  for(fi=0; fi<=upto && fi<g.frames.length; fi++){
+    var f=g.frames[fi];
+    if(prev){
+      var d=(prev.gce&&prev.gce.disposal)||0;
+      if(d===2) fillRect(prev);
+      else if(d===3 && saved) cv.set(saved);
+    }
+    if(f.gce && f.gce.disposal===3) saved=cv.slice(); else saved=null;
+    var trans=(f.gce&&f.gce.transFlag)?f.gce.transIdx:-1;
+    for(y=0;y<f.h;y++){ var cy2=f.top+y; if(cy2<0||cy2>=H) continue;
+      for(x=0;x<f.w;x++){ var cx2=f.left+x; if(cx2<0||cx2>=W) continue;
+        var pv=f.idx[y*f.w+x]; if(pv===trans) continue;
+        var o2=(cy2*W+cx2)*4, pi=pv*3;
+        cv[o2]=f.pal[pi]; cv[o2+1]=f.pal[pi+1]; cv[o2+2]=f.pal[pi+2]; cv[o2+3]=255; } }
+    prev=f;
+  }
+  return cv;
+}
+function gpGifFullFrameAt(u8, idx){
+  var g=gpGifParseCached(u8);
+  if(!g || !g.frames[idx]) return null;
+  var rgba=null;
+  try{ rgba=gpGifComposeAt(g, idx); }catch(e){ rgba=null; }
+  if(!rgba) return null;
+  try{
+    var body=gpGifFrameBody(rgba, g.w, g.h, 0, 0);
+    var delay=g.frames[idx].delay||10;
+    var gce=new Uint8Array([0x21,0xF9,0x04,0x04, delay&0xFF,(delay>>8)&0xFF, 0x00, 0x00]);
+    return {gce:gce, body:body};
+  }catch(e2){ return null; }
+}
 function gpGifSplitN(u8, n, weights){
   if(!u8 || u8.length<20 || n<2) return null;
   if(!(u8[0]===0x47&&u8[1]===0x49&&u8[2]===0x46)) return null;
@@ -11330,16 +11388,23 @@ function gpGifSplitN(u8, n, weights){
   for(i=bounds.length-1;i>0;i--){ if(bounds[i]>frames.length) bounds[i]=frames.length; }
   for(i=bounds.length-2;i>=0;i--){ if(bounds[i]>=bounds[i+1]) bounds[i]=bounds[i+1]-1; }
   if(bounds[0]<0) return null;
-  var pfx=u8.subarray(0,pfxEnd), segs=[], counts=[], risky=false;
+  var pfx=u8.subarray(0,pfxEnd), segs=[], counts=[], risky=false, fixed=0;
   for(i=0;i<n;i++){
-    var s=bounds[i], e=bounds[i+1], parts=[pfx], k, f;
+    var s=bounds[i], e=bounds[i+1], parts=[pfx], k, f, segFixed=false;
     for(k=0;k<extras.length;k++){ parts.push(u8.subarray(extras[k][0], extras[k][1])); }
-    for(f=s;f<e;f++){ parts.push(u8.subarray(frames[f].start, frames[f].end)); }
+    for(f=s;f<e;f++){
+      if(f===s && !frames[f].full){
+        var ff=null;
+        try{ ff=gpGifFullFrameAt(u8, f); }catch(e1){ ff=null; }
+        if(ff){ parts.push(ff.gce); parts.push(ff.body); fixed++; segFixed=true; continue; }
+      }
+      parts.push(u8.subarray(frames[f].start, frames[f].end));
+    }
     parts.push(new Uint8Array([0x3B]));
     segs.push(gpConcatU8(parts)); counts.push(e-s);
-    if(!frames[s].full) risky=true;
+    if(!frames[s].full && !segFixed) risky=true;
   }
-  return {segs:segs, counts:counts, risky:risky};
+  return {segs:segs, counts:counts, risky:risky, fixed:fixed};
 }
 function gpHasAnimCarrier(){
   try{
