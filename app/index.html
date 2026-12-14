@@ -647,7 +647,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.56</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.57</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   </header>
@@ -656,14 +656,14 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.56</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.57</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
       <section class="upd-sec">
-        <div class="upd-ver">4.56<em>本次</em></div>
-        <div class="upd-line"><span class="upd-tag add">新增</span><span>Webp转GIF 升级为「Webp/视频转GIF」：可直接选 MP4/MOV/WebM 转 GIF，抽帧 8–30fps 可调，尺寸、颜色照旧，超长视频自动降帧。</span></div>
-        <div class="upd-line"><span class="upd-tag fix">修复</span><span>抽帧提示不随选择刷新；解不了的编码直接说明原因。</span></div>
+        <div class="upd-ver">4.57<em>本次</em></div>
+        <div class="upd-line"><span class="upd-tag add">新增</span><span>Webp转GIF 升级为「Webp/视频转GIF」：可直选 MP4/MOV/WebM，抽帧 8–30fps，超长自动降帧；尺寸按长边自动缩放，480p/720p/360p 三档，选视频默认 480p，原本更小的不放大。</span></div>
+        <div class="upd-line"><span class="upd-tag fix">修复</span><span>关掉「帧差分」原来只转出第一帧，现在逐帧完整；GIF 缩减的无损剥离不再丢循环标记，处理完照常循环；切换文件时尺寸档按类型复位。</span></div>
       </section>
       <section class="upd-sec">
         <div class="upd-ver">4.55</div>
@@ -4242,7 +4242,7 @@ window.pkUnmixSilent=function(bs,dir,ratio){
 ① 内核：WebP 靠浏览器自带的逐帧解码（要 Chrome / Android WebView 94 以上）；视频靠浏览器自己的视频解码，H.265/HEVC 这类解不了的编码会直接报错，先用 MP4 修剪工具转一遍。
 ② 选文件：WebP 和视频可以混选，点选、拖进来、Ctrl+V 都行，一个文件一个成品。
 ③ 视频抽帧：视频按这里的帧率抽帧，默认 15fps；视频原始帧率浏览器读不准，别指望 100% 全帧。最多 400 帧，超长会自动降帧率并写在结果里。
-④ 尺寸：按百分比缩放分辨率，100% = 不动。
+④ 尺寸：自动档把长边（长宽较大的那边）缩到 480/720/360，另一边按比例，原本就更小的不放大；选视频时默认自动 480p，也可选原尺寸或原尺寸百分比。
 ⑤ 颜色：GIF 每帧自带色表，256 = 尽量还原；128 / 64 / 32 更小，渐变会有台阶。
 ⑥ 帧率（只对 WebP）：100% = 全帧；50% = 隔帧留一，跳过的帧延时累加到保留帧，总时长不变。视频不看这一项。
 ⑦ 帧差分：每帧只写变动的矩形块，背景不动的画面能省很多，画面无损。
@@ -4259,13 +4259,17 @@ window.pkUnmixSilent=function(bs,dir,ratio){
     <div id="wp2g_opts" style="margin-top:10px">
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <label style="flex:1 1 30%;min-width:110px;font-size:12px;color:var(--muted)">尺寸
-          <select id="wp2g_scale" style="width:100%;margin-top:4px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:12px">
-            <option value="1">100%</option>
-            <option value="0.8">80%</option>
-            <option value="0.7">70%</option>
-            <option value="0.5">50%</option>
-            <option value="0.3">30%</option>
+          <select id="wp2g_scale" onchange="wp2gSizeTouch()" style="width:100%;margin-top:4px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:12px">
+            <option value="a480">自动 480p（推荐）</option>
+            <option value="a720">自动 720p</option>
+            <option value="a360">自动 360p</option>
+            <option value="1">原尺寸（100%）</option>
+            <option value="0.8">原尺寸 80%</option>
+            <option value="0.7">原尺寸 70%</option>
+            <option value="0.5">原尺寸 50%</option>
+            <option value="0.3">原尺寸 30%</option>
           </select>
+          <div class="hint" style="margin-top:4px">自动档把长边（长宽较大的那边）缩到目标值，另一边按比例；原本就比目标小的不放大</div>
         </label>
         <label style="flex:1 1 30%;min-width:110px;font-size:12px;color:var(--muted)">颜色
           <select id="wp2g_colors" style="width:100%;margin-top:4px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:12px">
@@ -5064,9 +5068,9 @@ function gszTailInfo(u8, kind){
         var lab=u8[p+1];
         q=p+2;
         var appName='';
-        if(lab===0xFF && q+11<=u8.length) appName=String.fromCharCode(u8[q],u8[q+1],u8[q+2],u8[q+3],u8[q+4],u8[q+5],u8[q+6],u8[q+7],u8[q+8]);
+        if(lab===0xFF && q+12<=u8.length) appName=String.fromCharCode(u8[q+1],u8[q+2],u8[q+3],u8[q+4],u8[q+5],u8[q+6],u8[q+7],u8[q+8],u8[q+9],u8[q+10],u8[q+11]);
         while(q<u8.length){ L=u8[q]; if(L===0){ q++; break; } q+=1+L; }
-        if(lab!==0xF9 && !(lab===0xFF && appName==='NETSCAPE')) r.meta += (q-p);
+        if(lab!==0xF9 && !(lab===0xFF && appName.indexOf('NETSCAPE')===0)) r.meta += (q-p);
         p=q; continue;
       }
       if(b===0x2C){
@@ -5256,8 +5260,8 @@ function gszGifStrip(u8, end){
     if(b===0x3B){ out.push(0x3B); break; }
     if(b===0x21){
       lab=u8[p+1]; q=p+2; keep=true; appName='';
-      if(lab===0xFF && q+11<=end) appName=String.fromCharCode(u8[q],u8[q+1],u8[q+2],u8[q+3],u8[q+4],u8[q+5],u8[q+6],u8[q+7],u8[q+8]);
-      if(lab!==0xF9 && !(lab===0xFF && appName==='NETSCAPE')) keep=false;
+      if(lab===0xFF && q+12<=end) appName=String.fromCharCode(u8[q+1],u8[q+2],u8[q+3],u8[q+4],u8[q+5],u8[q+6],u8[q+7],u8[q+8],u8[q+9],u8[q+10],u8[q+11]);
+      if(lab!==0xF9 && !(lab===0xFF && appName.indexOf('NETSCAPE')===0)) keep=false;
       while(q<end){ L=u8[q]; if(L===0){ q++; break; } q+=1+L; }
       if(keep){ for(i=p;i<q && i<end;i++) out.push(u8[i]); }
       p=q; continue;
@@ -15310,6 +15314,8 @@ function vcRun(){
 var wp2gJobs=[], wp2gOut=[], wp2gBusy=false;
 var WP2G_MAXFRAMES=1200;  /* 视频最多抽这么多帧，超了自动降抽帧率 */
 var wp2gVidSec=0;         /* 本次已选视频合计秒数，用于提示估算 */
+var wp2gSizeTouched=false;/* 用户手动改过尺寸档就不再自动复位 */
+function wp2gSizeTouch(){ wp2gSizeTouched=true; }
 
 /* RIFF....WEBP 头判定 */
 function wp2gIsWebp(u8){
@@ -15397,6 +15403,20 @@ function wp2gVHint(){
   el.textContent='视频合计 '+wp2gVidSec.toFixed(1)+' 秒，按 '+fps+' fps 约 '+n+' 帧'+extra+'。';
 }
 
+/* 尺寸档换算：a480/a720/a360 = 把长边（长宽取大的那边）缩到该值，另一边按比例，比目标小的不放大；
+   1/0.8/0.7/0.5/0.3 = 按原尺寸的百分比 */
+function wp2gScale(W,H,opt){
+  var sel=(opt && opt.sizeSel)||'1';
+  if(sel.charAt(0)==='a'){
+    var t=parseInt(sel.slice(1),10)||480, sh=Math.max(W||0,H||0);  /* 长宽取大的那边（长边）缩到目标 */
+    if(!sh) return 1;
+    var s=t/sh;
+    return s<1? s : 1;
+  }
+  var p=parseFloat(sel);
+  return (p>0)? p : 1;
+}
+
 /* ---------- 采样器：统一给编码核心喂 RGBA 帧 ---------- */
 
 /* WebP：ImageDecoder 逐帧解 */
@@ -15416,8 +15436,9 @@ function wp2gSpWebp(u8, opt){
       var img=r.image;
       var W=img.displayWidth||img.codedWidth, H=img.displayHeight||img.codedHeight;
       if(!canvas){
-        nw=Math.max(1,Math.round(W*(opt.scale||1)));
-        nh=Math.max(1,Math.round(H*(opt.scale||1)));
+        var scl=wp2gScale(W,H,opt);
+        nw=Math.max(1,Math.round(W*scl));
+        nh=Math.max(1,Math.round(H*scl));
         canvas=document.createElement('canvas');
         canvas.width=nw; canvas.height=nh;
         ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -15510,8 +15531,9 @@ function wp2gSpVideo(file, opt){
       if(dur>0 && t>dur-0.02) t=Math.max(0, dur-0.02);
       await seekTo(t);
       if(!canvas){
-        nw=Math.max(1,Math.round(W*(opt.scale||1)));
-        nh=Math.max(1,Math.round(H*(opt.scale||1)));
+        var scl=wp2gScale(W,H,opt);
+        nw=Math.max(1,Math.round(W*scl));
+        nh=Math.max(1,Math.round(H*scl));
         canvas=document.createElement('canvas');
         canvas.width=nw; canvas.height=nh;
         ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -15710,16 +15732,22 @@ async function wp2gEnc(sp, opt, prog){
     if(!fr) continue;
     W=fr.W; H=fr.H;
     if(!nw){
-      nw=Math.max(1,Math.round(W*(opt.scale||1)));
-      nh=Math.max(1,Math.round(H*(opt.scale||1)));
+      var scl=wp2gScale(W,H,opt);
+      nw=Math.max(1,Math.round(W*scl));
+      nh=Math.max(1,Math.round(H*scl));
     }
     var data=fr.data;
     var targetCs=Math.round(fr.cumUs/10000);
     var dly=targetCs-emittedCs;
     if(dly<2) dly=2;
-    var box=null;
-    if(opt.diff && outFrames>0 && prev && !hasTrans) box=wp2gBBox(prev,data,nw,nh);
-    if(box === null && outFrames>0 && prev && !hasTrans){
+    var box=null, still=false;
+    if(outFrames>0 && prev && !hasTrans){
+      if(opt.diff){
+        box=wp2gBBox(prev,data,nw,nh);
+        if(box === null) still=true;   /* 关差分时不能走「没变」分支，否则整段只剩第一帧 */
+      }
+    }
+    if(still){
       /* 一帧完全没变：只补延时，不写画面 */
       pushArr(wp2gDelayBlock(Math.min(65535, dly)));
       emittedCs += dly;
@@ -15815,6 +15843,8 @@ async function wp2gPick(files){
   }
 
   var fpsWrap=document.getElementById('wp2g_fps_wrap'), vWrap=document.getElementById('wp2g_vfps_wrap');
+  var selEl=document.getElementById('wp2g_scale');
+  if(selEl && !wp2gSizeTouched) selEl.value = hasVid? 'a480' : '1';
   if(btn) btn.style.display=(okN? 'block':'none');
   if(opts) opts.style.display=(okN? 'block':'none');
   if(fpsWrap) fpsWrap.style.display = hasWp? '' : 'none';
@@ -15842,7 +15872,7 @@ async function wp2gRun(){
   var st=document.getElementById('wp2g_status'), list=document.getElementById('wp2g_list'),
       res=document.getElementById('wp2g_result'), btn=document.getElementById('wp2g_btn');
   var opt={
-    scale: parseFloat(document.getElementById('wp2g_scale').value)||1,
+    sizeSel: (document.getElementById('wp2g_scale')||{}).value || 'a480',
     colors: parseInt(document.getElementById('wp2g_colors').value,10)||256,
     fps: parseInt(document.getElementById('wp2g_fps').value,10)||100,
     vfps: parseInt((document.getElementById('wp2g_vfps')||{}).value,10)||15,
@@ -15885,8 +15915,8 @@ async function wp2gRun(){
     var sizeLine=gszFmt(jo.size)+' → <b>'+gszFmt(r2.bytes.length)+'</b>（'+gszPct(r2.bytes.length, jo.size)+'）';
     var dimLine=(r2.w===r2.srcW && r2.h===r2.srcH)? (r2.w+'×'+r2.h+'（不变）') : (r2.srcW+'×'+r2.srcH+' → '+r2.w+'×'+r2.h);
     var bigTip = (jo.kind==='video')
-      ? 'GIF 每帧都要带色表，老片子转出来往往比原视频大得多。想小一点：把「颜色」降到 64 或 32，或把「尺寸」调到 70%，或把「视频抽帧」降到 10 fps。'
-      : 'GIF 每帧都要带色表，通常比原 WebP 大。想小一点：把「颜色」降到 64 或 32，或把「尺寸」调到 70%，或「帧率」调到 50%（会掉帧）。';
+      ? 'GIF 每帧都要带色表，老片子转出来往往比原视频大得多。想小一点：把「颜色」降到 64 或 32，或把「尺寸」换到自动 360p，或把「视频抽帧」降到 10 fps。'
+      : 'GIF 每帧都要带色表，通常比原 WebP 大。想小一点：把「颜色」降到 64 或 32，或把「尺寸」换到自动 360p，或「帧率」调到 50%（会掉帧）。';
     if(list){
       list.innerHTML +=
         '<div class="box" style="margin-bottom:12px;font-size:12px;line-height:1.75;word-break:break-all">'+
