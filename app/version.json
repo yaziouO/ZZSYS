@@ -1,6 +1,6 @@
 {
- "code": 95,
- "name": "4.55",
+ "code": 96,
+ "name": "4.56",
  "url": "https://yaziouo.github.io/ZZSYS/app/ZZSYS.apk",
- "note": "新增：本轮无新增功能项。\n修复：分段视频合并后重新对齐跨段时间戳，修部分设备解出成品只有声音、画面黑屏。"
+ "note": "新增：Webp转GIF 升级为「Webp/视频转GIF」，可直接选 MP4/MOV/WebM 转 GIF，抽帧 8–30fps 可调，尺寸、颜色照旧，超长视频自动降帧。\n修复：抽帧提示不随选择刷新；解不了的编码直接说明原因。"
 }

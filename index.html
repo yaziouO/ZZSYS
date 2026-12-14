@@ -647,7 +647,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.55</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.56</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   </header>
@@ -656,12 +656,17 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.55</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.56</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
       <section class="upd-sec">
-        <div class="upd-ver">4.55<em>本次</em></div>
+        <div class="upd-ver">4.56<em>本次</em></div>
+        <div class="upd-line"><span class="upd-tag add">新增</span><span>Webp转GIF 升级为「Webp/视频转GIF」：可直接选 MP4/MOV/WebM 转 GIF，抽帧 8–30fps 可调，尺寸、颜色照旧，超长视频自动降帧。</span></div>
+        <div class="upd-line"><span class="upd-tag fix">修复</span><span>抽帧提示不随选择刷新；解不了的编码直接说明原因。</span></div>
+      </section>
+      <section class="upd-sec">
+        <div class="upd-ver">4.55</div>
         <div class="upd-line"><span class="upd-tag add">新增</span><span>本轮无新增功能项。</span></div>
         <div class="upd-line"><span class="upd-tag fix">修复</span><span>分段视频合并后重新对齐跨段时间戳，修部分设备解出成品只有声音、画面黑屏。</span></div>
       </section>
@@ -4233,22 +4238,23 @@ window.pkUnmixSilent=function(bs,dir,ratio){
 <div class="matsec" id="matsec-hd">素材处理<span class="matsec-ar">↓</span></div>
 
 <details id="wp2g-app" style="margin-top:12px">
-  <summary style="position:relative;padding-right:42px">Webp转GIF<button type="button" class="zzq" data-q="Webp转GIF：把 WebP 动画逐帧解出来，重排成 GIF89a 动图，贴吧、频道、微信都能直接发。
-① 内核：靠浏览器自带的逐帧解码，要 Chrome / Android WebView 94 以上；老内核会提示不支持。
-② 选图：可多选，点选、拖进来、Ctrl+V 都行，一张一个成品。
-③ 尺寸：按百分比缩放分辨率，100% = 不动。
-④ 颜色：GIF 每帧自带色表，256 = 尽量还原；128 / 64 / 32 更小，渐变会有台阶。
-⑤ 帧率：100% = 全帧；50% = 隔帧留一，跳过的帧延时累加到保留帧，总时长不变。
-⑥ 帧差分：每帧只写变动的矩形块，背景不动的图能省很多，画面无损。
-⑦ 透明：GIF 只有「透 / 不透」，半透明像素按透明处理；同一动图里透明帧和不透明帧混用时会露出上一帧。
-⑧ 体积：每帧都要带色表，通常比原 WebP 大，嫌大就降颜色、降尺寸或降帧率。
-⑨ 帧延时按原图，最小 2/100 秒（GIF 播放下限）。">?</button></summary>
+  <summary style="position:relative;padding-right:42px">Webp/视频转GIF<button type="button" class="zzq" data-q="Webp/视频转GIF：把 WebP 动画或 MP4 等视频逐帧解出来，重排成 GIF89a 动图，贴吧、频道、微信都能直接发。
+① 内核：WebP 靠浏览器自带的逐帧解码（要 Chrome / Android WebView 94 以上）；视频靠浏览器自己的视频解码，H.265/HEVC 这类解不了的编码会直接报错，先用 MP4 修剪工具转一遍。
+② 选文件：WebP 和视频可以混选，点选、拖进来、Ctrl+V 都行，一个文件一个成品。
+③ 视频抽帧：视频按这里的帧率抽帧，默认 15fps；视频原始帧率浏览器读不准，别指望 100% 全帧。最多 400 帧，超长会自动降帧率并写在结果里。
+④ 尺寸：按百分比缩放分辨率，100% = 不动。
+⑤ 颜色：GIF 每帧自带色表，256 = 尽量还原；128 / 64 / 32 更小，渐变会有台阶。
+⑥ 帧率（只对 WebP）：100% = 全帧；50% = 隔帧留一，跳过的帧延时累加到保留帧，总时长不变。视频不看这一项。
+⑦ 帧差分：每帧只写变动的矩形块，背景不动的画面能省很多，画面无损。
+⑧ 透明：GIF 只有「透 / 不透」，半透明像素按透明处理；同一动图里透明帧和不透明帧混用时会露出上一帧。
+⑨ 体积：每帧都要带色表，通常比原文件大，嫌大就降颜色、降尺寸或降帧率。
+⑩ 帧延时最小 2/100 秒（GIF 播放下限）。">?</button></summary>
   <div style="margin-top:14px">
     <div class="drop" id="wp2g_drop" onclick="document.getElementById('wp2g_file').click()">
-      <div class="label">选图（WebP 动图 / 静态 WebP，可多选）</div>
+      <div class="label">选文件（WebP 动图 / 静态 WebP / MP4 等视频，可多选）</div>
       <div class="sub">点这里选，也可以直接把文件拖进来或 Ctrl+V 粘贴；转完先看预览和体积，满意再保存</div>
     </div>
-    <input type="file" id="wp2g_file" accept="image/webp,.webp" multiple hidden onchange="wp2gPick(this.files);this.value=''">
+    <input type="file" id="wp2g_file" accept="image/webp,.webp,video/mp4,video/quicktime,video/webm,.mp4,.m4v,.mov,.webm" multiple hidden onchange="wp2gPick(this.files);this.value=''">
     <div class="hint" id="wp2g_status" style="margin-top:8px">尚未选择文件</div>
     <div id="wp2g_opts" style="margin-top:10px">
       <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -4269,7 +4275,7 @@ window.pkUnmixSilent=function(bs,dir,ratio){
             <option value="32">32 色</option>
           </select>
         </label>
-        <label style="flex:1 1 30%;min-width:110px;font-size:12px;color:var(--muted)">帧率
+        <label id="wp2g_fps_wrap" style="flex:1 1 30%;min-width:110px;font-size:12px;color:var(--muted)">帧率（WebP）
           <select id="wp2g_fps" style="width:100%;margin-top:4px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:12px">
             <option value="100">100%</option>
             <option value="75">75%</option>
@@ -4277,6 +4283,20 @@ window.pkUnmixSilent=function(bs,dir,ratio){
             <option value="25">25%</option>
           </select>
         </label>
+      </div>
+      <div id="wp2g_vfps_wrap" style="display:none;margin-top:10px">
+        <label style="font-size:12px;color:var(--muted)">视频抽帧
+          <select id="wp2g_vfps" onchange="wp2gVHint()" style="width:100%;margin-top:4px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:12px">
+            <option value="30">30 fps</option>
+            <option value="24">24 fps</option>
+            <option value="20">20 fps</option>
+            <option value="15" selected>15 fps（推荐）</option>
+            <option value="12">12 fps</option>
+            <option value="10">10 fps</option>
+            <option value="8">8 fps</option>
+          </select>
+        </label>
+        <div class="hint" id="wp2g_vhint" style="margin-top:6px"></div>
       </div>
       <div style="display:flex;gap:16px;margin-top:12px;flex-wrap:wrap;font-size:13px">
         <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="wp2g_diff" checked>帧差分（无损）</label>
@@ -15286,13 +15306,28 @@ function vcRun(){
 </script>
 
 <script>
-/* ================== WebP 动图转 GIF 分支工具（前缀 wp2g_） ================== */
+/* ================== WebP / 视频 转 GIF 分支工具（前缀 wp2g_） ================== */
 var wp2gJobs=[], wp2gOut=[], wp2gBusy=false;
+var WP2G_MAXFRAMES=1200;  /* 视频最多抽这么多帧，超了自动降抽帧率 */
+var wp2gVidSec=0;         /* 本次已选视频合计秒数，用于提示估算 */
 
 /* RIFF....WEBP 头判定 */
 function wp2gIsWebp(u8){
   return !!(u8 && u8.length>=12 && u8[0]===0x52 && u8[1]===0x49 && u8[2]===0x46 && u8[3]===0x46 &&
             u8[8]===0x57 && u8[9]===0x45 && u8[10]===0x42 && u8[11]===0x50);
+}
+
+/* 视频容器嗅探：MP4/MOV 的 ftyp、WebM 的 EBML */
+function wp2gIsVideo(u8){
+  if(!u8 || u8.length<12) return false;
+  if(u8[4]===0x66 && u8[5]===0x74 && u8[6]===0x79 && u8[7]===0x70) return true;
+  if(u8[0]===0x1A && u8[1]===0x45 && u8[2]===0xDF && u8[3]===0xA3) return true;
+  return false;
+}
+function wp2gIsVideoFile(f){
+  var t=(f&&f.type)||'', nm=(f&&f.name)||'';
+  if(/^video\//i.test(t)) return true;
+  return /\.(mp4|m4v|mov|webm)$/i.test(nm);
 }
 
 /* 内核能力：ImageDecoder 逐帧解 WebP（Chrome / Android WebView 94 起） */
@@ -15304,7 +15339,7 @@ async function wp2gSupported(){
   try{ return await ImageDecoder.isTypeSupported('image/webp'); }catch(e){ return false; }
 }
 
-/* 读元信息：帧数 + 画幅 */
+/* 读 WebP 元信息：帧数 + 画幅 */
 async function wp2gMeta(u8){
   var dec=new ImageDecoder({data:u8, type:'image/webp'});
   await dec.tracks.ready;
@@ -15314,6 +15349,185 @@ async function wp2gMeta(u8){
   try{ r.image.close(); }catch(e){}
   try{ dec.close(); }catch(e){}
   return {n:n, w:w, h:h};
+}
+
+/* 读视频元信息（只取时长和画幅，不抽帧） */
+function wp2gProbeVideo(file){
+  return new Promise(function(res, rej){
+    var v=document.createElement('video');
+    var url=URL.createObjectURL(file);
+    var fin=false;
+    var to=setTimeout(function(){ if(!fin){ fin=true; cleanup(); rej(new Error('视频加载超时')); } }, 15000);
+    function cleanup(){
+      clearTimeout(to);
+      try{ v.removeAttribute('src'); v.load(); }catch(e){}
+      try{ URL.revokeObjectURL(url); }catch(e){}
+    }
+    v.muted=true; v.preload='metadata';
+    v.setAttribute('playsinline','');
+    v.setAttribute('webkit-playsinline','');
+    v.addEventListener('error', function(){
+      if(fin) return; fin=true; cleanup();
+      rej(new Error('浏览器解不了这个编码，常见 H.265/HEVC'));
+    });
+    v.addEventListener('loadedmetadata', function(){
+      if(fin) return; fin=true;
+      var d=isFinite(v.duration)? v.duration : 0;
+      var w=v.videoWidth||0, h=v.videoHeight||0;
+      cleanup();
+      if(!w || !h){ rej(new Error('读不到视频画幅，格式可能不支持')); return; }
+      res({dur:d, w:w, h:h});
+    });
+    v.src=url;
+  });
+}
+
+/* 抽帧率估算提示 */
+function wp2gVHint(){
+  var el=document.getElementById('wp2g_vhint');
+  if(!el) return;
+  var fps=parseInt((document.getElementById('wp2g_vfps')||{}).value,10)||15;
+  if(!wp2gVidSec){ el.textContent=''; return; }
+  var n=Math.round(wp2gVidSec*fps), extra='';
+  if(n>WP2G_MAXFRAMES){
+    var f2=Math.max(2, Math.round(WP2G_MAXFRAMES/wp2gVidSec));
+    extra='；超 '+WP2G_MAXFRAMES+' 帧上限，会降到约 '+f2+' fps';
+    n=WP2G_MAXFRAMES;
+  }
+  el.textContent='视频合计 '+wp2gVidSec.toFixed(1)+' 秒，按 '+fps+' fps 约 '+n+' 帧'+extra+'。';
+}
+
+/* ---------- 采样器：统一给编码核心喂 RGBA 帧 ---------- */
+
+/* WebP：ImageDecoder 逐帧解 */
+function wp2gSpWebp(u8, opt){
+  var dec=null, canvas=null, ctx=null, nw=0, nh=0, cumUs=0;
+  var sp={
+    total:1,
+    info:null,
+    init: async function(){
+      dec=new ImageDecoder({data:u8, type:'image/webp'});
+      await dec.tracks.ready;
+      var tr=dec.tracks.selectedTrack;
+      sp.total=(tr && tr.frameCount)||1;
+    },
+    frame: async function(i){
+      var r=await dec.decode({frameIndex:i});
+      var img=r.image;
+      var W=img.displayWidth||img.codedWidth, H=img.displayHeight||img.codedHeight;
+      if(!canvas){
+        nw=Math.max(1,Math.round(W*(opt.scale||1)));
+        nh=Math.max(1,Math.round(H*(opt.scale||1)));
+        canvas=document.createElement('canvas');
+        canvas.width=nw; canvas.height=nh;
+        ctx=canvas.getContext('2d',{willReadFrequently:true});
+      }
+      cumUs += (img.duration||100000);
+      var keep=(i===0)||(i===sp.total-1)||(Math.floor((i+1)*opt.fps/100)>Math.floor(i*opt.fps/100));
+      if(!keep){ try{ img.close(); }catch(e){} return null; }
+      ctx.clearRect(0,0,nw,nh);
+      try{ ctx.drawImage(img,0,0,nw,nh); }catch(e0){}
+      var data=ctx.getImageData(0,0,nw,nh).data;
+      try{ img.close(); }catch(e1){}
+      return {data:data, W:W, H:H, cumUs:cumUs};
+    },
+    close: function(){ try{ if(dec) dec.close(); }catch(e){} }
+  };
+  return sp;
+}
+
+/* 视频：<video> 定位到时间点再画进画布，按目标 fps 均匀抽帧 */
+function wp2gSpVideo(file, opt){
+  var v=document.createElement('video');
+  var url=URL.createObjectURL(file);
+  var canvas=null, ctx=null, nw=0, nh=0, dur=0, W=0, H=0, fps=15, cnt=1, gen=0;
+  v.muted=true; v.preload='auto';
+  v.setAttribute('playsinline','');
+  v.setAttribute('webkit-playsinline','');
+  v.src=url;
+
+  function seekTo(t){
+    return new Promise(function(res){
+      var my=++gen, fin=false;
+      if(Math.abs((v.currentTime||0)-t)<0.001 && v.readyState>=2){ res(my); return; }
+      function ok(){
+        if(fin) return;
+        fin=true;
+        try{ v.removeEventListener('seeked', ok); }catch(e){}
+        res(my);
+      }
+      v.addEventListener('seeked', ok);
+      try{ v.currentTime=t; }catch(e){ ok(); return; }
+      setTimeout(function(){
+        if(my===gen && !fin){
+          fin=true;
+          try{ v.removeEventListener('seeked', ok); }catch(e){}
+          res(my);
+        }
+      }, 3000);
+    });
+  }
+
+  var sp={
+    total:1,
+    info:{dur:0, fps:0, frames:0, autoFps:false},
+    init: function(){
+      return new Promise(function(res, rej){
+        var fin=false;
+        var to=setTimeout(function(){ if(!fin){ fin=true; rej(new Error('视频加载超时')); } }, 15000);
+        function bad(){
+          if(fin) return; fin=true; clearTimeout(to);
+          rej(new Error('浏览器解不了这个编码，常见 H.265/HEVC'));
+        }
+        v.addEventListener('error', bad);
+        v.addEventListener('loadedmetadata', function(){
+          if(fin) return;
+          fin=true; clearTimeout(to);
+          try{ v.removeEventListener('error', bad); }catch(e){}
+          dur=isFinite(v.duration)? v.duration : 0;
+          W=v.videoWidth||0; H=v.videoHeight||0;
+          if(!W || !H){ rej(new Error('读不到视频画幅')); return; }
+          fps=opt.vfps||15;
+          if(dur>0){
+            cnt=Math.max(1, Math.round(dur*fps));
+            if(cnt>WP2G_MAXFRAMES){
+              cnt=WP2G_MAXFRAMES;
+              fps=Math.max(2, Math.round(cnt/dur));
+              cnt=Math.max(1, Math.round(dur*fps));
+              if(cnt>WP2G_MAXFRAMES) cnt=WP2G_MAXFRAMES;
+              sp.info.autoFps=true;
+            }
+          } else { cnt=1; }
+          sp.total=cnt;
+          sp.info.dur=dur; sp.info.fps=fps; sp.info.frames=cnt;
+          res();
+        });
+        try{ v.load(); }catch(e){}
+      });
+    },
+    frame: async function(i){
+      var t=(fps>0)? (i/fps) : 0;
+      if(dur>0 && t>dur-0.02) t=Math.max(0, dur-0.02);
+      await seekTo(t);
+      if(!canvas){
+        nw=Math.max(1,Math.round(W*(opt.scale||1)));
+        nh=Math.max(1,Math.round(H*(opt.scale||1)));
+        canvas=document.createElement('canvas');
+        canvas.width=nw; canvas.height=nh;
+        ctx=canvas.getContext('2d',{willReadFrequently:true});
+      }
+      ctx.clearRect(0,0,nw,nh);
+      try{ ctx.drawImage(v,0,0,nw,nh); }catch(e0){}
+      var data=ctx.getImageData(0,0,nw,nh).data;
+      return {data:data, W:W, H:H, cumUs:Math.round(((i+1)/fps)*1000000)};
+    },
+    close: function(){
+      try{ v.pause(); }catch(e){}
+      try{ v.removeAttribute('src'); v.load(); }catch(e){}
+      try{ URL.revokeObjectURL(url); }catch(e){}
+    }
+  };
+  return sp;
 }
 
 /* 中位切分量化：跳过半透明/全透明像素（GIF 只有 1 位透明） */
@@ -15475,79 +15689,75 @@ function wp2gBBox(a,b,w,h){
   return {x:x0, y:y0, w:x1-x0+1, h:y1-y0+1};
 }
 
-/* 逐帧解码 + 编码（流式，不把整段动画留在内存里） */
-async function wp2gConvert(job, opt, prog){
-  var dec=new ImageDecoder({data:job.u8, type:'image/webp'});
-  await dec.tracks.ready;
-  var tr=dec.tracks.selectedTrack, N=(tr&&tr.frameCount)||1;
-  var chunks=[], size=0, canvas=null, ctx=null, nw=0, nh=0, W=0, H=0;
-  var outFrames=0, durMs=0, maxUsed=0, emittedCs=0, cumUs=0;
+/* 逐帧编码：采样器出帧，这里只做量化 + GIF 拼装（流式，不把整段动画留在内存） */
+async function wp2gEnc(sp, opt, prog){
+  var chunks=[], size=0, nw=0, nh=0, W=0, H=0;
+  var outFrames=0, durMs=0, maxUsed=0, emittedCs=0;
   var prev=null, hasTrans=false, diffFrames=0, mixAlpha=false;
   function pushArr(arr){ chunks.push(arr); size+=arr.length; }
-  var i;
+  function bail(msg){ try{ if(sp.close) sp.close(); }catch(e){} return {err:msg}; }
+  var N=1, i;
+  try{
+    if(sp.init) await sp.init();
+    N=sp.total||1;
+  }catch(e){
+    return bail('读取失败：'+((e&&e.message)||e));
+  }
   for(i=0;i<N;i++){
-    var r=await dec.decode({frameIndex:i});
-    var img=r.image;
-    W=img.displayWidth||img.codedWidth; H=img.displayHeight||img.codedHeight;
-    if(!canvas){
+    var fr;
+    try{ fr=await sp.frame(i); }
+    catch(e1){ return bail('第 '+(i+1)+' 帧解码失败：'+((e1&&e1.message)||e1)); }
+    if(!fr) continue;
+    W=fr.W; H=fr.H;
+    if(!nw){
       nw=Math.max(1,Math.round(W*(opt.scale||1)));
       nh=Math.max(1,Math.round(H*(opt.scale||1)));
-      canvas=document.createElement('canvas');
-      canvas.width=nw; canvas.height=nh;
-      ctx=canvas.getContext('2d',{willReadFrequently:true});
     }
-    cumUs += (img.duration||100000);
-    var keep=(i===0) || (i===N-1) || (Math.floor((i+1)*opt.fps/100) > Math.floor(i*opt.fps/100));
-    if(keep){
-      ctx.clearRect(0,0,nw,nh);
-      try{ ctx.drawImage(img,0,0,nw,nh); }catch(e0){}
-      var data=ctx.getImageData(0,0,nw,nh).data;
-      var targetCs=Math.round(cumUs/10000);
-      var dly=targetCs-emittedCs;
-      if(dly<2) dly=2;
-      var box=null;
-      if(opt.diff && outFrames>0 && prev && !hasTrans) box=wp2gBBox(prev,data,nw,nh);
-      if(box === null && outFrames>0 && prev && !hasTrans){
-        /* 一帧完全没变：只补延时，不写画面 */
-        pushArr(wp2gDelayBlock(Math.min(65535, dly)));
-        emittedCs += dly;
-        durMs += dly*10;
-        prev=data;
+    var data=fr.data;
+    var targetCs=Math.round(fr.cumUs/10000);
+    var dly=targetCs-emittedCs;
+    if(dly<2) dly=2;
+    var box=null;
+    if(opt.diff && outFrames>0 && prev && !hasTrans) box=wp2gBBox(prev,data,nw,nh);
+    if(box === null && outFrames>0 && prev && !hasTrans){
+      /* 一帧完全没变：只补延时，不写画面 */
+      pushArr(wp2gDelayBlock(Math.min(65535, dly)));
+      emittedCs += dly;
+      durMs += dly*10;
+      prev=data;
+    } else {
+      var q, bw=nw, bh=nh, bx=0, by=0, sub=null, full=true;
+      if(box && (box.w*box.h) < nw*nh*0.85){
+        bw=box.w; bh=box.h; bx=box.x; by=box.y; full=false;
+        sub=new Uint8ClampedArray(bw*bh*4);
+        var yy, xx, so, to;
+        for(yy=0;yy<bh;yy++){
+          so=((by+yy)*nw+bx)*4; to=yy*bw*4;
+          sub.set(data.subarray(so, so+bw*4), to);
+        }
+        q=wp2gQuant(sub,bw,bh,opt.colors);
       } else {
-        var q, bw=nw, bh=nh, bx=0, by=0, sub=null, full=true;
-        if(box && (box.w*box.h) < nw*nh*0.85){
-          bw=box.w; bh=box.h; bx=box.x; by=box.y; full=false;
-          sub=new Uint8ClampedArray(bw*bh*4);
-          var yy, xx, so, to;
-          for(yy=0;yy<bh;yy++){
-            so=((by+yy)*nw+bx)*4; to=yy*bw*4;
-            sub.set(data.subarray(so, so+bw*4), to);
-          }
-          q=wp2gQuant(sub,bw,bh,opt.colors);
-        } else {
-          q=wp2gQuant(data,nw,nh,opt.colors);
-        }
-        if(q.err){ try{img.close();}catch(e1){} try{dec.close();}catch(e2){} return {err:q.err}; }
-        if(q.transIdx>=0 && !hasTrans && outFrames>0) mixAlpha=true;
-        if(q.transIdx>=0) hasTrans=true;
-        if(!outFrames){
-          pushArr(wp2gHeader(nw,nh,q.bits,q.pal,q.transIdx, N>1));
-          pushArr(wp2gFrameBlock(0,0,nw,nh,q,Math.min(65535,dly),false, q.transIdx>=0?2:1));
-        } else {
-          pushArr(wp2gFrameBlock(bx,by,bw,bh,q,Math.min(65535,dly),true, q.transIdx>=0?2:1));
-          if(!full) diffFrames++;
-        }
-        outFrames++;
-        if(q.used>maxUsed) maxUsed=q.used;
-        prev=data;
-        durMs += dly*10;
-        emittedCs += dly;
+        q=wp2gQuant(data,nw,nh,opt.colors);
       }
+      if(q.err) return bail(q.err);
+      if(q.transIdx>=0 && !hasTrans && outFrames>0) mixAlpha=true;
+      if(q.transIdx>=0) hasTrans=true;
+      if(!outFrames){
+        pushArr(wp2gHeader(nw,nh,q.bits,q.pal,q.transIdx, N>1));
+        pushArr(wp2gFrameBlock(0,0,nw,nh,q,Math.min(65535,dly),false, q.transIdx>=0?2:1));
+      } else {
+        pushArr(wp2gFrameBlock(bx,by,bw,bh,q,Math.min(65535,dly),true, q.transIdx>=0?2:1));
+        if(!full) diffFrames++;
+      }
+      outFrames++;
+      if(q.used>maxUsed) maxUsed=q.used;
+      prev=data;
+      durMs += dly*10;
+      emittedCs += dly;
     }
-    try{ img.close(); }catch(e3){}
     if(prog && (i%3===2)) await prog(i+1, N, size);
   }
-  try{ dec.close(); }catch(e4){}
+  try{ if(sp.close) sp.close(); }catch(e4){}
   if(!outFrames) return {err:'没解出可用帧'};
   pushArr(new Uint8Array([0x3B]));
   var out=new Uint8Array(size), off=0, c;
@@ -15556,7 +15766,7 @@ async function wp2gConvert(job, opt, prog){
           srcW:W, srcH:H, srcN:N, diffFrames:diffFrames, trans:hasTrans, mixAlpha:mixAlpha};
 }
 
-/* 选图（可多选） */
+/* 选文件（WebP 动图 / 静态 WebP / 视频，可多选） */
 async function wp2gPick(files){
   var raw=[], i;
   for(i=0;i<files.length;i++) raw.push(files[i]);
@@ -15566,46 +15776,76 @@ async function wp2gPick(files){
   if(res) res.style.display='none';
   if(list) list.innerHTML='';
   if(head) head.textContent='';
-  wp2gOut=[]; wp2gJobs=[];
+  wp2gOut=[]; wp2gJobs=[]; wp2gVidSec=0;
   if(!raw.length){ if(st) st.textContent='尚未选择文件'; if(btn) btn.style.display='none'; if(opts) opts.style.display='none'; return; }
   if(st){ st.style.color='var(--muted)'; st.textContent='正在读取 '+raw.length+' 个文件…'; }
-  var bad=[], lines=[], totalB=0, okN=0;
+  var bad=[], lines=[], totalB=0, okN=0, hasVid=false, hasWp=false;
   var sup=await wp2gSupported();
-  for(i=0;i<raw.length;i++){
-    var f=raw[i], name=f.name||('WebP'+(i+1));
-    try{
-      var ab=await f.arrayBuffer(), u8=new Uint8Array(ab);
-      if(!wp2gIsWebp(u8)){ bad.push(name+'（不是 WebP）'); continue; }
-      if(!sup){ bad.push(name+'（当前内核不支持逐帧解码）'); continue; }
-      var meta=await wp2gMeta(u8);
-      wp2gJobs.push({name:name, size:f.size||u8.length, u8:u8, w:meta.w, h:meta.h, n:meta.n});
-      totalB += (f.size||u8.length);
-      lines.push(name+'（'+meta.w+'×'+meta.h+'，'+meta.n+' 帧）');
-      okN++;
-    }catch(e){ bad.push(name+'（读取失败：'+((e&&e.message)||e)+'）'); }
+
+  function addVideo(f, name, vm2){
+    var fps0=parseInt((document.getElementById('wp2g_vfps')||{}).value,10)||15;
+    var n0=Math.max(1, Math.round((vm2.dur||0)*fps0));
+    wp2gJobs.push({kind:'video', name:name, size:f.size||0, file:f, w:vm2.w, h:vm2.h, dur:vm2.dur, n:n0});
+    totalB += (f.size||0);
+    wp2gVidSec += (vm2.dur||0);
+    hasVid=true; okN++;
+    lines.push(name+'（'+vm2.w+'×'+vm2.h+'，视频 '+(vm2.dur? vm2.dur.toFixed(1)+' 秒' : '时长未知')+'）');
   }
+
+  for(i=0;i<raw.length;i++){
+    var f=raw[i], name=f.name||('文件'+(i+1));
+    try{
+      if(wp2gIsVideoFile(f)){
+        addVideo(f, name, await wp2gProbeVideo(f));
+        continue;
+      }
+      var ab=await f.arrayBuffer(), u8=new Uint8Array(ab);
+      if(wp2gIsVideo(u8)){
+        addVideo(f, name, await wp2gProbeVideo(f));
+        continue;
+      }
+      if(!wp2gIsWebp(u8)){ bad.push(name+'（不是 WebP，也不是视频）'); continue; }
+      if(!sup){ bad.push(name+'（当前内核不支持逐帧解码 WebP）'); continue; }
+      var meta=await wp2gMeta(u8);
+      wp2gJobs.push({kind:'webp', name:name, size:f.size||u8.length, u8:u8, w:meta.w, h:meta.h, n:meta.n});
+      totalB += (f.size||u8.length);
+      hasWp=true; okN++;
+      lines.push(name+'（'+meta.w+'×'+meta.h+'，'+meta.n+' 帧）');
+    }catch(e){ bad.push(name+'（'+((e&&e.message)||e)+'）'); }
+  }
+
+  var fpsWrap=document.getElementById('wp2g_fps_wrap'), vWrap=document.getElementById('wp2g_vfps_wrap');
   if(btn) btn.style.display=(okN? 'block':'none');
   if(opts) opts.style.display=(okN? 'block':'none');
+  if(fpsWrap) fpsWrap.style.display = hasWp? '' : 'none';
+  if(vWrap) vWrap.style.display = hasVid? 'block' : 'none';
+  wp2gVHint();
+
   if(!okN){
-    var why=(!sup? '当前浏览器内核不支持逐帧解码 WebP（要 Chrome / Android WebView 94 以上，请换新一点的浏览器或装 4.49 APP）'
-                : '没有可用的 WebP：'+bad.slice(0,3).join('、'));
+    var why;
+    if(!sup && !hasVid) why='当前浏览器内核不支持逐帧解码 WebP（要 Chrome / Android WebView 94 以上，请换新一点的浏览器或装新版 APP）';
+    else why='没有可用的文件：'+bad.slice(0,3).join('、');
     if(st){ st.style.color='#ff8a8a'; st.textContent=why; }
     return;
   }
-  if(st){ st.style.color='var(--muted)'; st.textContent='已选 '+okN+' 个，共 '+gszFmt(totalB)+(bad.length? '；跳过 '+bad.length+' 个（'+bad.slice(0,2).join('、')+'）':''); }
-  if(head) head.textContent='原图：'+lines.join('；');
+  if(st){
+    st.style.color='var(--muted)';
+    st.textContent='已选 '+okN+' 个，共 '+gszFmt(totalB)+(bad.length? '；跳过 '+bad.length+' 个（'+bad.slice(0,2).join('、')+'）':'');
+  }
+  if(head) head.textContent='原文件：'+lines.join('；');
 }
 
-/* 开始转换（多张依次跑） */
+/* 开始转换（多个文件依次跑） */
 async function wp2gRun(){
   if(wp2gBusy) return;
-  if(!wp2gJobs.length){ document.getElementById('wp2g_status').textContent='先选 WebP 动图'; return; }
+  if(!wp2gJobs.length){ document.getElementById('wp2g_status').textContent='先选 WebP 或视频'; return; }
   var st=document.getElementById('wp2g_status'), list=document.getElementById('wp2g_list'),
       res=document.getElementById('wp2g_result'), btn=document.getElementById('wp2g_btn');
   var opt={
     scale: parseFloat(document.getElementById('wp2g_scale').value)||1,
     colors: parseInt(document.getElementById('wp2g_colors').value,10)||256,
     fps: parseInt(document.getElementById('wp2g_fps').value,10)||100,
+    vfps: parseInt((document.getElementById('wp2g_vfps')||{}).value,10)||15,
     diff: !!(document.getElementById('wp2g_diff') && document.getElementById('wp2g_diff').checked)
   };
   wp2gBusy=true;
@@ -15616,11 +15856,15 @@ async function wp2gRun(){
   if(res) res.style.display='block';
   for(var i=0;i<wp2gJobs.length;i++){
     var jo=wp2gJobs[i];
-    if(st){ st.style.color='var(--muted)'; st.textContent='正在转换 '+(i+1)+' / '+wp2gJobs.length+'：'+jo.name+'（0 / '+jo.n+' 帧）'; }
+    if(st){
+      st.style.color='var(--muted)';
+      st.textContent='正在转换 '+(i+1)+' / '+wp2gJobs.length+'：'+jo.name+'（0 / '+jo.n+' 帧）';
+    }
     await new Promise(function(r){ setTimeout(r,0); });
-    var t0=Date.now(), r2=null;
+    var t0=Date.now(), r2=null, sp=null;
     try{
-      r2=await wp2gConvert(jo, opt, function(now,total,bytes){
+      sp=(jo.kind==='video')? wp2gSpVideo(jo.file, opt) : wp2gSpWebp(jo.u8, opt);
+      r2=await wp2gEnc(sp, opt, function(now,total,bytes){
         if(st) st.textContent='正在转换 '+(i+1)+' / '+wp2gJobs.length+'：'+jo.name+'（'+now+' / '+total+' 帧，已 '+gszFmt(bytes)+'）';
       });
     }catch(ee){ r2={err:'内部错误：'+((ee&&ee.message)||ee)}; }
@@ -15629,12 +15873,20 @@ async function wp2gRun(){
       if(list) list.innerHTML += '<div class="box" style="margin-bottom:10px;color:var(--err,#ff8a8a);font-size:12px">'+jo.name+'：'+(r2? r2.err : '转换失败')+'</div>';
       continue;
     }
+    var vInfo='';
+    if(jo.kind==='video' && sp && sp.info){
+      vInfo='视频 '+(sp.info.dur? sp.info.dur.toFixed(1)+' 秒' : '时长未知')+' · 抽帧 '+sp.info.fps+' fps'+
+            (sp.info.autoFps? '（超 '+WP2G_MAXFRAMES+' 帧上限，已自动降）' : '');
+    }
     var url=URL.createObjectURL(new Blob([r2.bytes],{type:'image/gif'}));
     var outName=jo.name.replace(/\.[^.]+$/,'')+'.gif';
     wp2gOut.push({name:outName, bytes:r2.bytes, url:url, meta:r2, src:jo});
     var k=wp2gOut.length-1;
     var sizeLine=gszFmt(jo.size)+' → <b>'+gszFmt(r2.bytes.length)+'</b>（'+gszPct(r2.bytes.length, jo.size)+'）';
     var dimLine=(r2.w===r2.srcW && r2.h===r2.srcH)? (r2.w+'×'+r2.h+'（不变）') : (r2.srcW+'×'+r2.srcH+' → '+r2.w+'×'+r2.h);
+    var bigTip = (jo.kind==='video')
+      ? 'GIF 每帧都要带色表，老片子转出来往往比原视频大得多。想小一点：把「颜色」降到 64 或 32，或把「尺寸」调到 70%，或把「视频抽帧」降到 10 fps。'
+      : 'GIF 每帧都要带色表，通常比原 WebP 大。想小一点：把「颜色」降到 64 或 32，或把「尺寸」调到 70%，或「帧率」调到 50%（会掉帧）。';
     if(list){
       list.innerHTML +=
         '<div class="box" style="margin-bottom:12px;font-size:12px;line-height:1.75;word-break:break-all">'+
@@ -15642,9 +15894,10 @@ async function wp2gRun(){
         '<div>'+sizeLine+'</div>'+
         '<div style="color:var(--muted)">'+jo.size+' B → '+r2.bytes.length+' B</div>'+
         '<div style="color:var(--muted)">尺寸：'+dimLine+' · 帧数：'+r2.frames+' · 总时长：'+gszSec(r2.durMs)+'</div>'+
+        (vInfo? '<div style="color:var(--muted)">'+vInfo+'</div>' : '')+
         '<div style="color:var(--muted)">输出：GIF89a · 逐帧色表 · 最多 '+r2.colors+' 色'+(r2.diffFrames? (' · 差分块 '+r2.diffFrames+' 帧'):'')+(r2.trans? ' · 带透明':'')+'</div>'+
         (r2.mixAlpha? '<div style="color:var(--warn,#c9a227)">注意：这个动图有的帧不透明、有的帧透明，GIF 没有半透明，透明帧会露出上一帧的画面。</div>' : '')+
-        ((r2.bytes.length > jo.size*1.6)? '<div style="color:var(--warn,#c9a227)">GIF 每帧都要带色表，通常比原 WebP 大。想小一点：把「颜色」降到 64 或 32，或把「尺寸」调到 70%，或「帧率」调到 50%（会掉帧）。</div>' : '')+
+        ((r2.bytes.length > jo.size*1.6)? '<div style="color:var(--warn,#c9a227)">'+bigTip+'</div>' : '')+
         '<div style="color:var(--muted)">耗时 '+cost+' ms</div>'+
         '<img src="'+url+'" alt="GIF 预览" style="max-width:100%;max-height:220px;border-radius:8px;display:block;margin-top:8px">'+
         '<button class="btn btn-primary" style="margin-top:8px" onclick="wp2gSave('+k+')">保存这个 GIF（'+gszFmt(r2.bytes.length)+'）</button>'+
@@ -15685,7 +15938,7 @@ function wp2gSave(k){
     var fs=e.clipboardData && e.clipboardData.files;
     if(!fs || !fs.length) return;
     for(var i=0;i<fs.length;i++){
-      if(/\.webp$/i.test(fs[i].name||'') || (fs[i].type||'')==='image/webp'){ e.preventDefault(); wp2gPick(fs); return; }
+      if(/\.webp$/i.test(fs[i].name||'') || (fs[i].type||'')==='image/webp' || wp2gIsVideoFile(fs[i])){ e.preventDefault(); wp2gPick(fs); return; }
     }
   });
 })();
