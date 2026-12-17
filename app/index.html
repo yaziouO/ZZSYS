@@ -647,7 +647,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.58</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.59</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   </header>
@@ -656,12 +656,17 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.58</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.59</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
 <section class="upd-sec">
-<div class="upd-ver">4.58<em>本次</em></div>
+<div class="upd-ver">4.59<em>本次</em></div>
+<div class="upd-line"><span class="upd-tag add">新增</span><span>图种式里图可直接拖动缩略图调整顺序，多选文件自动按文件名排序。</span></div>
+<div class="upd-line"><span class="upd-tag fix">修复</span><span>修安装包等文件类里图解出后丢后缀、装不上的问题；解图提示改为按实际保存位置显示。</span></div>
+</section>
+<section class="upd-sec">
+<div class="upd-ver">4.58</div>
 <div class="upd-line"><span class="upd-tag add">新增</span><span>本轮无新增功能项。</span></div>
 <div class="upd-line"><span class="upd-tag fix">修复</span><span>图种式分段时给每段动图补全首帧，不再出现大片底色和一小块残影。</span></div>
 </section>
@@ -7829,6 +7834,11 @@ function mmgParseBundlePayload(u8){
 /* 文件类型 → 保存后缀 */
 function gpExtOfName(n){ var m=/\.([A-Za-z0-9]{1,6})$/.exec(String(n||'')); return m?('.'+m[1].toLowerCase()):''; }
 function mmgExtFor(type){
+  if(type==='application/vnd.android.package-archive') return '.apk';
+  if(type==='application/zip') return '.zip';
+  if(type==='application/pdf') return '.pdf';
+  if(type==='text/plain') return '.txt';
+  if(type==='audio/mpeg') return '.mp3';
   if(type==='image/gif') return '.gif';
   if(type==='image/webp') return '.webp';
   if(type==='image/png') return '.png';
@@ -8857,14 +8867,44 @@ window.tsRemuxPlay=async function(tk, btn){
 
 })();
 
+/* App 内保存剥出的文件：文件名 + MIME 原样交给原生，后缀不再被按 MIME 硬拼 */
+function gpCanNativeSave(){
+  return !!(window.Android && Android.fileBegin && Android.fileChunk && Android.fileEnd);
+}
+async function gpSaveBundleIdx(i,btn){
+  var list=(window.__gpBundleList||[]), f=list[i];
+  if(!f||!f.bytes){ alert('文件数据不在了，请重新解图'); return; }
+  var name=f.name||('文件'+(i+1));
+  var mime=(f.type&&f.type!=='application/octet-stream')?f.type:gpMimeByName(name);
+  var old=btn?btn.textContent:'';
+  if(btn){ btn.disabled=true; btn.textContent='保存中…'; }
+  try{
+    if(!Android.fileBegin(name,mime)) throw new Error('建立文件失败（存储权限或空间不足）');
+    var CH=1024*1024, u8=f.bytes;
+    for(var off=0; off<u8.length; off+=CH){
+      var end=Math.min(u8.length, off+CH);
+      var b64=await gpReadB64(new Blob([u8.subarray(off,end)]));
+      if(!Android.fileChunk(b64)) throw new Error('写入中断（空间不足或被系统拦下）');
+      if(btn) btn.textContent='保存中 '+Math.min(100,Math.round(end*100/Math.max(1,u8.length)))+'%';
+    }
+    Android.fileEnd();
+    if(btn){ btn.disabled=false; btn.textContent='已保存：'+name; }
+  }catch(e){
+    try{ if(Android.fileAbort) Android.fileAbort(); }catch(e2){}
+    if(btn){ btn.disabled=false; btn.textContent=old||'保存'; }
+    alert('保存失败：'+((e&&e.message)||e));
+  }
+}
+
 function mmgRenderBundleFiles(files,labelIdx,title){
   var h='<div class="cap">'+(labelIdx>0?('第 '+labelIdx+' 张 ✓ '):'')+title+'</div>';
   var row='';
+  try{ window.__gpBundleList=files; }catch(e0b){}
   for(var i=0;i<files.length;i++){
-    var f=files[i], ft=f.type||'application/octet-stream';
+    var f=files[i], ft=(f.type&&f.type!=='application/octet-stream')?f.type:gpMimeByName(f.name||'');
     var u=gpRegBlob(URL.createObjectURL(new Blob([f.bytes],{type:ft})), new Blob([f.bytes],{type:ft}), (f.bytes instanceof Uint8Array?f.bytes:null));
     var isImg=ft.indexOf('image/')===0, isVid=ft.indexOf('video/')===0;
-    var ext=mmgExtFor(ft);
+    var ext=gpExtOfName(f.name)||mmgExtFor(ft);
     var name=(f.name?gpEsc(f.name):('还原文件'+(i+1)+ext));
     var isTs=(ft==='video/mp2t');
     var tsTk=isTs? gpTsReg(f.bytes, (f.name||('视频'+(i+1)+'.ts'))) : '';
@@ -8881,7 +8921,9 @@ function mmgRenderBundleFiles(files,labelIdx,title){
       row+='<div style="display:flex;align-items:center;justify-content:center;min-height:80px;background:var(--card2);border-radius:8px;color:var(--muted);font-size:12px">文件 '+(i+1)+'（'+(ft.split('/')[1]||'数据')+'）</div>';
     }
     row+='<div class="cap">'+(f.name?gpEsc(f.name):('文件 '+(i+1)))+' · '+(f.bytes?(f.bytes.length<1024?(f.bytes.length+' B'):gpFmt(f.bytes.length)):ft)+'</div>'
-      +'<a class="btn btn-primary" href="'+u+'" download="'+name+'" style="display:flex;align-items:center;justify-content:center">保存'+name+'</a>';
+      +(gpCanNativeSave()
+        ? '<button type="button" class="btn btn-primary" style="width:100%;display:flex;align-items:center;justify-content:center" onclick="gpSaveBundleIdx('+i+',this)">保存'+name+'</button>'
+        : '<a class="btn btn-primary" href="'+u+'" download="'+name+'" style="display:flex;align-items:center;justify-content:center">保存'+name+'</a>');
     row+='</div>';
   }
   h+='<div style="display:flex;flex-wrap:wrap;gap:6px">'+row+'</div>';
@@ -12073,8 +12115,15 @@ async function gpSecFmtToggle(){
   for(var i=0;i<gpSecrets.length;i++){ await gpSecretReshape(gpSecrets[i]); }
   gpRenderSecrets(); gpUpdEst();
 }
+// 多选里图：按文件名自然排序后串行加入，保证顺序稳定（浏览器/安卓 FileList 不保证点选顺序）
+function gpSortFilesByName(list){
+  var arr=Array.prototype.slice.call(list||[]);
+  try{ arr.sort(function(a,b){ return (''+a.name).localeCompare(''+b.name, undefined, {numeric:true}); }); }catch(e){}
+  return arr;
+}
 async function gpAddSecrets(fs){
   if(!fs||!fs.length) return;
+  fs=gpSortFilesByName(fs);
   for(var i=0;i<fs.length;i++){
     var orig=fs[i];
     var entry={orig:orig,file:orig,name:orig.name||('文件'+(i+1)),size:orig.size||0};
@@ -12113,12 +12162,12 @@ function gpRenderSecrets(){
     var s=gpSecrets[i], th=gpSecretThumb(s);
     var ext=(s.name.match(/\.([a-z0-9]{2,5})$/i)||[,'FILE'])[1].toUpperCase();
     var idt=th
-      ? '<img src="'+th+'" style="width:100%;height:100%;object-fit:cover;display:block">'
+      ? '<img src="'+th+'" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none">'
       : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;'
         +'background:linear-gradient(135deg,#2a2f3a,#1b1f27);color:#e0c06b;font-size:8px;letter-spacing:.5px">'+gpEsc(ext)+'</div>';
-    html+='<div style="position:relative;width:38px" title="'+gpEsc(s.name)+'（'+gpFmt(s.size)+'）">'
+    html+='<div data-gpsec="'+i+'" onpointerdown="gpSecPtrDown(event,'+i+')" style="position:relative;width:38px;cursor:grab;touch-action:manipulation" title="'+gpEsc(s.name)+'（'+gpFmt(s.size)+'）· 按住拖动可调整顺序">'
         +'<div style="width:38px;height:38px;border-radius:7px;overflow:hidden;border:1px solid var(--border);background:var(--card2)">'+idt+'</div>'
-        +'<div style="position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;'
+        +'<div data-gprm="1" onpointerdown="event.stopPropagation()" style="position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;'
         +'background:#e2603f;color:#fff;font-size:11px;line-height:15px;text-align:center;cursor:pointer;'
         +'box-shadow:0 1px 3px rgba(0,0,0,.4);user-select:none" title="移除" onclick="gpRmSecret('+i+')">×</div>'
         +'<div style="font-size:10px;color:var(--muted);margin-top:3px;text-align:center;white-space:nowrap">'+gpFmt(s.size)+'</div>'
@@ -12134,6 +12183,81 @@ function gpRenderSecrets(){
       +' · <span style="cursor:pointer;color:var(--accent)" title="'+secTip+'" onclick="gpSecFmtToggle()">'+secLabel+'</span>'
       +secTail+'</div>';
   box.innerHTML=html;
+}
+
+
+// 里图顺序：按住条目直接拖动重排（鼠标立即拖；触屏长按约 180ms 再拖）。
+// 拖动中按指针位置就近吸附到目标位，实时换位并重绘，松手即生效。
+var gpSecDrag=null;
+function gpSecPtrOff(){
+  try{ document.removeEventListener('pointermove',gpSecPtrMove); }catch(e){}
+  try{ document.removeEventListener('pointerup',gpSecPtrUp); }catch(e){}
+  try{ document.removeEventListener('pointercancel',gpSecPtrUp); }catch(e){}
+}
+function gpSecIdxAt(x,y){
+  var box=document.getElementById('gpSecretList'); if(!box) return -1;
+  var els=box.querySelectorAll('[data-gpsec]'), best=-1, bestD=-1;
+  for(var i=0;i<els.length;i++){
+    var r=els[i].getBoundingClientRect();
+    if(!r.width&&!r.height) continue;
+    var cx=r.left+r.width/2, cy=r.top+r.height/2;
+    var d=(x-cx)*(x-cx)+(y-cy)*(y-cy);
+    if(bestD<0||d<bestD){ bestD=d; best=parseInt(els[i].getAttribute('data-gpsec'),10); }
+  }
+  if(bestD<0) return -1;
+  if(Math.sqrt(bestD)>80) return -1;
+  return isNaN(best)?-1:best;
+}
+function gpSecDragMark(){
+  if(!gpSecDrag) return;
+  var box=document.getElementById('gpSecretList'); if(!box) return;
+  var it=box.querySelector('[data-gpsec="'+gpSecDrag.idx+'"]'); if(!it) return;
+  it.style.opacity='.3'; it.style.outline='1px dashed var(--accent)'; it.style.outlineOffset='2px'; it.style.cursor='grabbing';
+}
+function gpSecPtrDown(e,i){
+  if(!gpSecrets||gpSecrets.length<2) return;
+  if(typeof e.button==='number'&&e.button!==0) return;
+  var t=e.target;
+  if(t&&t.getAttribute&&t.getAttribute('data-gprm')!==null) return;
+  gpSecPtrOff();
+  gpSecDrag={idx:i,startX:e.clientX,startY:e.clientY,active:false,touch:(e.pointerType==='touch'),timer:0};
+  if(gpSecDrag.touch){
+    gpSecDrag.timer=setTimeout(function(){
+      if(!gpSecDrag) return;
+      gpSecDrag.active=true;
+      try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e1){}
+      gpSecDragMark();
+    },180);
+  }
+  document.addEventListener('pointermove',gpSecPtrMove,{passive:false});
+  document.addEventListener('pointerup',gpSecPtrUp);
+  document.addEventListener('pointercancel',gpSecPtrUp);
+  if(!gpSecDrag.touch){ try{ e.preventDefault(); }catch(e2){} }
+}
+function gpSecPtrMove(e){
+  if(!gpSecDrag) return;
+  var dx=e.clientX-gpSecDrag.startX, dy=e.clientY-gpSecDrag.startY;
+  if(!gpSecDrag.active){
+    if(gpSecDrag.touch){
+      if(Math.abs(dx)>8||Math.abs(dy)>8){ try{ clearTimeout(gpSecDrag.timer); }catch(e0){} gpSecDrag=null; gpSecPtrOff(); }
+      return;
+    }
+    if(Math.abs(dx)<5&&Math.abs(dy)<5) return;
+    gpSecDrag.active=true; gpSecDragMark();
+  }
+  try{ e.preventDefault(); }catch(e1){}
+  var t=gpSecIdxAt(e.clientX,e.clientY);
+  if(t<0||t===gpSecDrag.idx) return;
+  try{ gpSecrets.splice(t,0,gpSecrets.splice(gpSecDrag.idx,1)[0]); }catch(e2){ return; }
+  gpSecDrag.idx=t;
+  gpRenderSecrets(); gpSecDragMark();
+}
+function gpSecPtrUp(){
+  if(!gpSecDrag) return;
+  var was=gpSecDrag.active;
+  try{ clearTimeout(gpSecDrag.timer); }catch(e0){}
+  gpSecDrag=null; gpSecPtrOff();
+  if(was){ gpRenderSecrets(); gpUpdEst(); }
 }
 
 function gpUpdEst(){
@@ -13046,7 +13170,7 @@ async function gpBigExtract(file,item){
       var btype=mmgSniffType(sniff);
       var ext=mmgExtFor(btype);
       var oext=gpExtOfName(item&&item.name);
-      if(btype==='application/octet-stream' && oext && oext!=='.bin') ext=oext;
+      if(btype==='application/octet-stream' && oext && !/^\.(png|jpe?g|gif|webp|bmp|avif|mp4|mov|webm|m4v|ts)$/i.test(oext)) ext=oext;
       if(bname){ name=bname; }
       else { name=String(item&&item.name||'作战实验室').replace(/\.[^.]+$/,'')+ext; }
       mime=(btype&&btype!=='application/octet-stream')?btype:gpMimeByName(name);
@@ -13510,7 +13634,8 @@ async function doExtract(){
       ok++;
       if(r&&r.gpSaved){
         var gs=r.gpSaved;
-        var where=(gs.mime&&gs.mime.indexOf('video/')===0)?'相册·视频':'本机存储';
+        var gmime=gs.mime||'';
+        var where=gmime.indexOf('video/')===0?'相册·视频':(gmime.indexOf('image/')===0?'相册·图片':'下载目录');
         item.innerHTML='<div class="cap">'+gpToolTag(r)+'第 '+(i+1)+' 张 ✓ 已直接存到'+where+'：'+gpEsc(gs.name)+'（'+gpFmt(gs.bytes)+'）'
           +'<br><span class="sub">大成品不在页面里预览，去手机相册/文件里看</span></div>';
         mmgSetProg('mmgExtractProg',(i+1)/list.length);
