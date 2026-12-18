@@ -647,7 +647,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.59</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.60</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   </header>
@@ -656,12 +656,17 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.59</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.60</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
 <section class="upd-sec">
-<div class="upd-ver">4.59<em>本次</em></div>
+<div class="upd-ver">4.60<em>本次</em></div>
+<div class="upd-line"><span class="upd-tag add">新增</span><span>APP 版里图解出的 APK 可直接安装，并显示自己的图标。</span></div>
+<div class="upd-line"><span class="upd-tag fix">修复</span><span>单卡右侧留白、安装包保存提示误写成「相册」。</span></div>
+</section>
+<section class="upd-sec">
+<div class="upd-ver">4.59</div>
 <div class="upd-line"><span class="upd-tag add">新增</span><span>图种式里图可直接拖动缩略图调整顺序，多选文件自动按文件名排序。</span></div>
 <div class="upd-line"><span class="upd-tag fix">修复</span><span>修安装包等文件类里图解出后丢后缀、装不上的问题；解图提示改为按实际保存位置显示。</span></div>
 </section>
@@ -8896,6 +8901,467 @@ async function gpSaveBundleIdx(i,btn){
   }
 }
 
+/* 图里解出来的 APK：直接调系统安装器，不落相册也不用手动找包（仅 App 内可用） */
+function gpCanInstallApk(){
+  return !!(window.Android && Android.apkInstallBegin && Android.apkInstallChunk && Android.apkInstallEnd);
+}
+function gpIsApkName(n){ return /\.apk$/i.test(String(n||'')); }
+async function gpInstallBundleIdx(i,btn){
+  var list=(window.__gpBundleList||[]), f=list[i];
+  if(!f||!f.bytes){ alert('文件数据不在了，请重新解图'); return; }
+  if(!gpCanInstallApk()){ alert('当前环境不支持直接安装，先保存安装包再手动装'); return; }
+  var name=gpIsApkName(f.name)?f.name:((f.name||'安装包'+(i+1))+'.apk');
+  var old=btn?btn.textContent:'';
+  if(btn){ btn.disabled=true; btn.textContent='准备安装…'; }
+  try{
+    if(!Android.apkInstallBegin(name)) throw new Error('写不进临时安装包（空间不足或缓存不可写）');
+    var CH=1024*1024, u8=f.bytes;
+    for(var off=0; off<u8.length; off+=CH){
+      var end=Math.min(u8.length, off+CH);
+      var b64=await gpReadB64(new Blob([u8.subarray(off,end)]));
+      if(!Android.apkInstallChunk(b64)) throw new Error('写入中断（空间不足或被系统拦下）');
+      if(btn) btn.textContent='准备安装 '+Math.min(100,Math.round(end*100/Math.max(1,u8.length)))+'%';
+    }
+    var err='';
+    try{ err=String(Android.apkInstallEnd()||''); }catch(e3){ err=String((e3&&e3.message)||e3); }
+    if(err) throw new Error(err);
+    if(btn){ btn.disabled=false; btn.textContent=old||'直接安装'; }
+  }catch(e){
+    try{ if(Android.apkInstallAbort) Android.apkInstallAbort(); }catch(e2){}
+    if(btn){ btn.disabled=false; btn.textContent=old||'直接安装'; }
+    alert('安装失败：'+((e&&e.message)||e));
+  }
+}
+/* 大安装包走原生直读时已经存进手机了，这里拷进缓存再交给安装器 */
+function gpInstallLastSaved(btn){
+  if(!(window.Android && Android.installLastSaved)){ alert('当前环境不支持直接安装'); return; }
+  var old=btn?btn.textContent:'';
+  if(btn){ btn.disabled=true; btn.textContent='准备安装…'; }
+  var err='';
+  try{ err=String(Android.installLastSaved()||''); }catch(e){ err=String((e&&e.message)||e); }
+  if(err){
+    if(btn){ btn.disabled=false; btn.textContent=old||'直接安装'; }
+    alert('安装失败：'+err);
+    return;
+  }
+  setTimeout(function(){ if(btn){ btn.disabled=false; btn.textContent=old||'直接安装'; } },1500);
+}
+
+/* ===== 里图解出的 APK：只认 AndroidManifest 声明的图标（arsc/vector/自适应），绝不扫描包内其它图片 ===== */
+function zzSleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+async function zzInflateRaw(raw){
+  if(typeof DecompressionStream!=='function') return null;
+  try{
+    var st=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    var buf=await new Response(st).arrayBuffer();
+    return new Uint8Array(buf);
+  }catch(e){ return null; }
+}
+var zzApkIcoSeq=0, zzApkIcoJobs=[], zzApkIcoBusy=false;
+/* ===== APK 图标：只认清单里声明的那个图标，绝不扫描包内任意图片 ===== */
+function zzZipEntries(u8){
+  var n=u8.length, dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  var lim=Math.max(0,n-66560), e=-1, i;
+  for(i=n-22;i>=lim;i--){ if(u8[i]===0x50&&u8[i+1]===0x4b&&u8[i+2]===0x05&&u8[i+3]===0x06){ e=i; break; } }
+  if(e<0) return null;
+  var cnt=dv.getUint16(e+10,true), cdoff=dv.getUint32(e+16,true);
+  if(cnt===0xffff || cdoff===0xffffffff) return null;
+  var dec=new TextDecoder('utf-8'), p=cdoff, list=[], byName={};
+  for(var k=0;k<cnt && p+46<=n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50) break;
+    var method=dv.getUint16(p+10,true), csize=dv.getUint32(p+20,true), usize=dv.getUint32(p+24,true);
+    var nlen=dv.getUint16(p+28,true), elen=dv.getUint16(p+30,true), clen=dv.getUint16(p+32,true);
+    var lho=dv.getUint32(p+42,true);
+    var nm=dec.decode(u8.subarray(p+46,p+46+nlen));
+    p+=46+nlen+elen+clen;
+    var ent={nm:nm,method:method,csize:csize,usize:usize,lho:lho};
+    list.push(ent); if(!byName[nm]) byName[nm]=ent;
+  }
+  return {list:list, byName:byName, dv:dv, n:n};
+}
+function zzEntryOf(z,path){
+  if(!z||!path) return null;
+  var e=z.byName[path]; if(e) return e;
+  var p=String(path).toLowerCase();
+  for(var i=0;i<z.list.length;i++){ if(z.list[i].nm.toLowerCase()===p) return z.list[i]; }
+  return null;
+}
+async function zzZipRead(u8,z,ent){
+  if(!ent) return null;
+  var dv=z.dv, q=ent.lho;
+  if(q+30>z.n) return null;
+  var lnlen=dv.getUint16(q+26,true), lelen=dv.getUint16(q+28,true);
+  var ds=q+30+lnlen+lelen, de=ds+ent.csize;
+  if(de>z.n) return null;
+  var raw=u8.subarray(ds,de);
+  if(ent.method===0) return raw.length?raw:null;
+  if(ent.method===8) return await zzInflateRaw(raw);
+  return null;
+}
+async function zzEntryBytes(u8,z,path){ return await zzZipRead(u8,z,zzEntryOf(z,path)); }
+function zzStrPool(u8,dv,off){
+  try{
+    var count=dv.getUint32(off+8,true), flags=dv.getUint32(off+16,true), sStart=dv.getUint32(off+20,true);
+    var isUtf8=!!(flags&0x100), arr=[], p=off+sStart, dec=new TextDecoder('utf-8');
+    for(var i=0;i<count;i++){
+      if(p>=u8.length) break;
+      if(isUtf8){
+        var a=u8[p++]; if(a&0x80){ a=((a&0x7f)<<8)|u8[p++]; }
+        var ln=u8[p++]; if(ln&0x80){ ln=((0x7f&ln)<<8)|u8[p++]; }
+        arr.push(dec.decode(u8.subarray(p,p+ln))); p+=ln+1;
+      }else{
+        var w=dv.getUint16(p,true); p+=2;
+        if(w&0x8000){ w=((0x7fff&w)<<16)|dv.getUint16(p,true); p+=2; }
+        var s=''; for(var j=0;j<w;j++){ s+=String.fromCharCode(dv.getUint16(p,true)); p+=2; }
+        arr.push(s); p+=2;
+      }
+    }
+    return arr;
+  }catch(e){ return []; }
+}
+/* 扁平返回所有元素（含 depth / kids / roots），属性里带字符串值 s */
+function zzAxmElements(u8){
+  try{
+    var dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+    if(dv.getUint16(0,true)!==0x0003) return null;
+    var off=8, str=null, els=[], roots=[], stack=[];
+    while(off+8<=u8.length){
+      var type=dv.getUint16(off,true), size=dv.getUint32(off+4,true);
+      if(size<8) break;
+      if(type===0x0001) str=zzStrPool(u8,dv,off);
+      else if(type===0x0102 && str){
+        var nameIdx=dv.getUint32(off+20,true);
+        var aStart=dv.getUint16(off+24,true), aSize=dv.getUint16(off+26,true), aCount=dv.getUint16(off+28,true);
+        var el={name:(str[nameIdx]||''), attrs:{}, kids:[], depth:stack.length};
+        var base=off+16+aStart;
+        for(var i=0;i<aCount;i++){
+          var ap=base+i*(aSize||20);
+          var nmIdx=dv.getUint32(ap+4,true);
+          var rawIdx=dv.getUint32(ap+8,true);
+          var dt=dv.getUint8(ap+15), data=dv.getUint32(ap+16,true);
+          var at={t:dt,d:data};
+          if(dt===0x03 && str) at.s=str[data]||'';
+          else if(dt===0x00 && str && rawIdx!==0xffffffff) at.s=str[rawIdx]||'';
+          el.attrs[(str[nmIdx]||'')]=at;
+        }
+        if(stack.length) stack[stack.length-1].kids.push(el); else roots.push(el);
+        els.push(el); stack.push(el);
+      }
+      else if(type===0x0103){ stack.pop(); }
+      off+=size;
+    }
+    els.roots=roots;
+    return els;
+  }catch(e){ return null; }
+}
+function zzArscLookup(ab, resId){
+  try{
+    var u8=ab, dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+    if(dv.getUint16(0,true)!==0x0002) return null;
+    var off=12, strs=[];
+    if(dv.getUint16(off,true)===0x0001){ strs=zzStrPool(u8,dv,off); off+=dv.getUint32(off+4,true); }
+    var pkgId=(resId>>>24)&0xff, typeId=(resId>>>16)&0xff, entryId=resId&0xffff, items=[];
+    while(off+8<=u8.length){
+      var type=dv.getUint16(off,true), hsz=dv.getUint16(off+2,true), size=dv.getUint32(off+4,true);
+      if(size<8) break;
+      if(type===0x0200 && dv.getUint32(off+8,true)===pkgId){
+        var q=off+hsz, endp=off+size;
+        while(q+8<=endp){
+          var t2=dv.getUint16(q,true), hs2=dv.getUint16(q+2,true), sz2=dv.getUint32(q+4,true);
+          if(sz2<8) break;
+          if(t2===0x0201 && dv.getUint8(q+8)===typeId){
+            var flags=dv.getUint8(q+9), cnt=dv.getUint32(q+12,true), eStart=dv.getUint32(q+16,true);
+            var cfgSize=dv.getUint32(q+20,true);
+            var dens=cfgSize>=16? dv.getUint16(q+34,true):0;
+            var oArr=q+hs2, found=-1;
+            if(flags&0x01){
+              for(var i=0;i<cnt;i++){
+                var id2=dv.getUint16(oArr+i*4,true), o2=dv.getUint16(oArr+i*4+2,true)*4;
+                if(id2===entryId){ found=o2; break; }
+              }
+            }else if(flags&0x02){
+              if(entryId<cnt){ var v2=dv.getUint16(oArr+entryId*2,true); if(v2!==0xffff) found=v2*4; }
+            }else{
+              if(entryId<cnt){ var v3=dv.getUint32(oArr+entryId*4,true); if(v3!==0xffffffff) found=v3; }
+            }
+            if(found>=0){
+              var ep=q+eStart+found;
+              var eFlags=dv.getUint16(ep+2,true);
+              if(!(eFlags&0x0001)){
+                var dt=dv.getUint8(ep+11), data=dv.getUint32(ep+12,true);
+                items.push({dtype:dt,data:data,dens:dens});
+              }
+            }
+          }
+          q+=sz2;
+        }
+      }
+      off+=size;
+    }
+    return {strs:strs, items:items};
+  }catch(e){ return null; }
+}
+function zzArscPick(ab, resId, depth){
+  if(!ab||!resId||(depth||0)>4) return null;
+  var r=zzArscLookup(ab,resId); if(!r) return null;
+  var bestXml=null, bestPng=null;
+  for(var i=0;i<r.items.length;i++){
+    var it=r.items[i], path=null;
+    if(it.dtype===0x03){ path=r.strs[it.data]||null; }
+    else if(it.dtype===0x01){ var s=zzArscPick(ab,it.data,(depth||0)+1); if(s) path=s.path; }
+    if(!path) continue;
+    if(/\.xml$/i.test(path)){ if(!bestXml) bestXml={path:path,dens:it.dens,ref:it}; }
+    else if(/\.(png|webp)$/i.test(path)){ if(!bestPng||it.dens>bestPng.dens) bestPng={path:path,dens:it.dens,ref:it}; }
+  }
+  return bestXml||bestPng;
+}
+function zzF32(d){
+  try{ var a=new Uint32Array([d>>>0]); return new Float32Array(a.buffer)[0]; }catch(e){ return 0; }
+}
+function zzColorStr(v){
+  var a=((v>>>24)&0xff)/255, r=(v>>>16)&0xff, g=(v>>>8)&0xff, b=v&0xff;
+  if(a>=0.996) return 'rgb('+r+','+g+','+b+')';
+  return 'rgba('+r+','+g+','+b+','+(Math.round(a*1000)/1000)+')';
+}
+function zzArscColor(ab,id,depth){
+  if(!ab||!id||(depth||0)>4) return null;
+  var r=zzArscLookup(ab,id); if(!r) return null;
+  for(var i=0;i<r.items.length;i++){
+    var it=r.items[i];
+    if(it.dtype>=0x1c && it.dtype<=0x1f) return zzColorStr(it.data);
+    if(it.dtype===0x03){ var s=r.strs[it.data]; if(s && /^#/.test(s)) return s; }
+    if(it.dtype===0x01){ var c=zzArscColor(ab,it.data,(depth||0)+1); if(c) return c; }
+  }
+  return null;
+}
+function zzAttrColor(ab,at){
+  if(!at) return null;
+  if(at.t>=0x1c && at.t<=0x1f) return zzColorStr(at.d);
+  if(at.t===0x10||at.t===0x11) return zzColorStr(at.d);
+  if(at.t===0x03) return (at.s && /^#/.test(at.s))? at.s : null;
+  if(at.t===0x01) return zzArscColor(ab,at.d,0);
+  return null;
+}
+function zzDim(at,def){
+  if(!at) return def;
+  if(at.t===0x10||at.t===0x11) return at.d;
+  if(at.t===0x04) return zzF32(at.d);
+  if(at.t===0x05){
+    var mant=(at.d & 0xffffff00), rad=(at.d>>4)&3;
+    if(at.d & 0x80000000) mant-=0x100000000;
+    var mults=[1/256,1/128,1/32768,1/8388608];
+    return Math.round(mant*mults[rad]*100)/100;
+  }
+  return def;
+}
+/* 把 vector XML 编成 SVG（<group> 的平移/缩放按树处理） */
+function zzVecNode(el,ab,out){
+  if(!el) return;
+  if(el.name==='path'){
+    var a=el.attrs, d=(a.pathData&&a.pathData.s)||'';
+    if(d){
+      var f=zzAttrColor(ab,a.fillColor), st=zzAttrColor(ab,a.strokeColor);
+      var fo=a.fillAlpha? zzF32(a.fillAlpha.d) : 1;
+      var so=a.strokeAlpha? zzF32(a.strokeAlpha.d) : 1;
+      var sw=a.strokeWidth? zzDim(a.strokeWidth,0) : 0;
+      out.push('<path d="'+zzXmlEsc(d)+'" fill="'+(f||'none')+'"'+(f&&fo<0.999?' fill-opacity="'+fo+'"':'')
+        +' stroke="'+(st||'none')+'"'+(st&&sw?' stroke-width="'+(Math.round(sw*100)/100)+'"':'')+(st&&so<0.999?' stroke-opacity="'+so+'"':'')+'/>');
+    }
+  }else if(el.name==='group'){
+    var g=el.attrs, tx=zzDim(g.translateX,0), ty=zzDim(g.translateY,0);
+    var sx=g.scaleX? zzF32(g.scaleX.d):1, sy=g.scaleY? zzF32(g.scaleY.d):1;
+    var inner=[];
+    for(var i=0;i<el.kids.length;i++) zzVecNode(el.kids[i],ab,inner);
+    if(!inner.length) return;
+    var tr='';
+    if(tx||ty) tr+='translate('+(Math.round(tx*100)/100)+' '+(Math.round(ty*100)/100)+') ';
+    if(sx!==1||sy!==1) tr+='scale('+(Math.round(sx*1000)/1000)+' '+(Math.round(sy*1000)/1000)+')';
+    out.push('<g'+(tr?' transform="'+tr.trim()+'"':'')+'>'+inner.join('')+'</g>');
+  }else{
+    for(var k=0;k<el.kids.length;k++) zzVecNode(el.kids[k],ab,out);
+  }
+}
+function zzXmlEsc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function zzVecSvg(els,ab){
+  var root=null;
+  for(var i=0;i<els.roots.length;i++){ if(els.roots[i].name==='vector'){ root=els.roots[i]; break; } }
+  if(!root) return null;
+  var vw=zzDim(root.attrs.viewportWidth,0), vh=zzDim(root.attrs.viewportHeight,0);
+  if(!(vw>0)) vw=108; if(!(vh>0)) vh=108;
+  var out=[];
+  for(var j=0;j<root.kids.length;j++) zzVecNode(root.kids[j],ab,out);
+  if(!out.length) return null;
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+vw+' '+vh+'" width="256" height="256" preserveAspectRatio="xMidYMid meet">'+out.join('')+'</svg>';
+}
+function zzPngSize(b){
+  try{
+    if(!b||b.length<24) return null;
+    if(b[0]!==0x89||b[1]!==0x50||b[2]!==0x4e||b[3]!==0x47) return null;
+    var w=(b[16]<<24)|(b[17]<<16)|(b[18]<<8)|b[19];
+    var h=(b[20]<<24)|(b[21]<<16)|(b[22]<<8)|b[23];
+    if(!(w>0&&h>0)) return null;
+    return {w:w,h:h};
+  }catch(e){ return null; }
+}
+function zzImgLooksIcon(b){
+  var sz=zzPngSize(b); if(!sz) return false;
+  if(sz.w<24||sz.h<24||sz.w>2048||sz.h>2048) return false;
+  var r=sz.w/sz.h; return r>0.75 && r<1.34;
+}
+/* 读一个 drawable（png/webp/vector/inset/layer-list/bitmap/clip/ripple） */
+async function zzDrawableFromPath(u8,z,ab,path,depth){
+  try{
+    if(!path||(depth||0)>3) return null;
+    var p=String(path).toLowerCase();
+    if(/\.(png|webp)$/.test(p)){
+      var b=await zzEntryBytes(u8,z,path); if(!b) return null;
+      if(b[0]===0x89&&b[1]===0x50){ if(!zzImgLooksIcon(b)) return null; return {png:b, src:path}; }
+      if(b.length>12&&b[8]===0x57&&b[9]===0x45) return {webp:b, src:path};
+      return null;
+    }
+    if(!/\.xml$/.test(p)) return null;
+    var xb=await zzEntryBytes(u8,z,path); if(!xb) return null;
+    var els=zzAxmElements(xb); if(!els||!els.roots.length) return null;
+    var root=els.roots[0];
+    if(root.name==='vector'){ var svg=zzVecSvg(els,ab); return svg? {svg:svg, src:path}:null; }
+    if(root.name==='inset'||root.name==='layer-list'||root.name==='bitmap'||root.name==='clip'||root.name==='ripple'||root.name==='shape'){
+      for(var i=0;i<els.length;i++){
+        var a=els[i].attrs, ref=null;
+        if(a.drawable) ref=a.drawable.d;
+        else if(a.src) ref=a.src.d;
+        else if(a.bitmap) ref=a.bitmap.d;
+        if(!ref) continue;
+        var sub=zzArscPick(ab,ref);
+        if(!sub) continue;
+        var one=await zzDrawableFromPath(u8,z,ab,sub.path,(depth||0)+1);
+        if(one) return one;
+      }
+      return null;
+    }
+    return null;
+  }catch(e){ return null; }
+}
+/* 返回 {png|svg|webp} / {bg,fg,bgColor} / null。只用清单声明的图标资源。 */
+async function zzApkIconResolve(u8){
+  try{
+    if(!u8 || u8.length<4096) return null;
+    var z=zzZipEntries(u8); if(!z) return null;
+    if(!zzEntryOf(z,'AndroidManifest.xml') || !zzEntryOf(z,'resources.arsc')) return null;
+    var mb=await zzEntryBytes(u8,z,'AndroidManifest.xml');
+    var ab=await zzEntryBytes(u8,z,'resources.arsc');
+    if(!mb||!ab) return null;
+    var els=zzAxmElements(mb); if(!els) return null;
+    var app=null;
+    for(var i=0;i<els.length;i++){ if(els[i].name==='application'){ app=els[i]; break; } }
+    if(!app) return null;
+    var at=app.attrs['icon'] || app.attrs['roundIcon'];
+    if(!at || at.t!==0x01) return null;
+    var pick=zzArscPick(ab,at.d);
+    if(!pick){
+      var col=zzArscColor(ab,at.d,0);
+      return col? {bgColor:col, src:'(color)'} : null;
+    }
+    if(!/\.xml$/i.test(pick.path)){
+      var direct=await zzDrawableFromPath(u8,z,ab,pick.path,0);
+      return direct||null;
+    }
+    var xb=await zzEntryBytes(u8,z,pick.path);
+    var xels=xb? zzAxmElements(xb):null;
+    if(!xels||!xels.roots.length) return null;
+    if(xels.roots[0].name!=='adaptive-icon'){
+      return await zzDrawableFromPath(u8,z,ab,pick.path,0);
+    }
+    var bgId=null, fgId=null;
+    for(var k=0;k<xels.length;k++){
+      if(xels[k].name==='background' && xels[k].attrs.drawable) bgId=xels[k].attrs.drawable.d;
+      if(xels[k].name==='foreground' && xels[k].attrs.drawable) fgId=xels[k].attrs.drawable.d;
+    }
+    var out={bg:null, fg:null, bgColor:null, src:pick.path};
+    if(bgId){
+      var pb=zzArscPick(ab,bgId);
+      if(pb) out.bg=await zzDrawableFromPath(u8,z,ab,pb.path,0);
+      if(!out.bg) out.bgColor=zzArscColor(ab,bgId,0);
+    }
+    if(fgId){
+      var pf=zzArscPick(ab,fgId);
+      if(pf) out.fg=await zzDrawableFromPath(u8,z,ab,pf.path,0);
+    }
+    if(!out.bg && !out.fg && !out.bgColor) return null;
+    return out;
+  }catch(e){ return null; }
+}
+async function zzApkIconFromApk(u8){ return await zzApkIconResolve(u8); }
+function zzLayerUrl(L){
+  if(!L) return null;
+  if(L.png) return URL.createObjectURL(new Blob([L.png],{type:'image/png'}));
+  if(L.webp) return URL.createObjectURL(new Blob([L.webp],{type:'image/webp'}));
+  if(L.svg) return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(L.svg);
+  return null;
+}
+/* 图标结果 -> img 可用地址（纯色/多层时用 canvas 合成） */
+function zzApkIconToDataUrl(icon){
+  return new Promise(function(res){
+    try{
+      if(!icon) return res(null);
+      if(!icon.fg && !icon.bg && !icon.bgColor){
+        var single=zzLayerUrl(icon);
+        return res(single||null);
+      }
+      var cv=document.createElement('canvas'); cv.width=256; cv.height=256;
+      var ctx=cv.getContext('2d'); ctx.clearRect(0,0,256,256);
+      if(icon.bgColor){ ctx.fillStyle=icon.bgColor; ctx.fillRect(0,0,256,256); }
+      var layers=[]; if(icon.bg) layers.push(icon.bg); if(icon.fg) layers.push(icon.fg);
+      var li=0;
+      (function next(){
+        if(li>=layers.length){
+          try{ return res(cv.toDataURL('image/png')); }catch(e){ return res(null); }
+        }
+        var o=zzLayerUrl(layers[li++]), im=new Image();
+        im.onload=function(){ try{ ctx.drawImage(im,0,0,256,256); }catch(e){} try{ URL.revokeObjectURL(o); }catch(e2){} next(); };
+        im.onerror=function(){ try{ URL.revokeObjectURL(o); }catch(e2){} next(); };
+        im.src=o;
+      })();
+    }catch(e){ res(null); }
+  });
+}
+
+function zzApkIcoSet(img,tip,url){
+  img.onload=function(){ img.style.display='block'; if(tip) tip.style.display='none'; };
+  img.onerror=function(){ img.style.display='none'; };
+  img.src=url;
+}
+function zzApkIcoPump(){
+  if(zzApkIcoBusy) return;
+  zzApkIcoBusy=true;
+  (async function(){
+    var wait=0;
+    while(zzApkIcoJobs.length){
+      var job=zzApkIcoJobs[0];
+      var img=document.getElementById(job.id);
+      var tip=document.getElementById(job.id+'_t');
+      if(!img){
+        if(wait++>40){ zzApkIcoJobs.shift(); wait=0; continue; }
+        await zzSleep(50); continue;
+      }
+      zzApkIcoJobs.shift(); wait=0;
+      var url=null;
+      try{
+        var icon=await zzApkIconFromApk(job.bytes);
+        url=icon? await zzApkIconToDataUrl(icon) : null;
+      }catch(err){ url=null; }
+      if(url) zzApkIcoSet(img,tip,url);
+    }
+    zzApkIcoBusy=false;
+    if(zzApkIcoJobs.length) setTimeout(zzApkIcoPump,0);
+  })();
+}
+
+function gpCopyText(s){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(s); }
+    else{ var ta=document.createElement('textarea'); ta.value=s; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+  }catch(e){}
+}
 function mmgRenderBundleFiles(files,labelIdx,title){
   var h='<div class="cap">'+(labelIdx>0?('第 '+labelIdx+' 张 ✓ '):'')+title+'</div>';
   var row='';
@@ -8908,7 +9374,8 @@ function mmgRenderBundleFiles(files,labelIdx,title){
     var name=(f.name?gpEsc(f.name):('还原文件'+(i+1)+ext));
     var isTs=(ft==='video/mp2t');
     var tsTk=isTs? gpTsReg(f.bytes, (f.name||('视频'+(i+1)+'.ts'))) : '';
-    row+='<div class="box" style="flex:1 1 '+(isVid?'100%':'46%')+';min-width:150px;max-width:'+(isVid?'100%':'240px')+';box-sizing:border-box;margin:'+(isVid?'6px 0':'6px')+'">';
+    var solo=(files.length===1), wide=(isVid||solo);
+    row+='<div class="box" style="flex:1 1 '+(wide?'100%':'46%')+';min-width:150px;max-width:'+(wide?'100%':'240px')+';box-sizing:border-box;margin:'+(isVid?'6px 0':'6px')+'">';
     if(isVid){
       row+='<video'+(isTs?(' id="tsv'+tsTk+'"'):'')+' src="'+u+'"'+(isTs?' preload="none"':'')+' controls playsinline style="width:100%;max-height:62vh;border-radius:10px;background:#000;display:block"></video>'
         +'<button class="btn btn-ghost" style="margin-top:6px;width:100%" onclick="gpVideoFullscreen(this)">全屏播放</button>';
@@ -8918,15 +9385,31 @@ function mmgRenderBundleFiles(files,labelIdx,title){
     } else if(isImg){
       row+='<img src="'+u+'" alt="'+(i+1)+'" data-z="1" onclick="zoomImgSet(this)" style="width:100%;border-radius:8px;display:block;cursor:zoom-in">';
     } else {
-      row+='<div style="display:flex;align-items:center;justify-content:center;min-height:80px;background:var(--card2);border-radius:8px;color:var(--muted);font-size:12px">文件 '+(i+1)+'（'+(ft.split('/')[1]||'数据')+'）</div>';
+      if(gpIsApkName(f.name)){
+        var icoId='zzapkico_'+(++zzApkIcoSeq);
+        row+='<div style="display:flex;align-items:center;justify-content:center;min-height:96px;background:var(--card2);border-radius:8px">'
+          +'<img id="'+icoId+'" alt="" style="width:76px;height:76px;border-radius:16px;object-fit:contain;display:none">'
+          +'<span id="'+icoId+'_t" style="color:var(--muted);font-size:12px">Android 安装包 · APK</span></div>';
+        zzApkIcoJobs.push({id:icoId, bytes:f.bytes});
+      } else {
+        row+='<div style="display:flex;align-items:center;justify-content:center;min-height:80px;background:var(--card2);border-radius:8px;color:var(--muted);font-size:12px">文件 '+(i+1)+'（'+(ft.split('/')[1]||'数据')+'）</div>';
+      }
     }
+    var apkBtn=(gpIsApkName(f.name)&&gpCanInstallApk())
+      ? '<button type="button" class="btn btn-primary" style="width:100%;margin-bottom:6px;display:flex;align-items:center;justify-content:center" onclick="gpInstallBundleIdx('+i+',this)">直接安装</button>'
+      : '';
+    var saveCls=apkBtn?'btn btn-ghost':'btn btn-primary';
+    var webApk=(gpIsApkName(f.name)&&!gpCanInstallApk());
+    var saveLabel=webApk?'下载安装包':('保存'+name);
     row+='<div class="cap">'+(f.name?gpEsc(f.name):('文件 '+(i+1)))+' · '+(f.bytes?(f.bytes.length<1024?(f.bytes.length+' B'):gpFmt(f.bytes.length)):ft)+'</div>'
+      +apkBtn
       +(gpCanNativeSave()
-        ? '<button type="button" class="btn btn-primary" style="width:100%;display:flex;align-items:center;justify-content:center" onclick="gpSaveBundleIdx('+i+',this)">保存'+name+'</button>'
-        : '<a class="btn btn-primary" href="'+u+'" download="'+name+'" style="display:flex;align-items:center;justify-content:center">保存'+name+'</a>');
+        ? '<button type="button" class="'+saveCls+'" style="width:100%;display:flex;align-items:center;justify-content:center" onclick="gpSaveBundleIdx('+i+',this)">'+saveLabel+'</button>'
+        : '<a class="'+saveCls+'" href="'+u+'" download="'+name+'" style="display:flex;align-items:center;justify-content:center">'+saveLabel+'</a>');
     row+='</div>';
   }
   h+='<div style="display:flex;flex-wrap:wrap;gap:6px">'+row+'</div>';
+  if(zzApkIcoJobs.length) setTimeout(zzApkIcoPump,0);
   return h;
 }
 function blobToDataURL(blob){
@@ -13637,7 +14120,10 @@ async function doExtract(){
         var gmime=gs.mime||'';
         var where=gmime.indexOf('video/')===0?'相册·视频':(gmime.indexOf('image/')===0?'相册·图片':'下载目录');
         item.innerHTML='<div class="cap">'+gpToolTag(r)+'第 '+(i+1)+' 张 ✓ 已直接存到'+where+'：'+gpEsc(gs.name)+'（'+gpFmt(gs.bytes)+'）'
-          +'<br><span class="sub">大成品不在页面里预览，去手机相册/文件里看</span></div>';
+          +'<br><span class="sub">大成品不在页面里预览，去手机相册/文件里看</span></div>'
+          +((gpIsApkName(gs.name)&&window.Android&&Android.installLastSaved)
+            ? '<button type="button" class="btn btn-primary" style="width:100%;margin-top:8px" onclick="gpInstallLastSaved(this)">直接安装</button>'
+            : '');
         mmgSetProg('mmgExtractProg',(i+1)/list.length);
         continue;
       }
