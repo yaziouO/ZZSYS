@@ -647,7 +647,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.60</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.61</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   </header>
@@ -656,12 +656,17 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.60</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.61</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
 <section class="upd-sec">
-<div class="upd-ver">4.60<em>本次</em></div>
+<div class="upd-ver">4.61<em>本次</em></div>
+<div class="upd-line"><span class="upd-tag add">新增</span><span>放大查看的上一张、下一张改成左右整条边栏点按。</span></div>
+<div class="upd-line"><span class="upd-tag fix">修复</span><span>多文件卡片右侧留白；图种式按上限自动合装；换表图对多文件成品失效；解图文件列表改一行一张、预览整幅。</span></div>
+</section>
+<section class="upd-sec">
+<div class="upd-ver">4.60</div>
 <div class="upd-line"><span class="upd-tag add">新增</span><span>APP 版里图解出的 APK 可直接安装，并显示自己的图标。</span></div>
 <div class="upd-line"><span class="upd-tag fix">修复</span><span>单卡右侧留白、安装包保存提示误写成「相册」。</span></div>
 </section>
@@ -781,7 +786,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 ② 里图：图片/视频/音频/压缩包/安装包/文档/任何文件都可尝试，可多选。
 成品格式 PNG = 无损直通（推荐）；GIF = 兼容更广，部分平台只认 GIF；动画 WebP = 动态载体体积更小，老设备不支持时会直接提示。
 可加 2～4 位密码；回到上方「解图」页放进成品即可原样剥出。
-「单个成品上限」填多少 MB：每张成品不超过它，装不下会自动切成多张，解图时全选可自动合成；留空就整包装一张。开救生网格时只出整张，需要装得进上限。">?</button></summary>
+「单个成品上限」填多少 MB：每张成品不超过它，装不下会自动切成多张，解图时全选可自动合成；留空就整包装一张。开救生网格时优先整包装一张，装不进上限就自动合装成多张（那几张不写救生网格）。">?</button></summary>
     <div class="opt" style="margin-top:8px">
       <input type="file" id="gpFile" accept="image/*,.gif,.png,.jpg,.jpeg,.webp,.bmp" multiple style="display:none" onchange="gpOnCarrier(this)">
       <div id="gpDropPair" style="display:flex;gap:10px;margin-top:10px;align-items:stretch;flex-wrap:nowrap">
@@ -973,7 +978,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
       <img id="mmgPreview" alt="成品预览" style="max-width:100%;border-radius:8px;display:block;background:#ffffff">
       <div class="cap">这就是成品，外观和表图一模一样，内含多张小图</div>
     </div>
-    <div id="mmgSegList" style="display:none;gap:10px;margin-top:10px;flex-wrap:wrap"></div>
+    <div id="mmgSegList" style="display:none;gap:10px;margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))"></div>
     <div style="display:flex;gap:8px;margin-top:10px" id="mmgDlRow">
       <a class="mmg-btn mmg-btn-primary" id="mmgDownload" href="#" download="成品.png" style="flex:1;display:inline-flex;align-items:center;justify-content:center">保存成品 PNG</a>
       <button type="button" class="mmg-btn" id="mmgDownloadJpg" onclick="mmgSaveJpg()" style="flex:1;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.09);color:var(--text);font-family:inherit">保存为 JPG</button>
@@ -6356,12 +6361,12 @@ var f30=await mmgFit30Scale(cw0,ch0,reloaded,async function(cwT,chT){
     if(segCount>1){
       if(window._mmgAllUrls) window._mmgAllUrls.forEach(function(u){ try{ URL.revokeObjectURL(u.url); }catch(e){} });
       window._mmgAllUrls=urls;
-      segList.style.display='flex';
-      segList.innerHTML='<div class="cap" style="width:100%">视频已分割为 '+segCount+' 段，自动复制表图生成 '+segCount+' 张成品；请把全部成品都选上，到解图页一起剥出即可自动拼接回完整视频。</div>'
-          +'<button type="button" class="mmg-save-all mmg-btn mmg-btn-primary" style="width:100%;padding:10px 0;font-size:14px" onclick="mmgSaveAll()">保存所有成品</button>';
+      segList.style.display='grid';
+      segList.innerHTML='<div class="cap" style="grid-column:1/-1">视频已分割为 '+segCount+' 段，自动复制表图生成 '+segCount+' 张成品；请把全部成品都选上，到解图页一起剥出即可自动拼接回完整视频。</div>'
+          +'<button type="button" class="mmg-save-all mmg-btn mmg-btn-primary" style="grid-column:1/-1;padding:10px 0;font-size:14px" onclick="mmgSaveAll()">保存所有成品</button>';
       urls.forEach(function(u){
         var card=document.createElement('div'); card.className='box';
-        card.style.cssText='flex:1 1 46%;min-width:150px;max-width:240px;box-sizing:border-box';
+        card.style.cssText='min-width:0;box-sizing:border-box'+((segCount%2===1&&u.idx===segCount-1)?';grid-column:1/-1':'');
         card.innerHTML=(u.url
             ? '<img src="'+u.url+'" alt="分片'+(u.idx+1)+'" style="width:100%;border-radius:8px;display:block">'
             : '<div style="padding:26px 0;text-align:center;border:1px dashed var(--border);border-radius:8px;font-size:12px;color:var(--muted)">第 '+(u.idx+1)+' 段已写入磁盘<br>'+Math.round((u.size||0)/1048576)+' MB</div>')
@@ -6719,12 +6724,12 @@ async function mmgEmbedBundle(){
     if(capSegs>1){
       if(window._mmgAllUrls) window._mmgAllUrls.forEach(u=>{ try{ URL.revokeObjectURL(u.url); }catch(e){} });
       window._mmgAllUrls=urls;
-      segList.style.display='flex';
-      segList.innerHTML='<div class="cap" style="width:100%">'+n+' 个视频已分割为 '+capSegs+' 段，自动复制表图生成 '+capSegs+' 张成品；请把全部成品都选上，到解图页一起剥出即可自动拼接还原全部视频。</div>'
-        +'<button type="button" class="mmg-save-all mmg-btn mmg-btn-primary" style="width:100%;padding:10px 0;font-size:14px" onclick="mmgSaveAll()">保存所有成品</button>';
+      segList.style.display='grid';
+      segList.innerHTML='<div class="cap" style="grid-column:1/-1">'+n+' 个视频已分割为 '+capSegs+' 段，自动复制表图生成 '+capSegs+' 张成品；请把全部成品都选上，到解图页一起剥出即可自动拼接还原全部视频。</div>'
+        +'<button type="button" class="mmg-save-all mmg-btn mmg-btn-primary" style="grid-column:1/-1;padding:10px 0;font-size:14px" onclick="mmgSaveAll()">保存所有成品</button>';
       urls.forEach(u=>{
         const card=document.createElement('div'); card.className='box';
-        card.style.cssText='flex:1 1 46%;min-width:150px;max-width:240px;box-sizing:border-box';
+        card.style.cssText='min-width:0;box-sizing:border-box'+((capSegs%2===1&&u.idx===capSegs-1)?';grid-column:1/-1':'');
         card.innerHTML='<img src="'+u.url+'" alt="分片'+(u.idx+1)+'" style="width:100%;border-radius:8px;display:block">'
           +'<div class="cap">第 '+(u.idx+1)+' / '+capSegs+' 段</div>'
           +'<div class="save-tip">长按图片保存</div>'
@@ -9374,41 +9379,50 @@ function mmgRenderBundleFiles(files,labelIdx,title){
     var name=(f.name?gpEsc(f.name):('还原文件'+(i+1)+ext));
     var isTs=(ft==='video/mp2t');
     var tsTk=isTs? gpTsReg(f.bytes, (f.name||('视频'+(i+1)+'.ts'))) : '';
-    var solo=(files.length===1), wide=(isVid||solo);
-    row+='<div class="box" style="flex:1 1 '+(wide?'100%':'46%')+';min-width:150px;max-width:'+(wide?'100%':'240px')+';box-sizing:border-box;margin:'+(isVid?'6px 0':'6px')+'">';
-    if(isVid){
-      row+='<video'+(isTs?(' id="tsv'+tsTk+'"'):'')+' src="'+u+'"'+(isTs?' preload="none"':'')+' controls playsinline style="width:100%;max-height:62vh;border-radius:10px;background:#000;display:block"></video>'
-        +'<button class="btn btn-ghost" style="margin-top:6px;width:100%" onclick="gpVideoFullscreen(this)">全屏播放</button>';
-      if(isTs){
-        row+='<button class="btn btn-ghost" data-tsbtn="1" style="margin-top:6px;width:100%" onclick="tsRemuxPlay(\''+tsTk+'\',this)">转成 MP4 播放（实验·只换容器不转码）</button>';
-      }
-    } else if(isImg){
-      row+='<img src="'+u+'" alt="'+(i+1)+'" data-z="1" onclick="zoomImgSet(this)" style="width:100%;border-radius:8px;display:block;cursor:zoom-in">';
-    } else {
-      if(gpIsApkName(f.name)){
-        var icoId='zzapkico_'+(++zzApkIcoSeq);
-        row+='<div style="display:flex;align-items:center;justify-content:center;min-height:96px;background:var(--card2);border-radius:8px">'
-          +'<img id="'+icoId+'" alt="" style="width:76px;height:76px;border-radius:16px;object-fit:contain;display:none">'
-          +'<span id="'+icoId+'_t" style="color:var(--muted);font-size:12px">Android 安装包 · APK</span></div>';
-        zzApkIcoJobs.push({id:icoId, bytes:f.bytes});
-      } else {
-        row+='<div style="display:flex;align-items:center;justify-content:center;min-height:80px;background:var(--card2);border-radius:8px;color:var(--muted);font-size:12px">文件 '+(i+1)+'（'+(ft.split('/')[1]||'数据')+'）</div>';
-      }
-    }
+    var sizeTxt=(f.bytes?(f.bytes.length<1024?(f.bytes.length+' B'):gpFmt(f.bytes.length)):ft);
     var apkBtn=(gpIsApkName(f.name)&&gpCanInstallApk())
-      ? '<button type="button" class="btn btn-primary" style="width:100%;margin-bottom:6px;display:flex;align-items:center;justify-content:center" onclick="gpInstallBundleIdx('+i+',this)">直接安装</button>'
+      ? '<button type="button" class="btn btn-primary" style="display:flex;align-items:center;justify-content:center;padding:5px 11px;font-size:12px;font-weight:600;line-height:1.3;border-radius:9px;margin-top:0;width:auto;white-space:nowrap" onclick="gpInstallBundleIdx('+i+',this)">直接安装</button>'
       : '';
     var saveCls=apkBtn?'btn btn-ghost':'btn btn-primary';
     var webApk=(gpIsApkName(f.name)&&!gpCanInstallApk());
-    var saveLabel=webApk?'下载安装包':('保存'+name);
-    row+='<div class="cap">'+(f.name?gpEsc(f.name):('文件 '+(i+1)))+' · '+(f.bytes?(f.bytes.length<1024?(f.bytes.length+' B'):gpFmt(f.bytes.length)):ft)+'</div>'
-      +apkBtn
-      +(gpCanNativeSave()
-        ? '<button type="button" class="'+saveCls+'" style="width:100%;display:flex;align-items:center;justify-content:center" onclick="gpSaveBundleIdx('+i+',this)">'+saveLabel+'</button>'
-        : '<a class="'+saveCls+'" href="'+u+'" download="'+name+'" style="display:flex;align-items:center;justify-content:center">'+saveLabel+'</a>');
-    row+='</div>';
+    var saveLabel=webApk?'下载安装包':'保存';
+    var saveHtml=(gpCanNativeSave()
+        ? '<button type="button" class="'+saveCls+'" style="display:flex;align-items:center;justify-content:center;padding:5px 12px;font-size:12px;font-weight:600;line-height:1.3;border-radius:9px;margin-top:0;width:auto;white-space:nowrap" onclick="gpSaveBundleIdx('+i+',this)">'+saveLabel+'</button>'
+        : '<a class="'+saveCls+'" href="'+u+'" download="'+name+'" style="display:flex;align-items:center;justify-content:center;padding:5px 12px;font-size:12px;font-weight:600;line-height:1.3;border-radius:9px;margin-top:0;width:auto;white-space:nowrap">'+saveLabel+'</a>');
+    /* 视频：整行播放，下面一行名字+按钮 */
+    if(isVid){
+      row+='<div class="box" style="min-width:0;box-sizing:border-box;margin:0">'
+        +'<video'+(isTs?(' id="tsv'+tsTk+'"'):'')+' src="'+u+'"'+(isTs?' preload="none"':'')+' controls playsinline style="width:100%;max-height:62vh;border-radius:10px;background:#000;display:block"></video>'
+        +'<div style="display:flex;gap:8px;align-items:center;margin-top:6px">'
+        +'<div style="flex:1 1 auto;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(f.name?gpEsc(f.name):('视频 '+(i+1)))+'<span style="font-size:12px;color:var(--muted)"> · '+sizeTxt+'</span></div>'
+        +'<button class="btn btn-ghost" style="flex:none;padding:8px 12px;font-size:13px;white-space:nowrap" onclick="gpVideoFullscreen(this)">全屏播放</button>'
+        +(isTs?'<button class="btn btn-ghost" data-tsbtn="1" style="flex:none;padding:8px 12px;font-size:13px;white-space:nowrap" onclick="tsRemuxPlay(\''+tsTk+'\',this)">转 MP4</button>':'')
+        +'</div></div>';
+      continue;
+    }
+    /* 图片：整幅预览（点开可放大），下面一行名字+体积+保存；一行一张 */
+    var media='';
+    if(isImg){
+      media='<img src="'+u+'" alt="'+(i+1)+'" data-z="1" onclick="zoomImgSet(this)" style="width:100%;max-height:62vh;object-fit:contain;display:block;border-radius:10px;background:var(--card2);cursor:zoom-in">';
+    } else if(gpIsApkName(f.name)){
+      var icoId='zzapkico_'+(++zzApkIcoSeq);
+      media='<div style="display:flex;align-items:center;gap:8px">'
+        +'<img id="'+icoId+'" alt="" style="width:40px;height:40px;border-radius:9px;object-fit:contain;display:none">'
+        +'<span id="'+icoId+'_t" style="color:var(--muted);font-size:12px">Android 安装包</span>'
+        +'</div>';
+      zzApkIcoJobs.push({id:icoId, bytes:f.bytes});
+    }
+    row+='<div class="box" style="min-width:0;box-sizing:border-box;margin:0">'
+      +media
+      +'<div style="display:flex;gap:8px;align-items:center;margin-top:6px">'
+      +'<div style="flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:6px">'
+      +'<span style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">'+(f.name?gpEsc(f.name):('文件 '+(i+1)))+'</span>'
+      +'<span style="font-size:12px;color:var(--muted);flex:none">'+sizeTxt+'</span>'
+      +'</div>'
+      +'<div style="flex:none;display:flex;gap:6px">'+apkBtn+saveHtml+'</div>'
+      +'</div></div>';
   }
-  h+='<div style="display:flex;flex-wrap:wrap;gap:6px">'+row+'</div>';
+  h+='<div class="gp-bundle-one" style="display:grid;grid-template-columns:1fr;gap:10px;align-items:start">'+row+'</div>';
   if(zzApkIcoJobs.length) setTimeout(zzApkIcoPump,0);
   return h;
 }
@@ -10126,8 +10140,14 @@ async function gpSwapCoverChanged(e){
     if(!payload||!payload.length) throw new Error('这张成品的数据读不回来了');
     var FC=await gpStampCarrier(newF, '', it.stamp.meta, it.stamp.rcBuf);
     var res = FC.fmt==='webp' ? gpInjectWebp(FC.bytes,payload) : gpWrap(FC,payload);
-    var chk=null; try{ chk=gpTryGifPass(res); }catch(e2){}
-    if(!chk||(!chk.seg&&!chk.enc)) throw new Error('换表图后校验没通过，已放弃这次修改');
+    /* 校验改成比对回读的 payload 字节：seg / part / 多文件 bundle / 加密包 都认 */
+    var back=null, same=false, bi;
+    try{ back=gpStripPayload(res); }catch(e2){ back=null; }
+    if(back && back.length===payload.length){
+      same=true;
+      for(bi=0;bi<payload.length;bi++){ if(back[bi]!==payload[bi]){ same=false; break; } }
+    }
+    if(!same) throw new Error('换表图后校验没通过，已放弃这次修改');
     if(it.url){ try{ URL.revokeObjectURL(it.url); }catch(_){ } }
     it.url=URL.createObjectURL(new Blob([res],{type:(FC&&FC.mime)||'image/png'}));
     it.bytes=res.length;
@@ -10135,12 +10155,34 @@ async function gpSwapCoverChanged(e){
     var img=document.getElementById('gpPartImg'+j); if(img) img.src=it.url;
     var a=document.getElementById('gpPartA'+j);
     if(a){ a.href=it.url; a.textContent='保存第 '+(j+1)+' 张（'+gpFmt(it.bytes)+'）'; }
-    gpSegSay('第 '+(j+1)+' 张已换成新表图，其余张不变；这张要重新保存','ok');
+    var _mbEl=document.getElementById('gpMaxMB'), _mbv=_mbEl?parseFloat(_mbEl.value):0;
+    var _over=(_mbv>0 && res.length>_mbv*1000000);
+    gpSegSay('第 '+(j+1)+' 张已换成新表图，其余张不变；这张要重新保存'
+      +(_over?('。新表图更大，这张现在 '+(res.length/1000000).toFixed(1)+' MB，超过 '+_mbv+' MB 上限，上传前留意'):''),'ok');
   }catch(err){ gpSegSay('换表图失败：'+((err&&err.message)||err),'err'); }
+}
+/* 多文件装进一张：STGN 名表 bundle（magic4|flags1|总长4|个数1|名长2*n|名字|长度4*n|数据） */
+function gpPackBundleNamed(files){
+  var n=files.length, names=[], nl=0, tot=0, i;
+  for(i=0;i<n;i++){ var nb=gpUtf8(files[i].name||('文件'+(i+1))); names.push(nb); nl+=nb.length; tot+=files[i].bytes.length; }
+  var hlen=10+2*n+nl+4*n;
+  var u8=new Uint8Array(hlen+tot);
+  u8[0]=0x53; u8[1]=0x54; u8[2]=0x47; u8[3]=0x4E;
+  u8[4]=64;
+  u8[5]=(tot>>>24)&255; u8[6]=(tot>>>16)&255; u8[7]=(tot>>>8)&255; u8[8]=tot&255;
+  u8[9]=n;
+  var p=10;
+  for(i=0;i<n;i++){ u8[p++]=(names[i].length>>8)&255; u8[p++]=names[i].length&255; }
+  for(i=0;i<n;i++){ u8.set(names[i],p); p+=names[i].length; }
+  for(i=0;i<n;i++){ var L=files[i].bytes.length; u8[p++]=(L>>>24)&255; u8[p++]=(L>>>16)&255; u8[p++]=(L>>>8)&255; u8[p++]=L&255; }
+  for(i=0;i<n;i++){ u8.set(files[i].bytes,p); p+=files[i].bytes.length; }
+  return u8;
 }
 function gpPartCard(j, items, jobs){
   var it=items[j], jb=jobs[j];
-  return '<div class="cap" style="font-size:12px;color:var(--muted);margin-top:8px">第 '+(j+1)+' / '+items.length+' 张 · 第 '+((jb.idx||0)+1)+' / '+jb.total+' '+(jb.durMs?'段 · '+gpDurTxt(jb.durMs):'卷 · 原文件 '+gpFmt(jb.origTotal||0))+'</div>'
+  var info=(jb.count>1)?('含 '+jb.count+' 个文件 · 共 '+gpFmt(jb.origTotal||0))
+          :('第 '+((jb.idx||0)+1)+' / '+jb.total+' '+(jb.durMs?'段 · '+gpDurTxt(jb.durMs):'卷 · 原文件 '+gpFmt(jb.origTotal||0)));
+  return '<div class="cap" style="font-size:12px;color:var(--muted);margin-top:8px">第 '+(j+1)+' / '+items.length+' 张 · '+info+'</div>'
    +'<div style="display:flex;gap:8px;align-items:center;margin-top:6px">'
    +'<img id="gpPartImg'+j+'" src="'+it.url+'" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none;background:var(--card2)">'
    +'<a id="gpPartA'+j+'" class="btn btn-primary" href="'+it.url+'" download="'+it.name+'" style="flex:1 1 auto;display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:linear-gradient(135deg,#f0bd6e,#c98a3a);color:#22304a;border:0;text-decoration:none">保存第 '+(j+1)+' 张（'+gpFmt(it.bytes)+'）</a>'
@@ -13022,62 +13064,118 @@ async function gpBuildParts(list, mb){
     if(segRes==='done'||segRes==='stop') return;
   }
   var limit=Math.floor(mb*1000000);
-  var space=limit-cbMax-400;
-  if(space<1024){
-    say('载体本身 '+gpFmt(cbMax)+' 已接近或超过上限，请把上限调大或换小一点的载体',1); return;
+  /* 单张可用数据量：按所有载体里最小的一张算，换哪张都不会超上限 */
+  var capMin=Infinity, _nCv=Math.max(1,_gpSegCovers.length), _ci;
+  for(_ci=0;_ci<_nCv;_ci++){
+    var _cl=_gpSegCovers.length?_gpSegCovers[_ci].bytes.length:cb.length;
+    var _u=limit-_cl-420;
+    if(_u<capMin) capMin=_u;
   }
-  var budget=Math.floor(space/1.006);
-  say('正在按 '+mb+' MB 分包…');
+  capMin=Math.floor(capMin/1.006);
+  if(!(capMin>65536)){ say('载体本身 '+gpFmt(cbMax)+' 已接近或超过上限，请把上限调大或换小一点的载体',1); return 'stop'; }
+  say('正在按 '+mb+' MB 自动装张…');
   try{
-    var arrs=[];
-    for(var i=0;i<list.length;i++){
-      var b;
-      if(list[i].file){ b=await list[i].file.arrayBuffer(); }
-      else { b=await fetch(list[i].src).then(function(r){ return r.arrayBuffer(); }); }
-      arrs.push(new Uint8Array(b));
+    /* 只按体积排方案，字节用到才读：49 个文件 168 MB 也不会一次全吃进内存 */
+    var queue=[], qi;
+    for(qi=0;qi<list.length;qi++){
+      var qs=list[qi];
+      queue.push({name:qs.name||('文件'+(qi+1)), size:(qs.file?qs.file.size:(qs.size||0)),
+                  file:qs.file||null, src:qs.src||null, cache:null});
     }
-    var jobs=[], sheets=0;
-    for(var i=0;i<arrs.length;i++){
-      var len=arrs[i].length, total=Math.max(1,Math.ceil(len/budget));
-      var gid=[(Math.random()*256)|0,(Math.random()*256)|0,(Math.random()*256)|0,(Math.random()*256)|0];
-      for(var k=0;k<total;k++){
-        jobs.push({gid:gid, idx:k, total:total, origTotal:len,
-                   name:list[i].name||('文件'+(i+1)),
-                   arr:arrs[i], mime:(list[i].file&&list[i].file.type)||'',
-                   chunk:arrs[i].subarray(k*budget, Math.min(len,(k+1)*budget))});
+    var _rd=async function(it,a,b){
+      if(it.file){ var bl=(b==null)?it.file:it.file.slice(a,b); return new Uint8Array(await bl.arrayBuffer()); }
+      if(!it.cache) it.cache=new Uint8Array(await fetch(it.src).then(function(r){ return r.arrayBuffer(); }));
+      return (b==null)?it.cache:it.cache.subarray(a,b);
+    };
+    /* 一、单张装不下的文件才切分卷，其余整文件参与装箱 */
+    var tasks=[], ti2, k2;
+    for(ti2=0;ti2<queue.length;ti2++){
+      var qf=queue[ti2], qn=gpUtf8(qf.name);
+      if(qf.size+16+qn.length<=capMin){ tasks.push({kind:'file', f:qf}); continue; }
+      var pcap=capMin-(20+qn.length);
+      if(pcap<65536) pcap=Math.max(32768,Math.floor(capMin*0.95));
+      var tot=Math.ceil(qf.size/pcap);
+      if(tot>60){ say('「'+qf.name+'」要切成 '+tot+' 张，超过 60 张，请把上限调大',1); return 'stop'; }
+      var gidP=[(Math.random()*256)|0,(Math.random()*256)|0,(Math.random()*256)|0,(Math.random()*256)|0];
+      for(k2=0;k2<tot;k2++){
+        tasks.push({kind:'part', f:qf, idx:k2, total:tot, gid:gidP, s0:k2*pcap, s1:Math.min(qf.size,(k2+1)*pcap)});
       }
-      sheets+=total;
     }
-    if(sheets>60){
-      var totBytes=0;
-      for(var i2=0;i2<arrs.length;i2++) totBytes+=arrs[i2].length;
-      say('按这个上限要切成 '+sheets+' 张，最多 60 张；请把上限至少调到 '+gpSuggestMb(totBytes, cb.length, 60, 2000)+' MB 再试',1);
-      return;
+    /* 二、连续小文件装进同一张（名表 bundle），装不下自动另起一张 */
+    var plans=[], ti=0;
+    while(ti<tasks.length){
+      if(tasks[ti].kind==='part'){ plans.push(tasks[ti]); ti++; continue; }
+      var cur={kind:'bundle', files:[], total:0, names:0};
+      while(ti<tasks.length && tasks[ti].kind==='file'){
+        var cf=tasks[ti].f, cn=gpUtf8(cf.name).length;
+        var hd=10+2*(cur.files.length+1)+cur.names+cn+4*(cur.files.length+1);
+        if(cur.files.length && (cur.total+cf.size+hd>capMin || cur.files.length>=255)) break;
+        cur.files.push(cf); cur.total+=cf.size; cur.names+=cn; ti++;
+      }
+      if(cur.files.length) plans.push(cur);
+    }
+    if(plans.length>60){
+      var totB=0, tb;
+      for(tb=0;tb<queue.length;tb++) totB+=queue[tb].size;
+      say('按这个上限要切成 '+plans.length+' 张，最多 60 张；请把上限至少调到 '+gpSuggestMb(totB, cb.length, 60, 2000)+' MB 再试',1);
+      return 'stop';
     }
     var baseName=((gpSt.name||'成品').replace(/\.(gif|png|webp)$/i,''))+'_p';
-    var items=[];
-    for(var j=0;j<jobs.length;j++){
-      say('正在生成第 '+(j+1)+' / '+jobs.length+' 张…');
-      var plainPart=gpPackPart(jobs[j]);
-      var payload=await gpEncPayload(plainPart, gpCurPw);
-      var lb='';   /* v460：分包路径同样不画张数标记；v522：密码也不再印上成品画面 */
-      var metaObj={kind:(jobs[j].durMs?2:1), name:jobs[j].name, total:jobs[j].origTotal||0, count:1, idx:jobs[j].idx, ptotal:jobs[j].total};
-      var rcBuf=null;
-      if(!(gpCurPw||!GP_RC_ON)){ try{ rcBuf=await gpRsMake([{name:jobs[j].name||'成品', size:jobs[j].origTotal||0, arr:jobs[j].arr, mime:jobs[j].mime}], gpRcCap(imW,imH)); }catch(erc){ rcBuf=null; } }
-      var Fcur=gpSegCoverAt(j,F);
-    if(Fcur && gpOutFmt()==='gif' && Fcur.fmt!=='gif'){
-      try{ var __gifC=await gpPngBytesToGif(Fcur.bytes); if(__gifC) Fcur={fmt:'gif', ext:'.gif', mime:'image/gif', bytes:__gifC}; }catch(e0){}
-    }
-      if(!Fcur || !Fcur.bytes || !Fcur.bytes.length){
-        try{ var __fb2=await gpCarrierOut(); if(__fb2 && __fb2.bytes && __fb2.bytes.length) Fcur=__fb2; }catch(eb2){}
+    var items=[], jobs=[];
+    for(var pi=0;pi<plans.length;pi++){
+      var P=plans[pi];
+      while(true){
+        var j=items.length;
+        if(j>=60){ say('已到 60 张上限，请把上限调大再试',1); return 'stop'; }
+        var plainPart, metaObj, jobRec, si, sumB;
+        if(P.kind==='part'){
+          var chunk=await _rd(P.f,P.s0,P.s1);
+          plainPart=gpPackPart({gid:P.gid, idx:P.idx, total:P.total, origTotal:P.f.size, name:P.f.name, chunk:chunk});
+          chunk=null;
+          metaObj={kind:1, name:P.f.name, total:P.f.size, count:1, idx:P.idx, ptotal:P.total};
+          jobRec={idx:P.idx, total:P.total, origTotal:P.f.size, name:P.f.name, count:1};
+        } else {
+          var bfiles=[], bsi;
+          for(bsi=0;bsi<P.files.length;bsi++){ bfiles.push({name:P.files[bsi].name, bytes:await _rd(P.files[bsi])}); }
+          plainPart=gpPackBundleNamed(bfiles);
+          bfiles=null;
+          sumB=P.total;
+          metaObj={kind:1, name:(P.files.length>1?(P.files.length+' 个文件'):P.files[0].name), total:sumB, count:P.files.length, idx:0, ptotal:1};
+          jobRec={idx:0, total:1, origTotal:sumB, name:metaObj.name, count:P.files.length};
+        }
+        say('正在生成第 '+(j+1)+' / '+plans.length+' 张…');
+        var payload=await gpEncPayload(plainPart, gpCurPw);
+        plainPart=null;
+        var rcBuf=null;
+        if(!(gpCurPw||!GP_RC_ON)){
+          var oneF=(P.kind==='part')?P.f:(P.files.length===1?P.files[0]:null);
+          if(oneF){ try{ var oneArr=await _rd(oneF); rcBuf=await gpRsMake([{name:oneF.name, size:oneF.size, arr:oneArr, mime:''}], gpRcCap(imW,imH)); oneArr=null; }catch(erc){ rcBuf=null; } }
+        }
+        var Fcur=gpSegCoverAt(j,F);
+        if(Fcur && gpOutFmt()==='gif' && Fcur.fmt!=='gif'){
+          try{ var __gifC2=await gpPngBytesToGif(Fcur.bytes); if(__gifC2) Fcur={fmt:'gif', ext:'.gif', mime:'image/gif', bytes:__gifC2}; }catch(e0){}
+        }
+        if(!Fcur || !Fcur.bytes || !Fcur.bytes.length){
+          try{ var __fb3=await gpCarrierOut(); if(__fb3 && __fb3.bytes && __fb3.bytes.length) Fcur=__fb3; }catch(eb3){}
+        }
+        if(!Fcur || !Fcur.bytes || !Fcur.bytes.length){ say('载体读取失败，先选一张载体再试',1); return 'stop'; }
+        var FC=await gpStampCarrier(Fcur,'',metaObj,rcBuf);
+        var res = FC.fmt==='webp' ? gpInjectWebp(FC.bytes,payload) : gpWrap(FC,payload);
+        if(res.length>limit && P.kind==='bundle' && P.files.length>1){
+          /* 略超上限：最后一个文件退出来单独排一张，再重做本张 */
+          var lastF=P.files.pop();
+          P.total-=lastF.size; P.names-=gpUtf8(lastF.name).length;
+          plans.splice(pi+1,0,{kind:'bundle', files:[lastF], total:lastF.size, names:gpUtf8(lastF.name).length});
+          say('第 '+(j+1)+' 张略超上限，拆出一个文件重排…');
+          continue;
+        }
+        var payH=await gpPayKeep(payload);
+        items.push({url:URL.createObjectURL(new Blob([res],{type:(FC&&FC.mime)||F.mime})),
+                    bytes:res.length, name:baseName+('00'+(j+1)).slice(-3)+((FC&&FC.ext)||F.ext),
+                    pay:payH, stamp:{label:'', meta:metaObj, rcBuf:rcBuf}});
+        jobs.push(jobRec);
+        break;
       }
-      if(!Fcur || !Fcur.bytes || !Fcur.bytes.length){ say('载体读取失败，先选一张载体再试',1); return 'stop'; }
-      var FC=await gpStampCarrier(Fcur,lb||'', metaObj, rcBuf);
-      var res = FC.fmt==='webp' ? gpInjectWebp(FC.bytes,payload) : gpWrap(FC,payload);
-      var payH=await gpPayKeep(payload);
-      items.push({url:URL.createObjectURL(new Blob([res],{type:(FC&&FC.mime)||F.mime})),
-                  bytes:res.length, raw:res, name:baseName+('00'+(j+1)).slice(-3)+((FC&&FC.ext)||F.ext),
-                  pay:payH, stamp:{label:(lb||''), meta:metaObj, rcBuf:rcBuf}});
     }
     _gpPartUrls=items;
     var prevEl=document.getElementById('gpPrev'), dlEl=document.getElementById('gpDl');
@@ -13086,15 +13184,13 @@ async function gpBuildParts(list, mb){
     var parts=document.getElementById('gpParts');
     parts.style.display='';
     var nh='<div style="font-size:12px;color:var(--text);margin:2px 0 6px">共 '+items.length+' 张成品，每张 ≤ '+mb+' MB（含载体）</div>';
-    for(var j=0;j<items.length;j++){
-      nh+=gpPartCard(j, items, jobs);
-    }
+    for(var jj=0;jj<items.length;jj++){ nh+=gpPartCard(jj, items, jobs); }
     nh+='<button type="button" class="btn btn-primary" onclick="gpDlAll()" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#f0bd6e,#c98a3a);color:#22304a;border:0;font-weight:700">全部保存（'+items.length+' 张）</button>';
     parts.innerHTML=nh;
     out.style.display='';
-    document.getElementById('gpAfter').textContent='还原方法：切到「解图」页，把这 '+items.length+' 张一起选中（多选或一起拖进去），会自动按卷号拼回原文件。';
+    document.getElementById('gpAfter').textContent='还原方法：切到「解图」页，把这 '+items.length+' 张一起选中（多选或一起拖进去），一次剥出全部文件；被切开的大文件按卷号自动拼回。';
     var tails=gpPngAnimNote();
-    say('完成：'+list.length+' 个文件切成 '+items.length+' 张成品（每张 ≤ '+mb+' MB）。每张带卷号，少一张解图页会直接告诉你是缺第几卷'+(tails?('。'+tails):''),'ok');
+    say('完成：'+list.length+' 个文件装进 '+items.length+' 张成品（每张 ≤ '+mb+' MB），平均每张 '+((list.length/items.length).toFixed(1))+' 个'+(tails?('。'+tails):''),'ok');
     gpUpdEst();
   }catch(e){ say('打包失败：'+((e&&e.message)||e),1); }
 }
@@ -13209,8 +13305,7 @@ async function gpBuild(){
     var limitB=mbV*1048576, secTotal=0, carLen=(gpSt.png&&gpSt.png.length)?gpSt.png.length:(gpSt.bytes?gpSt.bytes.length:0);
     for(var si=0; si<list.length; si++){ var li=list[si]; secTotal+=((li.file&&li.file.size)||(gpSecrets[si]&&gpSecrets[si].size)||li.size||0); }
     if(carLen+secTotal+64>limitB){
-      say('上限 '+mbV+' MB 装不下一张整包（表图 '+gpFmt(carLen)+' ＋ 里图 '+gpFmt(secTotal)+'）。救生网格只写在整张成品里，请调大上限或清空上限', 1);
-      return;
+      await gpBuildParts(list, mbV); return;   /* 一张装不下：自动合装成多张（分张成品不带救生网格） */
     }
   }
   var F=await gpCarrierOut();
@@ -15022,9 +15117,9 @@ window.gltLoadStego=function(file){
 </script>
 <div id="zoomView" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:9999;overflow:hidden;touch-action:none">
   <img id="zoomImg" alt="" style="position:absolute;top:0;left:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none;width:auto;height:auto">
-  <div id="zoomClose" style="position:absolute;top:14px;right:18px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:34px;text-align:center;cursor:pointer;z-index:10">×</div>
-  <div id="zoomPrev" style="position:absolute;top:50%;left:14px;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:42px;text-align:center;cursor:pointer;z-index:10;display:none">‹</div>
-  <div id="zoomNext" style="position:absolute;top:50%;right:14px;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:42px;text-align:center;cursor:pointer;z-index:10;display:none">›</div>
+  <div id="zoomClose" style="position:absolute;top:14px;right:18px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:22px;line-height:34px;text-align:center;cursor:pointer;z-index:12">×</div>
+  <div id="zoomPrev" style="position:absolute;top:0;bottom:0;left:0;width:58px;display:none;align-items:center;justify-content:center;color:rgba(255,255,255,.9);font-size:34px;cursor:pointer;z-index:8;background:none">‹</div>
+  <div id="zoomNext" style="position:absolute;top:0;bottom:0;right:0;width:58px;display:none;align-items:center;justify-content:center;color:rgba(255,255,255,.9);font-size:34px;cursor:pointer;z-index:8;background:none">›</div>
   <div style="position:absolute;bottom:16px;left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font-size:13px;z-index:10">双指捏合缩放 · 单指拖动 · 滚轮缩放 · 双击复位</div>
 </div>
 <script>
@@ -15037,7 +15132,7 @@ window.gltLoadStego=function(file){
   function loadImg(){ img.onload=function(){ S.w=img.naturalWidth; S.h=img.naturalHeight; fit(); updateNav(); }; if(Z.urls&&Z.urls.length){ img.src=Z.urls[Z.idx]; } else { z.style.display='none'; } }
   function open(){ z.style.display='block'; document.body.style.overflow='hidden'; updateNav(); }
   function close(){ z.style.display='none'; document.body.style.overflow=''; }
-  function updateNav(){ var p=document.getElementById('zoomPrev'),n=document.getElementById('zoomNext'); var show=Z.urls&&Z.urls.length>1; if(p) p.style.display=show?'block':'none'; if(n) n.style.display=show?'block':'none'; }
+  function updateNav(){ var p=document.getElementById('zoomPrev'),n=document.getElementById('zoomNext'); var show=Z.urls&&Z.urls.length>1; if(p) p.style.display=show?'flex':'none'; if(n) n.style.display=show?'flex':'none'; }
   function goStep(d){ if(!Z.urls||Z.urls.length<2) return; Z.idx=(Z.idx+d+Z.urls.length)%Z.urls.length; loadImg(); }
   var zc=document.getElementById('zoomClose');
   zc.onclick=close;
