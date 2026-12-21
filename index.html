@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!--PAGE:v645-->
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="UTF-8">
@@ -193,6 +194,9 @@
   .upd-tag.add{color:#63c193}
   .upd-tag.fix{color:#d39450}
   .upd-foot{padding:9px 16px 13px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);background:var(--card2)}
+.upd-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.upd-act{font:inherit;font-size:12px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}
+.upd-act.warn{border-color:#7a6a3a;color:var(--accent)}
   @media (max-width:480px){
     header h1{font-size:18px}
     header h1 .zz-ver{font-size:11px;right:-28px;top:-2px}
@@ -512,29 +516,338 @@ window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
     zzToast('已触发保存：'+nm+'（若相册或下载里没出现，就长按成品图另存）');
   }, true);
   /* 底部运行环境自检 */
-  function paintEnv(extraTxt){
+  function zzEnvSkin(ok){
+    var c=ok?'var(--ok)':'var(--muted)';
+    return 'color:'+c
+      +';border:1px solid color-mix(in srgb,'+c+' 40%,transparent)'
+      +';background:color-mix(in srgb,'+c+' 12%,transparent)';
+  }
+  function zzEnvCap(ok,label,tip,warn){
+    if(warn) return '<span title="'+warn+'" style="display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:8px;font-size:10.5px;line-height:1.6;letter-spacing:0;white-space:nowrap;color:var(--accent);border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent)">!<span>'+label+'</span></span>';
+    return '<span title="'+tip+'" style="display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:8px;font-size:10.5px;line-height:1.6;letter-spacing:0;white-space:nowrap;'+zzEnvSkin(ok)+'">'
+      +(ok?'✓':'–')+'<span>'+label+'</span></span>';
+  }
+  function zzEnvChip(txt,tip){
+    return '<span title="'+tip+'" style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:8px;font-size:10.5px;line-height:1.6;letter-spacing:0;white-space:nowrap;'+zzEnvSkin(false)+'">'+txt+'</span>';
+  }
+  function zzEnvSize(mb){
+    if(!(mb>=0)) return '—';
+    if(mb>=1024){ var g=mb/1024; return (g>=10?Math.round(g):(Math.round(g*10)/10))+'GB'; }
+    return Math.round(mb)+'MB';
+  }
+  /* v637：运行环境自检升级 —— 底行只多一个「N 项不支持」，点开看完整清单，可一键复制报告 */
+  var ZZ_ENV={st:'存储 检测中…',items:[],fails:[],meta:{},quota:'',usage:'',persist:false,ready:false};
+  function zzEnvUA(ua){
+    var m=[[/MicroMessenger\/([\d.]+)/i,'微信'],[/MQQBrowser\/([\d.]+)/i,'QQ浏览器'],[/\bQQ\/([\d.]+)/i,'QQ'],
+      [/Quark\/([\d.]+)/i,'夸克'],[/UCBrowser\/([\d.]+)/i,'UC'],[/MiuiBrowser\/([\d.]+)/i,'小米浏览器'],
+      [/HeyTapBrowser\/([\d.]+)/i,'OPPO浏览器'],[/VivoBrowser\/([\d.]+)/i,'vivo浏览器'],[/SamsungBrowser\/([\d.]+)/i,'三星浏览器'],
+      [/baiduboxapp/i,'百度App'],[/AlipayClient\/([\d.]+)/i,'支付宝'],[/DingTalk\/([\d.]+)/i,'钉钉'],[/EdgA?\/([\d.]+)/i,'Edge'],
+      [/Firefox\/([\d.]+)/i,'Firefox']];
+    for(var i=0;i<m.length;i++){ var r=new RegExp(m[i][0]).exec(ua||''); if(r) return m[i][1]+(r[1]?(' '+r[1]):''); }
+    var c=/Chrome\/([\d.]+)/i.exec(ua||''); if(c) return 'Chrome '+c[1];
+    var s=/Version\/([\d.]+).*Safari/i.exec(ua||''); if(s) return 'Safari '+s[1];
+    return '未知浏览器';
+  }
+  function zzEnvBadge(){
+    if(!ZZ_ENV.ready) return '';
+    var unkN=0,warnN=0; for(var i=0;i<ZZ_ENV.items.length;i++){ if(ZZ_ENV.items[i].unk) unkN++; if(ZZ_ENV.items[i].warn) warnN++; }
+    if(!ZZ_ENV.fails.length){
+      if(warnN) return '<span title="受限项多半是打开方式造成的，点这一行看具体原因" style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:8px;font-size:10.5px;line-height:1.6;color:var(--muted);border:1px dashed color-mix(in srgb,var(--muted) 40%,transparent)">'+warnN+' 项受限</span>';
+      if(!unkN) return '<span title="点这一行看完整自检" style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:8px;font-size:10.5px;line-height:1.6;color:var(--muted);border:1px dashed color-mix(in srgb,var(--muted) 40%,transparent)">全部支持</span>';
+      return '<span title="有些项在这台设备上测不出结果" style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:8px;font-size:10.5px;line-height:1.6;color:var(--muted);border:1px dashed color-mix(in srgb,var(--muted) 40%,transparent)">'+unkN+' 项未测出</span>';
+    }
+    return '<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:8px;font-size:10.5px;line-height:1.6;font-weight:700;color:var(--err);border:1px solid color-mix(in srgb,var(--err) 45%,transparent);background:color-mix(in srgb,var(--err) 14%,transparent)">✗ '+ZZ_ENV.fails.length+' 项不支持</span>';
+  }
+  function zzEnvProbeOk(name){
+    for(var i=0;i<ZZ_ENV.items.length;i++){ var it=ZZ_ENV.items[i]; if(it.n===name&&!it.info){ if(it.ok&&!it.unk&&!it.warn) return true; if(it.warn) return false; return null; } }
+    return null;
+  }
+  function zzEnvWarnOf(name){
+    for(var i=0;i<ZZ_ENV.items.length;i++){ var it=ZZ_ENV.items[i]; if(it.n===name&&it.warn) return it.warn; }
+    return '';
+  }
+  function paintEnv(stTxt){
     try{
       var line=document.getElementById('zzEnvLine'); if(!line) return;
-      var opfs=(navigator.storage&&navigator.storage.getDirectory)?'有':'无';
-      var dec=(typeof DecompressionStream!=='undefined')?'有':'无';
-      var bridge=(window.Android&&window.Android.fileBegin)?'有':'无';
-      var dl=('download' in document.createElement('a'))?'支持':'不支持';
-      line.textContent='运行环境：OPFS '+opfs+'｜原生解压 '+dec+'｜App 通道 '+bridge+'｜下载属性 '+dl+'｜'+extraTxt;
+      if(stTxt) ZZ_ENV.st=stTxt;
+      var opfs=!!(navigator.storage&&navigator.storage.getDirectory);
+      var dec=(typeof DecompressionStream!=='undefined');
+      var bridge=!!(window.Android&&window.Android.fileBegin);
+      var dl=('download' in document.createElement('a'));
+      /* 真机自检跑完后，底行一律以实测结果为准，别出现「底行 ✓、明细 ✗」 */
+      if(ZZ_ENV.ready){
+        var p1=zzEnvProbeOk('OPFS 可写'), p2=zzEnvProbeOk('解压流'), p3=zzEnvProbeOk('下载属性');
+        if(p1!==null) opfs=p1;
+        if(p2!==null) dec=p2;
+        if(p3!==null) dl=p3;
+      }
+      var opfsWarn=zzEnvWarnOf('OPFS 可写');
+      line.style.display='flex'; line.style.flexWrap='wrap'; line.style.gap='4px';
+      line.style.justifyContent='center'; line.style.alignItems='center';
+      line.style.cursor='pointer';
+      line.title='点开看完整自检，可一键复制报告发给群主';
+      line.onclick=function(){ zzEnvOpen(); };
+      var html='<span style="font-size:10px;color:var(--muted);opacity:.85;letter-spacing:.5px">运行环境 ⓘ</span>'
+        +zzEnvCap(opfs,'OPFS','可把大文件分块暂存在浏览器里，不容易爆内存',opfsWarn)
+        +zzEnvCap(dec,'原生解压','浏览器自带解压流，解图/解压更快')
+        +zzEnvCap(bridge,'App 通道','只在安卓 App 内接得上；网页版显示 – 是正常的')
+        +zzEnvCap(dl,'直接下载','支持一键存到本地/相册；不支持时改用长按另存')
+        +zzEnvChip(ZZ_ENV.st,'本站可用的存储空间；不足时大文件分块会失败')
+        +zzEnvBadge();
+      line.innerHTML=html;
     }catch(e){}
   }
+  function zzEnvAdd(g,n,ok,tip,unk,warn){
+    ZZ_ENV.items.push({g:g,n:n,ok:!!ok,tip:tip||'',unk:!!unk,warn:warn||''});
+    if(!ok&&!unk&&!warn) ZZ_ENV.fails.push(n);
+  }
+  function zzEnvInfo(g,n,val,tip){
+    ZZ_ENV.items.push({g:g,n:n,ok:true,val:String(val==null?'':val),tip:tip||'',info:true});
+  }
+  async function zzRunProbes(){
+    ZZ_ENV.items=[]; ZZ_ENV.fails=[]; ZZ_ENV.ready=false;
+    /* 每一步都设上限：某项卡住也不能把整份自检拖死 */
+    function T(p,ms){ return Promise.race([p,new Promise(function(r){ setTimeout(function(){ r('__TIMEOUT__'); },ms||2500); })]); }
+    function b64(u8){ var s='',b=new Uint8Array(u8); for(var i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s); }
+    function unb64(s){ var bin=atob(s), u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+    try{
+    var ua=navigator.userAgent||'';
+    var app=!!(window.Android&&window.Android.fileBegin), desk=!!window.desktop;
+    ZZ_ENV.meta={br:zzEnvUA(ua),ua:ua,app:app,desk:desk,proto:location.protocol.replace(':',''),
+      vw:window.innerWidth,vh:window.innerHeight,dpr:Math.round((window.devicePixelRatio||1)*100)/100,
+      hc:navigator.hardwareConcurrency||0,dm:navigator.deviceMemory||0};
+    zzEnvInfo('平台','浏览器',ZZ_ENV.meta.br,ua);
+    zzEnvInfo('平台','App 通道',app?'有':'无','只在安卓 App 内接得上');
+    if(desk) zzEnvInfo('平台','桌面壳','有','');
+    zzEnvInfo('平台','协议/视口',ZZ_ENV.meta.proto+' · '+ZZ_ENV.meta.vw+'×'+ZZ_ENV.meta.vh+'@'+ZZ_ENV.meta.dpr,'');
+    zzEnvInfo('平台','CPU/内存',(ZZ_ENV.meta.hc||'?')+' 核 / '+(ZZ_ENV.meta.dm?ZZ_ENV.meta.dm+'GB':'未知'),'');
+    /* ---- 取图解码：真解一张画出来的图，不看 API 名 ---- */
+    var cv=null,cx=null,pngU8=null;
+    try{ cv=document.createElement('canvas'); cv.width=8; cv.height=8; }catch(e){}
+    try{ cx=cv&&cv.getContext('2d'); }catch(e){ cx=null; }
+    zzEnvAdd('取图解码','2D 画布',!!cx,'画布拿不到，所有制图功能都不可用');
+    if(cx){
+      try{
+        cx.fillStyle='#3a7bd5'; cx.fillRect(0,0,8,8);
+        var du=cv.toDataURL('image/png');
+        if(/^data:image\/png/.test(du)) pngU8=unb64(du.slice(du.indexOf(',')+1));
+      }catch(e){ pngU8=null; }
+    }
+    var cib=false,cibUnk=false;
+    if(typeof createImageBitmap==='function'&&pngU8){
+      try{
+        var bm=await T(createImageBitmap(new Blob([pngU8],{type:'image/png'})),2500);
+        if(bm==='__TIMEOUT__'){ cibUnk=true; } else { cib=!!(bm&&bm.width); if(bm&&bm.close) bm.close(); }
+      }catch(e){ cib=false; }
+    }
+    zzEnvAdd('取图解码','位图解码',cib,'大图解码退回老路，慢且更容易爆内存',cibUnk);
+    var imd=false,imdUnk=false;
+    if(typeof ImageDecoder!=='undefined'&&pngU8){
+      try{
+        var dd=new ImageDecoder({data:pngU8,type:'image/png'});
+        /* PNG 只有 1 帧、tracks 恒为 0，所以必须真 decode 一帧才算通过 */
+        var fr=await T(dd.decode(),3000);
+        if(fr==='__TIMEOUT__'){ imdUnk=true; }
+        else{ imd=!!(fr&&fr.image); if(fr&&fr.image&&fr.image.close) fr.image.close(); }
+        if(dd.close) dd.close();
+      }catch(e){ imd=false; }
+    }
+    zzEnvAdd('取图解码','ImageDecoder',imd,'动图/WebP 帧走不了原生通道，解图更慢',imdUnk);
+    /* ---- 编码输出（同步探测，避免异步编码卡住） ---- */
+    var webp=false;
+    if(cx){ try{ webp=/^data:image\/webp/i.test(cv.toDataURL('image/webp')); }catch(e){ webp=false; } }
+    zzEnvAdd('编码输出','WebP 编码',webp,'成品选 WebP 会退回 PNG，体积偏大');
+    /* ---- 视频 ---- */
+    var mr=(typeof MediaRecorder!=='undefined');
+    zzEnvAdd('视频','MediaRecorder',mr,'录制/转码类功能不可用');
+    var tsup=(mr&&MediaRecorder.isTypeSupported)?function(t){ try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } }:function(){ return false; };
+    zzEnvAdd('视频','MP4 录制',tsup('video/mp4'),'转 MP4 没法直出，只能重编码，慢或失败');
+    zzEnvInfo('视频','WebM 录制',tsup('video/webm')?'有':'无','');
+    /* ---- 压缩 ---- */
+    var cs=(typeof CompressionStream!=='undefined'), ds=(typeof DecompressionStream!=='undefined');
+    if(cs){ try{ new CompressionStream('gzip'); }catch(e){ cs=false; } }
+    if(ds){ try{ new DecompressionStream('gzip'); }catch(e){ ds=false; } }
+    zzEnvAdd('压缩','压缩流',cs,'成品压缩走纯 JS，慢');
+    zzEnvAdd('压缩','解压流',ds,'解包退纯 JS，大文件很慢甚至失败');
+    /* ---- 存储/保存：OPFS 真写一个字节 ---- */
+    var opfsOk=false,opfsUnk=false,opfsErr='',opfsWarn='';
+    /* 工具本身也只在 https/localhost 用 OPFS；本地文件打开就不必白等这几秒 */
+    var opfsGate=true;
+    try{ opfsGate=(typeof mmgOpfsAvailable==='function')?mmgOpfsAvailable():(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'); }catch(e){}
+    if(!opfsGate) opfsWarn='当前以 '+(location.protocol||'?')+' 打开，浏览器不给存储桶；https 网站与 App 内正常';
+    if(!opfsWarn&&navigator.storage&&navigator.storage.getDirectory){
+      try{
+        var root=await T(navigator.storage.getDirectory(),4000);
+        if(root==='__TIMEOUT__'){ opfsUnk=true; }
+        else if(root){
+          var fh=await T(root.getFileHandle('zz_probe.tmp',{create:true}),3000);
+          if(fh==='__TIMEOUT__'){ opfsUnk=true; }
+          else if(fh){
+            var wr=await T(fh.createWritable(),3000);
+            if(wr==='__TIMEOUT__'){ opfsUnk=true; }
+            else if(wr){
+              var w1=await T(wr.write(new Uint8Array([1])),3000);
+              var w2=await T(wr.close(),3000);
+              if(w1==='__TIMEOUT__'||w2==='__TIMEOUT__'){ opfsUnk=true; }
+              else{
+                try{ await T(root.removeEntry('zz_probe.tmp'),2000); }catch(e){}
+                opfsOk=true;
+              }
+            }
+          }
+        }
+      }catch(e){ opfsOk=false; opfsErr=(e&&(e.name||e.message))||''; }
+    }
+    if(!opfsWarn&&!opfsOk&&!opfsUnk){
+      /* SecurityError 是被打开方式/内嵌沙箱挡的，不是设备不支持，别报成红叉 */
+      if(opfsErr==='SecurityError'){ opfsWarn='当前打开方式被浏览器挡了存储桶（SecurityError），https 网站与 App 内正常'; opfsErr=''; }
+      else if(opfsErr) opfsErr='错误 '+opfsErr;
+    }
+    zzEnvAdd('存储保存','OPFS 可写',opfsOk,'大文件没法分块暂存，大视频容易崩'+(opfsErr?('（'+opfsErr+'）'):''),opfsUnk,opfsWarn);
+    zzEnvAdd('存储保存','下载属性',('download' in document.createElement('a')),'一键保存不可用，只能长按另存');
+    try{
+      if(navigator.storage&&navigator.storage.estimate){
+        var q=await T(navigator.storage.estimate(),2500);
+        if(q&&q!=='__TIMEOUT__'){
+          if(q.quota) ZZ_ENV.quota=zzEnvSize(q.quota/1048576);
+          if(q.usage!=null) ZZ_ENV.usage=zzEnvSize(q.usage/1048576);
+        }
+      }
+    }catch(e){}
+    try{ if(navigator.storage&&navigator.storage.persisted){ var pp=await T(navigator.storage.persisted(),2000); if(pp!=='__TIMEOUT__') ZZ_ENV.persist=!!pp; } }catch(e){}
+    zzEnvInfo('存储保存','配额',(ZZ_ENV.quota||'—')+(ZZ_ENV.usage?(' · 已用 '+ZZ_ENV.usage):''),'');
+    zzEnvInfo('存储保存','持久化',ZZ_ENV.persist?'已授权':'未授权','未授权时系统可能清掉暂存');
+    ZZ_ENV.items[ZZ_ENV.items.length-1].btn='persist';
+    /* ---- 交互 ---- */
+    var fs=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+    zzEnvAdd('交互','全屏',fs,'看图不能全屏放大');
+    var clip=!!(navigator.clipboard&&navigator.clipboard.writeText);
+    zzEnvAdd('交互','剪贴板',clip,'复制参数/文本要手动长按');
+    }catch(e){
+      zzEnvAdd('平台','自检异常',false,String((e&&e.message)||e));
+    }
+    ZZ_ENV.ready=true;
+    paintEnv();
+  }
+  function zzEnvReport(){
+    var m=ZZ_ENV.meta||{}, out=['作战实验室 4.63 · 运行环境自检'];
+    try{ out.push('时间 '+new Date().toLocaleString('zh-CN',{hour12:false})); }catch(e){}
+    out.push('浏览器 '+(m.br||'—')+(m.app?' · App 内':'')+(m.desk?' · 桌面壳':'')+' · '+(m.proto||'')+' · '+(m.vw||'?')+'×'+(m.vh||'?')+'@'+(m.dpr||1));
+    out.push('设备 '+(m.hc||'?')+' 核 / 内存 '+(m.dm?m.dm+'GB':'未知'));
+    var gs=[], map={};
+    for(var i=0;i<ZZ_ENV.items.length;i++){ var it=ZZ_ENV.items[i]; if(!map[it.g]){ map[it.g]=[]; gs.push(it.g); } map[it.g].push(it); }
+    for(var k=0;k<gs.length;k++){
+      var arr=map[gs[k]], seg=[];
+      for(var j=0;j<arr.length;j++) seg.push(arr[j].n+' '+(arr[j].info?arr[j].val:(arr[j].warn?'受限':(arr[j].unk?'未测出':(arr[j].ok?'✓':'✗')))));
+      out.push('['+gs[k]+'] '+seg.join(' · '));
+    }
+    var unkN=0; for(var u=0;u<ZZ_ENV.items.length;u++){ if(ZZ_ENV.items[u].unk) unkN++; }
+    out.push(ZZ_ENV.fails.length?('不支持 '+ZZ_ENV.fails.length+' 项：'+ZZ_ENV.fails.join('、')):('未发现不支持'+(unkN?('（'+unkN+' 项未测出）'):'')));
+    if(m.ua) out.push('UA '+m.ua);
+    return out.join('\n');
+  }
+  function zzEnvToast(t){
+    try{
+      var d=document.createElement('div');
+      d.textContent=t;
+      d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:72px;z-index:99999;padding:7px 14px;border-radius:10px;font-size:12px;background:rgba(20,24,32,.94);color:#e8eaed;border:1px solid rgba(150,160,180,.3)';
+      document.body.appendChild(d);
+      setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },1800);
+    }catch(e){}
+  }
+  function zzEnvCopy(){
+    var t=zzEnvReport(), done=function(){ zzEnvToast('环境报告已复制，直接粘到群里'); }, fail=function(){
+      try{
+        var ta=document.createElement('textarea'); ta.value=t;
+        ta.style.cssText='position:fixed;left:-9999px;top:0';
+        document.body.appendChild(ta); ta.select();
+        var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+        document.body.removeChild(ta);
+        if(ok) done(); else zzEnvToast('复制失败，请手动选中文字复制');
+      }catch(e){ zzEnvToast('复制失败，请手动选中文字复制'); }
+    };
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,fail);
+      else fail();
+    }catch(e){ fail(); }
+  }
+  function zzEnvOpen(force){
+    var old=document.getElementById('zzEnvPanel'); if(old){ old.parentNode.removeChild(old); if(!force) return; }
+    var ov=document.createElement('div');
+    ov.id='zzEnvPanel';
+    ov.style.cssText='position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:8px';
+    ov.onclick=function(e){ if(e.target===ov) ov.parentNode.removeChild(ov); };
+    var sh=document.createElement('div');
+    sh.style.cssText='width:100%;max-width:520px;max-height:82vh;display:flex;flex-direction:column;border-radius:14px;background:var(--card);border:1px solid var(--border);color:var(--text);font-size:12px;line-height:1.6;text-align:left;box-shadow:0 14px 44px rgba(0,0,0,.5);overflow:hidden';
+    var m=ZZ_ENV.meta||{};
+    var head='<div style="flex:0 0 auto;padding:12px 12px 8px;border-bottom:1px solid color-mix(in srgb,var(--text) 10%,transparent)">'
+      +'<div style="display:flex;align-items:center;justify-content:space-between">'
+      +'<b style="font-size:13px;letter-spacing:.5px">运行环境自检</b>'
+      +'<span style="font-size:11px;color:var(--muted)">页面 4.63</span></div>'
+      +'<div style="font-size:11px;color:var(--muted);margin-top:2px">'+(m.br||'检测中…')+(m.app?' · App 内':'')+' · '+(m.proto||'')+' · '+(m.hc||'?')+' 核'+(m.dm?(' / '+m.dm+'GB'):'')+'</div>'
+      +(m.proto==='file'?'<div style="font-size:10.5px;color:var(--muted);margin-top:3px">本地文件方式打开：OPFS 与持久化会受限，网站版/App 里正常</div>':'')
+      +(ZZ_ENV.ready&&ZZ_ENV.fails.length?('<div style="font-size:11.5px;color:var(--err);margin-top:4px">不支持 '+ZZ_ENV.fails.length+' 项：'+ZZ_ENV.fails.join('、')+'</div>'):'')
+      +'</div>';
+    var body='<div style="flex:1 1 auto;overflow:auto;padding:2px 12px 16px;-webkit-overflow-scrolling:touch">';
+    var gs=[], map={};
+    for(var i=0;i<ZZ_ENV.items.length;i++){ var it=ZZ_ENV.items[i]; if(!map[it.g]){ map[it.g]=[]; gs.push(it.g); } map[it.g].push(it); }
+    for(var k=0;k<gs.length;k++){
+      var arr=map[gs[k]];
+      body+='<div style="font-size:10.5px;color:var(--accent);letter-spacing:.8px;margin:8px 0 2px">'+gs[k]+'</div>';
+      for(var j=0;j<arr.length;j++){
+        var r=arr[j];
+        var col=r.info?'var(--muted)':(r.warn?'var(--accent)':(r.unk?'var(--muted)':(r.ok?'var(--ok)':'var(--err)')));
+        var mark=r.info?'·':(r.warn?'!':(r.unk?'?':(r.ok?'✓':'✗')));
+        var right=r.info?r.val:(r.warn?r.warn:(r.unk?'未测出':(r.ok?'':r.tip)));
+        var rc=r.info||r.unk?'var(--muted)':(r.warn?'var(--accent)':'var(--err)');
+        var btn=(r.btn==='persist'&&!ZZ_ENV.persist)
+          ?'<button type="button" data-envbtn="persist" style="margin-left:6px;padding:1px 7px;border-radius:7px;font-size:10px;border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--text)">申请</button>':'';
+        body+='<div style="display:flex;gap:6px;align-items:baseline;padding:1px 0">'
+          +'<span style="color:'+col+';width:12px;flex:0 0 12px">'+mark+'</span>'
+          +'<span style="flex:1;color:var(--text)">'+r.n+'</span>'
+          +'<span style="color:'+rc+';font-size:10.5px;text-align:right;max-width:58%">'+right+btn+'</span></div>';
+      }
+    }
+    body+='</div>';
+    var foot='<div style="flex:0 0 auto;display:flex;gap:8px;padding:10px 12px;border-top:1px solid color-mix(in srgb,var(--text) 10%,transparent)">'
+      +'<button type="button" id="zzEnvCopyBtn" style="flex:1;padding:9px 0;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--text);font-size:12.5px;font-weight:700">复制报告</button>'
+      +'<button type="button" id="zzEnvCloseBtn" style="flex:1;padding:9px 0;border-radius:10px;border:1px solid color-mix(in srgb,var(--text) 18%,transparent);background:var(--card2);color:var(--text);font-size:12.5px">关闭</button></div>';
+    sh.innerHTML=head+body+foot;
+    ov.appendChild(sh);
+    document.body.appendChild(ov);
+    var cb=document.getElementById('zzEnvCopyBtn'); if(cb) cb.onclick=function(){ zzEnvCopy(); };
+    var xb=document.getElementById('zzEnvCloseBtn'); if(xb) xb.onclick=function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); };
+    var pb=sh.querySelector('[data-envbtn="persist"]'); if(pb) pb.onclick=function(){ zzEnvAskPersist(); };
+  }
+  async function zzEnvAskPersist(){
+    try{
+      if(!(navigator.storage&&navigator.storage.persist)){ zzEnvToast('这个环境没有持久化接口'); return; }
+      var ok=await navigator.storage.persist();
+      ZZ_ENV.persist=!!ok;
+      for(var i=0;i<ZZ_ENV.items.length;i++){ if(ZZ_ENV.items[i].n==='持久化') ZZ_ENV.items[i].val=ok?'已授权':'未授权'; }
+      zzEnvToast(ok?'已授权：暂存不会被系统清掉':'浏览器没给（本地文件打开或 App 内很常见），不影响正常使用');
+      zzEnvOpen(true);
+    }catch(e){ zzEnvToast('申请失败：'+((e&&e.message)||e)); }
+  }
+  window.zzEnvOpen=zzEnvOpen; window.zzEnvReport=zzEnvReport; window.zzEnvCopy=zzEnvCopy; window.zzEnvAskPersist=zzEnvAskPersist; window.zzEnvRepaint=paintEnv; window.ZZ_ENV=ZZ_ENV;
   function bootEnv(){
-    paintEnv('存储读取中…');
+    paintEnv('存储 检测中…');
     try{
       if(navigator.storage&&navigator.storage.estimate){
         navigator.storage.estimate().then(function(q){
-          var freeTxt='—';
+          var txt='存储 未知';
           try{
-            if(q&&q.quota) freeTxt='配额 '+Math.round(q.quota/1048576)+'MB'+(q.usage!=null?('，已用 '+Math.round(q.usage/1048576)+'MB'):'');
+            if(q&&q.quota){
+              ZZ_ENV.quota=zzEnvSize(q.quota/1048576);
+              if(q.usage!=null) ZZ_ENV.usage=zzEnvSize(q.usage/1048576);
+              txt='存储 '+ZZ_ENV.quota+(ZZ_ENV.usage?(' · 已用 '+ZZ_ENV.usage):'');
+            }
           }catch(e){}
-          paintEnv('存储 '+freeTxt);
+          paintEnv(txt);
         }).catch(function(){ paintEnv('存储 未知'); });
       } else { paintEnv('存储 未知'); }
     }catch(e){ paintEnv('存储 未知'); }
+    try{ zzRunProbes(); }catch(e){}
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bootEnv);
   else bootEnv();
@@ -647,7 +960,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.62</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.63</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   </header>
@@ -656,12 +969,17 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.62</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.63</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
 <section class="upd-sec">
-<div class="upd-ver">4.62<em>本次</em></div>
+<div class="upd-ver">4.63<em>本次</em></div>
+<div class="upd-line"><span class="upd-tag add">新增</span><span>APP 内更新可选「只换页面」，需重装时只留重装键。</span></div>
+<div class="upd-line"><span class="upd-tag fix">修复</span><span>图种式选 GIF 存成 PNG、载体只出上半截；等待条任务完成还在动；下载中断自动续传。</span></div>
+</section>
+<section class="upd-sec">
+<div class="upd-ver">4.62</div>
 <div class="upd-line"><span class="upd-tag add">新增</span><span>视频转 GIF 加了 240p 档；图种式大表图生成走快速通道；所有等待动作配了会一直动的进度条；图种式面板加了占用读数。</span></div>
 <div class="upd-line"><span class="upd-tag fix">修复</span><span>解图时图种式优先识别；大表图成品能正常解出；表图「还原原图」对已选载体生效。</span></div>
 </section>
@@ -774,7 +1092,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
         <div class="upd-line"><span class="upd-tag add">新增</span><span>「TS 转 MP4」独立工具：只换容器不转码，支持图种/分卷剥出的 .ts，分卷合成的也能一键转。</span></div>
       </section>
     </div>
-    <div class="upd-foot">网页版刷新即可生效；APP 覆盖安装不丢原有图片与设置。更早的版本说明见 GitHub 提交记录。</div>
+    <div class="upd-foot">网页版刷新即可生效；APP 覆盖安装不丢原有图片与设置。更早的版本说明见 GitHub 提交记录。<div class="upd-acts" id="updActs"></div></div>
   </div>
 </div>
 
@@ -7543,7 +7861,7 @@ el('mrgSaveJpg').addEventListener('click',function(){
   <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:6px;letter-spacing:.5px">腾讯频道号 592962059Q</div>
   <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px;letter-spacing:.5px">BUG反馈Q群：592941563</div>
   <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px;line-height:1.7;letter-spacing:.5px">如遇报错请连同错误代码与运行环境一起截图发往群聊@群主。</div>
-  <div id="zzEnvLine" style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px;line-height:1.7;letter-spacing:.3px">运行环境：读取中…</div>
+  <div id="zzEnvLine" style="font-size:11px;color:var(--muted);text-align:center;margin-top:6px;line-height:1.7;letter-spacing:.3px">运行环境 检测中…</div>
 </div>
 
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
@@ -7594,11 +7912,30 @@ let currentPickTarget=null;
 
 function updOpen(){
   var m=document.getElementById('updMask'); if(!m) return;
+  try{updActsBuild();}catch(e){}
   m.classList.add('on'); try{ document.body.style.overflow='hidden'; }catch(e){}
 }
 function updClose(){
   var m=document.getElementById('updMask'); if(!m) return;
   m.classList.remove('on'); try{ document.body.style.overflow=''; }catch(e){}
+}
+// 公告弹层底部：检查更新 / 回到内置页（仅 APP 内显示）
+function updActsBuild(){
+  var box=document.getElementById('updActs'); if(!box) return;
+  if(!window.Android){ box.innerHTML=''; return; }
+  var h=[];
+  if(Android.checkUpdate) h.push('<button class="upd-act" onclick="try{Android.checkUpdate();}catch(e){}">检查更新</button>');
+  var hi=null;
+  try{ if(Android.hotInfo) hi=JSON.parse(Android.hotInfo()); }catch(e){}
+  if(hi && hi.hot && Android.hotClear){
+    var nm=hi.applied||'';
+    h.push('<button class="upd-act warn" onclick="updBackBuiltin(\''+nm+'\')">回到内置页 '+nm+'</button>');
+  }
+  box.innerHTML=h.join('');
+}
+function updBackBuiltin(nm){
+  if(!confirm('当前跑的是下载来的页面 '+(nm||'')+'，回到随包的内置页面？本机图片和设置不受影响。')) return;
+  try{ Android.hotClear(); }catch(e){}
 }
 try{
   document.addEventListener('keydown', function(e){
@@ -10213,9 +10550,10 @@ async function gpSwapCoverChanged(e){
     }
     if(!same) throw new Error('换表图后校验没通过，已放弃这次修改');
     if(it.url){ try{ URL.revokeObjectURL(it.url); }catch(_){ } }
-    it.url=URL.createObjectURL(new Blob([res],{type:(FC&&FC.mime)||'image/png'}));
+    var __fk0=gpAlignFmt(res,(FC&&FC.fmt)||'png',(FC&&FC.ext)||'.png',(FC&&FC.mime)||'image/png');
+    it.url=URL.createObjectURL(new Blob([res],{type:__fk0.mime}));
     it.bytes=res.length;
-    if(FC && FC.ext){ it.name=it.name.replace(/\.(gif|png|webp)$/i, FC.ext); }
+    it.name=it.name.replace(/\.(gif|png|webp)$/i, __fk0.ext);
     var img=document.getElementById('gpPartImg'+j); if(img) img.src=it.url;
     var a=document.getElementById('gpPartA'+j);
     if(a){ a.href=it.url; a.textContent='保存第 '+(j+1)+' 张（'+gpFmt(it.bytes)+'）'; }
@@ -10333,6 +10671,7 @@ function gpCarrierClean(F){
 async function gpBuildSegs(list, mb){
   var hint=document.getElementById('gpHint'), out=document.getElementById('gpOut');
   function say(t,st){ t=zzTag(t,(st===1||st==='err'),'gpHint'); hint.textContent=t; hint.className='hint'+(st===1||st==='err'?' err':(st==='ok'?' ok':'')); }
+  window.__gpGifFail=0;
   if(!window.mzmp4) return 'fallback';
   if(!gpCurPw) gpNewPw();
   await gpPayDropOld();
@@ -10609,8 +10948,9 @@ async function gpBuildSegs(list, mb){
     }
     var payH=await gpPayKeep(payload);
     var __over=(res && res.length>limit) ? res.length : 0;
-    items.push({url:URL.createObjectURL(new Blob([res],{type:(FC&&FC.mime)||F.mime})),
-                bytes:res.length, raw:res, name:baseName+('00'+(j+1)).slice(-3)+((FC&&FC.ext)||F.ext),
+    var __fk=gpAlignFmt(res,(FC&&FC.fmt)||F.fmt,(FC&&FC.ext)||F.ext,(FC&&FC.mime)||F.mime);
+    items.push({url:URL.createObjectURL(new Blob([res],{type:__fk.mime})),
+                bytes:res.length, raw:res, name:baseName+('00'+(j+1)).slice(-3)+__fk.ext,
                 pay:payH, over:__over, stamp:{label:(lb||''), meta:metaObj, rcBuf:rcBuf}});
   }
   _gpPartUrls=items;
@@ -10636,7 +10976,8 @@ async function gpBuildSegs(list, mb){
   say('完成：切成 '+items.length+' 张，每张一段（每段都能单独播放），集齐可无损合成完整视频；缺哪段解图页会直接标出来'+(__ovN?('。⚠ 有 '+__ovN+' 张超过 '+mb+' MB 上限（最大 '+gpFmt(__ovMax)+'），请把上限调到 '+__ovMb+' MB 以上再重做'):'')
       +(autoGifSegs?('。载体动图也按段切成了 '+autoGifSegs.length+' 段，每张成品用的是其中一段'+(autoGifRisk?'（原动图含局部更新帧，个别段可能有残影）':'（每段首帧已补成完整画面）')):'')+(multiGifSegs?multiGifNote:'')
       +(gifScaled?('。动图太大，已缩：'+__shNote):'')
-      +(tails2?('。'+tails2):''),'ok');
+      +(tails2?('。'+tails2):'')
+      +(window.__gpGifFail?'。载体转 GIF 失败，这批按 PNG 出（先把载体缩小或换成 GIF 载体）':''),'ok');
   gpUpdEst();
   return 'done';
 }
@@ -11546,7 +11887,31 @@ async function gpStampCarrier(F,label,meta,rc){
   }catch(e){ return F; }
 }
 
-/* core */ function gpWrap(){ return GPC.gpWrap.apply(null,arguments); }
+/* v634：按真实字节判断容器，别信 fmt 字段。
+   曾经 fmt 标成 gif、字节却是 PNG 时走 gpInject（GIF 注释注入），它会从文件头按 GIF 结构往后扫，
+   撞到第一个 0x3B 就把注释块塞进去（PNG 的 IDAT 里到处是 0x3B），整张图从中间开始废掉、只剩上半截能解码。 */
+function gpBytesKind(b){
+  b=b||[];
+  if(b.length>8 && b[0]===0x89&&b[1]===0x50&&b[2]===0x4E&&b[3]===0x47) return 'png';
+  if(b.length>6 && b[0]===0x47&&b[1]===0x49&&b[2]===0x46&&b[3]===0x38) return 'gif';
+  if(b.length>12 && b[0]===0x52&&b[1]===0x49&&b[2]===0x46&&b[3]===0x46) return 'webp';
+  return '';
+}
+function gpWrap(F, payload){
+  var b=(F&&F.bytes)||[];
+  var kind=gpBytesKind(b);
+  if(kind==='png') return gpInjectPng(b,payload);
+  if(kind==='gif') return gpInject(b,payload);
+  return GPC.gpWrap.apply(null,arguments);
+}
+/* 让后缀/类型跟着真实字节走：PNG 字节不会存成 .gif */
+function gpAlignFmt(bytes, fmt, ext, mime){
+  var k=gpBytesKind(bytes);
+  if(k==='png')  return {fmt:'png',  ext:'.png',  mime:'image/png'};
+  if(k==='gif')  return {fmt:'gif',  ext:'.gif',  mime:'image/gif'};
+  if(k==='webp') return {fmt:'webp', ext:'.webp', mime:'image/webp'};
+  return {fmt:fmt, ext:ext, mime:mime};
+}
 /* 取当前格式的载体字节：GIF 用原字节；PNG 优先用原始 PNG，否则把载体首帧转 PNG */
 async function gpPngBytesToGif(u8){
   try{
@@ -11568,11 +11933,23 @@ async function gpCarrierOut(){
     return null;
   }
   if(fmt==='gif'){
-    if(gpSt.bytes) return {fmt:'gif', ext:'.gif', mime:'image/gif', bytes:gpSt.bytes};
-    if(gpSt.png && gpSt.png.length){
-      var gb=await gpPngBytesToGif(gpSt.png);
-      if(gb){ gpSt.bytes=gb; return {fmt:'gif', ext:'.gif', mime:'image/gif', bytes:gb}; }
+    var __k=gpBytesKind(gpSt.bytes);
+    if(__k==='gif') return {fmt:'gif', ext:'.gif', mime:'image/gif', bytes:gpSt.bytes};
+    /* v634：选了 GIF 但载体字节不是 GIF（最常见是 PNG）。
+       以前这里直接把 PNG 字节当 GIF 返回，注入口于是按 GIF 结构往 PNG 里插，整张图只剩上半截；
+       现在先真转一次，转不动就老实按 PNG 出，并把原因记下来提示。 */
+    var __src=(__k==='png')?gpSt.bytes:((gpSt.png&&gpSt.png.length)?gpSt.png:null);
+    if(__src){
+      var gb=await gpPngBytesToGif(__src);
+      if(gb && gpBytesKind(gb)==='gif'){
+        gpSt.bytes=gb;
+        return {fmt:'gif', ext:'.gif', mime:'image/gif', bytes:gb};
+      }
+      window.__gpGifFail=1;
     }
+    if(gpSt.png && gpSt.png.length) return {fmt:'png', ext:'.png', mime:'image/png', bytes:gpSt.png};
+    if(__k==='webp') return {fmt:'webp', ext:'.webp', mime:'image/webp', bytes:gpSt.bytes};
+    if(gpSt.bytes) return {fmt:'png', ext:'.png', mime:'image/png', bytes:gpSt.bytes};
     return null;
   }
   if(gpSt.png && gpSt.png.length) return {fmt:'png', ext:'.png', mime:'image/png', bytes:gpSt.png};
@@ -13197,6 +13574,7 @@ function gpTryGifPass(buf){
 async function gpBuildParts(list, mb){
   var hint=document.getElementById('gpHint'), out=document.getElementById('gpOut');
   function say(t,st){ t=zzTag(t,(st===1||st==='err'),'gpHint'); hint.textContent=t; hint.className='hint'+(st===1||st==='err'?' err':(st==='ok'?' ok':'')); }
+  window.__gpGifFail=0;
   gpNewPw();
   await gpPayDropOld();
   var F=await gpCarrierOut();
@@ -13316,8 +13694,9 @@ async function gpBuildParts(list, mb){
           continue;
         }
         var payH=await gpPayKeep(payload);
-        items.push({url:URL.createObjectURL(new Blob([res],{type:(FC&&FC.mime)||F.mime})),
-                    bytes:res.length, name:baseName+('00'+(j+1)).slice(-3)+((FC&&FC.ext)||F.ext),
+        var __fk2=gpAlignFmt(res,(FC&&FC.fmt)||F.fmt,(FC&&FC.ext)||F.ext,(FC&&FC.mime)||F.mime);
+        items.push({url:URL.createObjectURL(new Blob([res],{type:__fk2.mime})),
+                    bytes:res.length, name:baseName+('00'+(j+1)).slice(-3)+__fk2.ext,
                     pay:payH, stamp:{label:'', meta:metaObj, rcBuf:rcBuf}});
         jobs.push(jobRec);
         break;
@@ -13336,7 +13715,7 @@ async function gpBuildParts(list, mb){
     out.style.display='';
     document.getElementById('gpAfter').textContent='还原方法：切到「解图」页，把这 '+items.length+' 张一起选中（多选或一起拖进去），一次剥出全部文件；被切开的大文件按卷号自动拼回。';
     var tails=gpPngAnimNote();
-    say('完成：'+list.length+' 个文件装进 '+items.length+' 张成品（每张 ≤ '+mb+' MB），平均每张 '+((list.length/items.length).toFixed(1))+' 个'+(tails?('。'+tails):''),'ok');
+    say('完成：'+list.length+' 个文件装进 '+items.length+' 张成品（每张 ≤ '+mb+' MB），平均每张 '+((list.length/items.length).toFixed(1))+' 个'+(tails?('。'+tails):'')+(window.__gpGifFail?'。载体转 GIF 失败，这批按 PNG 出（先把载体缩小或换成 GIF 载体）':''),'ok');
     gpUpdEst();
   }catch(e){ say('打包失败：'+((e&&e.message)||e),1); }
 }
@@ -16970,6 +17349,33 @@ function wp2gSave(k){
   window.zzWaitPct=function(label,pct){ return show(label,pct); };
   window.zzWaitEnd=hide;
   window.zzWaitBusy=function(){ return active; };
+  /* 结果一出就收条：不管是谁的任务、token 对不对，直接清掉 */
+  window.zzWaitClear=function(){
+    if(!box||!active) return;
+    tok++; active=false; t0=0;
+    if(timer){ clearInterval(timer); timer=null; }
+    box.classList.remove('on'); sec.textContent='';
+  };
+  /* 提示区一出现「已完成/失败」这类结果文案，立刻收条，别让条继续转 */
+  window.__zzWaitNoteRegex=/正在|处理中|读取中|生成中|准备|加载/;
+  function resultText(t){
+    t=(t||'').trim(); if(!t) return false;
+    if(window.__zzWaitNoteRegex.test(t)) return false;
+    return /(已|完成|成功|失败|错误|不是|无法|没有|请|共|张|段|MB|秒)/.test(t);
+  }
+  try{
+    var mo=new MutationObserver(function(muts){
+      if(!active) return;
+      for(var i=0;i<muts.length;i++){
+        var n=muts[i].target;
+        var el=n&&(n.nodeType===1?n:n.parentElement);
+        if(!el||!el.id) continue;
+        if(!/Hint$|^zzToast$/.test(el.id)) continue;
+        if(resultText(el.textContent)) { window.zzWaitClear(); break; }
+      }
+    });
+    mo.observe(document.body,{subtree:true,childList:true,characterData:true});
+  }catch(e){}
   /* 让浏览器先把这个条画出来，再进入同步重活 */
   window.zzNextPaint=function(){ return new Promise(function(r){
     if(!window.requestAnimationFrame){ setTimeout(r,0); return; }
@@ -16992,15 +17398,18 @@ function wp2gSave(k){
   wrapAsync('gpBuild','正在生成成品…');
   wrapAsync('gpBuildParts','正在生成成品…');
   wrapAsync('gpSwapCover','正在重做这一张…');
-  /* 任何选文件动作兜底：没人在显示时给个反馈，最多 5 秒自动收（估计不准但一直在动） */
+  /* 页面热更新回调：Java 下载并校验新页面时调用，进度复用同一条等待条 */
+  window.zzHotProg=function(f){ try{ if(typeof pct==='function') pct('正在更新页面…',f); }catch(e){} };
+  window.zzHotDone=function(ok,msg){ try{ if(ok){ show('页面已更新，正在重载…'); } else { hide(); if(window.zzToast) zzToast(msg||'页面更新失败'); } }catch(e){} };
+  /* 选文件：只给 1.2 秒的读取反馈，读到结果就由提示区收条 */
   document.addEventListener('change',function(e){
     var t=e.target;
     if(!t||t.type!=='file') return;
     if(active) return;
     var tk=show('正在读取文件…');
-    setTimeout(function(){ hide(tk); },5000);
+    setTimeout(function(){ hide(tk); },1200);
   },true);
-  /* 保存类点击：立刻给反馈（原生保存浮层接上后由它显示真实进度） */
+  /* 保存类点击：下载/桥接已经触发，条只做个短确认，别盲等几秒 */
   document.addEventListener('click',function(e){
     var t=e.target;
     if(!t||!t.closest) return;
@@ -17013,8 +17422,10 @@ function wp2gSave(k){
       if(/^(保存|全部保存|下载|直接安装|保存所有)/.test(tx)){ hit=true; if(tx.indexOf('安装')>=0) label='正在准备安装包…'; }
     }
     if(!hit) return;
+    /* App 内走原生落盘（有系统浮层/相册反馈），页面不再自己转圈 */
+    if(window.Android&&window.Android.fileBegin) return;
     var tk=show(label);
-    setTimeout(function(){ hide(tk); },6000);
+    setTimeout(function(){ hide(tk); }, a?700:1200);
   },true);
 })();
 </script>
