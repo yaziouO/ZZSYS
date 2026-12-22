@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--PAGE:v658-->
+<!--PAGE:v664-->
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="UTF-8">
@@ -730,7 +730,7 @@ window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
     paintEnv();
   }
   function zzEnvReport(){
-    var m=ZZ_ENV.meta||{}, out=['作战实验室 4.65 · 运行环境自检'];
+    var m=ZZ_ENV.meta||{}, out=['作战实验室 4.66 · 运行环境自检'];
     try{ out.push('时间 '+new Date().toLocaleString('zh-CN',{hour12:false})); }catch(e){}
     out.push('浏览器 '+(m.br||'—')+(m.app?' · App 内':'')+(m.desk?' · 桌面壳':'')+' · '+(m.proto||'')+' · '+(m.vw||'?')+'×'+(m.vh||'?')+'@'+(m.dpr||1));
     out.push('设备 '+(m.hc||'?')+' 核 / 内存 '+(m.dm?m.dm+'GB':'未知'));
@@ -783,7 +783,7 @@ window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
     var head='<div style="flex:0 0 auto;padding:12px 12px 8px;border-bottom:1px solid color-mix(in srgb,var(--text) 10%,transparent)">'
       +'<div style="display:flex;align-items:center;justify-content:space-between">'
       +'<b style="font-size:13px;letter-spacing:.5px">运行环境自检</b>'
-      +'<span style="font-size:11px;color:var(--muted)">页面 4.65</span></div>'
+      +'<span style="font-size:11px;color:var(--muted)">页面 4.66</span></div>'
       +'<div style="font-size:11px;color:var(--muted);margin-top:2px">'+(m.br||'检测中…')+(m.app?' · App 内':'')+' · '+(m.proto||'')+' · '+(m.hc||'?')+' 核'+(m.dm?(' / '+m.dm+'GB'):'')+'</div>'
       +(m.proto==='file'?'<div style="font-size:10.5px;color:var(--muted);margin-top:3px">本地文件方式打开：OPFS 与持久化会受限，网站版/App 里正常</div>':'')
       +(ZZ_ENV.ready&&ZZ_ENV.fails.length?('<div style="font-size:11.5px;color:var(--err);margin-top:4px">不支持 '+ZZ_ENV.fails.length+' 项：'+ZZ_ENV.fails.join('、')+'</div>'):'')
@@ -960,7 +960,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.65</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.66</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   </header>
@@ -969,12 +969,17 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.65</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.66</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
 <section class="upd-sec">
-<div class="upd-ver">4.65<em>本次</em></div>
+<div class="upd-ver">4.66<em>本次</em></div>
+<div class="upd-line"><span class="upd-tag add">新增</span><span>图种式的表图可以重复放；成品格式多了「混合」，同一批里能同时出 GIF 和 PNG，动图、静图各按自己的上限切。</span></div>
+<div class="upd-line"><span class="upd-tag fix">修复</span><span>混合档的超限提示改成按成品类型说清是动图还是静图、该调到多少 MB。</span></div>
+</section>
+<section class="upd-sec">
+<div class="upd-ver">4.65</div>
 <div class="upd-line"><span class="upd-tag add">新增</span><span>视频转 GIF 能在预览上框选画面的一块，只把这块转成动图，和截取时间段能叠加。</span></div>
 <div class="upd-line"><span class="upd-tag fix">修复</span><span>框选状态下预览不能播放、偶发整张透明转不出来的问题。</span></div>
 </section>
@@ -1115,7 +1120,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 <div id="paneEmbed" class="pane active">
   <details id="gp-app-details" open style="margin-top:12px">
     <summary style="cursor:pointer;font-size:14px;color:var(--text);font-weight:600" style="position:relative;padding-right:42px">新·图种式（直通隐写）<button type="button" class="zzq" data-q="图种式：把里图原样塞进图片文件里，成品就是一张普通图片。
-① 载体图：任意图片，GIF 会保留动画。
+① 载体图：任意图片，GIF 会保留动画。可连选多张，按段轮转；同一张也能重复加，用来凑轮转张数、把大动图往后挪。
 ② 里图：图片/视频/音频/压缩包/安装包/文档/任何文件都可尝试，可多选。
 成品格式 PNG = 无损直通（推荐）；GIF = 兼容更广，部分平台只认 GIF；动画 WebP = 动态载体体积更小，老设备不支持时会直接提示。
 可加 2～4 位密码；回到上方「解图」页放进成品即可原样剥出。
@@ -1152,13 +1157,18 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
       <div id="gpEst" style="display:none;font-size:12px;color:var(--muted);margin-top:8px"></div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap">
-        <span style="font-size:12px;color:var(--muted);flex:none">单个成品上限</span>
+        <span id="gpMaxMBLbl" style="font-size:12px;color:var(--muted);flex:none">单个成品上限</span>
         <input id="gpMaxMB" type="number" min="0" step="0.5" placeholder="留空不切" onchange="gpRcReloadCarrier();gpSegGifRowUpd();gpShrinkGifRowUpd();gpUpdEst()" oninput="gpSegGifRowUpd();gpShrinkGifRowUpd();gpUpdEst()" style="width:110px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:12px">
         <span style="font-size:12px;color:var(--muted);flex:none">MB</span>
         <button type="button" id="gpLimitBtn" onclick="gpToggleLimit()" style="display:inline-flex;align-items:center;gap:5px;width:auto;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--card2);color:var(--muted);font-size:12px;line-height:1.4;cursor:pointer">? 上限说明</button>
       </div>
+      <div id="gpMaxMBGifRow" style="display:none;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <span style="font-size:12px;color:var(--muted);flex:none">动图成品上限</span>
+        <input id="gpMaxMBGif" type="number" min="0" step="0.5" placeholder="留空=同静图上限" onchange="gpSegGifRowUpd();gpShrinkGifRowUpd();gpUpdEst()" oninput="gpSegGifRowUpd();gpShrinkGifRowUpd();gpUpdEst()" style="width:110px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:12px">
+        <span style="font-size:12px;color:var(--muted);flex:none">MB</span>
+      </div>
       <div id="gpLimitBox" style="display:none;font-size:12px;color:var(--muted);line-height:1.7;margin-top:6px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card2)">
-        各平台上限说明：频道 30MB，B站 20MB，贴吧 10MB<br>输入数字会自动切为单图不超过该 MB（按 1MB=1000KB 保守算）。<br>留空则整包装一张，成品可能超过平台上限被压坏；视频被分切后解图时全选会自动合成完整视频，单图也可播放。
+        各平台上限说明：频道 30MB，B站 20MB，贴吧 10MB<br>输入数字会自动切为单图不超过该 MB（按 1MB=1000KB 保守算）。<br>留空则整包装一张，成品可能超过平台上限被压坏；视频被分切后解图时全选会自动合成完整视频，单图也可播放。<br>混合档下：「动图成品上限」管 GIF／动图 WebP 成品，「单个成品上限」管静图（PNG）成品；动图上限留空就跟静图一样。
       </div>
       <label id="gpSegGifRow" style="display:none;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--muted);cursor:pointer">
         <input id="gpSegGif" type="checkbox" checked onchange="gpSegGifChanged()" style="width:auto;margin:0;flex:none">
@@ -1215,6 +1225,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
           <option value="png" selected>PNG（频道/B站用，贴吧选GIF）</option>
           <option value="gif">GIF（贴吧用,PNG表图也可转为GIF）</option>
           <option value="webp">动画 WebP（动态载体，体积更小）</option>
+          <option value="mix">混合(GIF+PNG混用)</option>
         </select>
       </div>
       <div id="gpFmtNote" style="display:none;font-size:12px;color:var(--muted);margin-top:6px">救生网格已开启：静态图不再转 GIF，成品固定 PNG</div>
@@ -10563,7 +10574,7 @@ async function gpSwapCoverChanged(e){
     var W=im0.naturalWidth||im0.width, H=im0.naturalHeight||im0.height;
     var u8=new Uint8Array(await f.arrayBuffer());
     var newF=null;
-    if(u8[0]===0x47&&u8[1]===0x49&&u8[2]===0x46 && gpGifFrameCount(u8)>1 && gpOutFmt()==='gif'){
+    if(u8[0]===0x47&&u8[1]===0x49&&u8[2]===0x46 && gpGifFrameCount(u8)>1 && (gpOutFmt()==='gif'||gpFmtMix())){
       var gw1=u8[6]|(u8[7]<<8), gh1=u8[8]|(u8[9]<<8), gb1=u8;
       if(gw1&&gh1&&W&&H&&(gw1!==W||gh1!==H)){
         var s1=Math.max(W/gw1, H/gh1);
@@ -10571,7 +10582,7 @@ async function gpSwapCoverChanged(e){
       }
       newF={fmt:'gif', ext:'.gif', mime:'image/gif', bytes:gb1};
     } else {
-      if(gpOutFmt()==='webp'){ newF=await gpCoverToWebp(u8, f.type, W, H); }
+      if(gpOutFmt()==='webp' || (gpFmtMix() && gpWebpIsRiff(u8))){ newF=await gpCoverToWebp(u8, f.type, W, H); }
       else { newF=await gpCoverToPng(u8, f.type, W, H); }
       if(gpOutFmt()==='gif'){
         try{ var __newG=await gpPngBytesToGif(newF.bytes); if(__newG) newF={fmt:'gif', ext:'.gif', mime:'image/gif', bytes:__newG}; }catch(e3){}
@@ -10748,11 +10759,14 @@ async function gpBuildSegs(list, mb){
     try{ F=await gpCarrierOut(); }catch(e9){}
     if(gpStOrig && gpSt && gpSt.bytes) gpStOrig=gpSt.bytes;
   }
+  var __mixL=gpFmtMix();
   var limit=Math.floor(mb*1000000);
+  var __limG=__mixL? gpLimGifBytes() : limit;
+  if(__mixL && !(limit>0)) limit=GP_UNL;   /* 混合档：静图上限留空 = 静图不限 */
   var gifScaled=null, __shNote='';
   /* v456：原始字节记在 orig 上，每次生成都按当前百分比从原图重算，上一轮的缩小不会叠加，
      改百分比 / 改回 100% 立刻跟着变 */
-  if(gpOutFmt()==='gif'){
+  if(gpOutFmt()==='gif' || gpFmtMix()){
     var __sc=(gpShrinkGifOn()? gpShrinkGifPct() : 1);
     var __cvs=_gpSegCovers.slice();
     if(!__cvs.length && F && F.fmt==='gif' && F.bytes) __cvs=[{name:(gpSt&&gpSt.name)||'', bytes:F.bytes, orig:(gpStOrig||null), fmt:'gif', mime:'image/gif'}];
@@ -10777,16 +10791,30 @@ async function gpBuildSegs(list, mb){
       say('正在把动图缩到 '+Math.round(__sc*100)+'% 尺寸…');
       gifScaled=__anySh;
     }
-    try{
-      var __f1=(_gpSegCovers.length? _gpSegCovers[0] : __cvs[0]);
-      if(__f1 && __f1.bytes){ if(__f1.orig) gpStOrig=__f1.orig; gpSt.bytes=__f1.bytes; }
-    }catch(e0){}
-    try{ F=await gpCarrierOut(); }catch(e2){}
+    if(gpOutFmt()==='gif'){
+      try{
+        var __f1=(_gpSegCovers.length? _gpSegCovers[0] : __cvs[0]);
+        if(__f1 && __f1.bytes){ if(__f1.orig) gpStOrig=__f1.orig; gpSt.bytes=__f1.bytes; }
+      }catch(e0){}
+      try{ F=await gpCarrierOut(); }catch(e2){}
+    }
   }
   var cb=F.bytes;
   var cbMax=gpSegCoverMaxBytes(cb.length);
   var space=limit-cbMax-400;
   if(space<16384){ say('载体本身 '+gpFmt(cbMax)+' 已接近或超过上限，请把上限调大或换小一点的载体',1); return 'stop'; }
+  /* v663：混合档里动图表图自己就装不进动图上限时，先说清楚，别等到算段数才报 */
+  if(__mixL && __limG<GP_UNL){
+    var __cvA=(_gpSegCovers.length? _gpSegCovers : (F? [F] : []));
+    for(var __ai=0;__ai<__cvA.length;__ai++){
+      var __ac=__cvA[__ai];
+      if(!gpCoverAnim(__ac)) continue;
+      if(__ac.bytes.length+16384>__limG){
+        say('动图表图 '+gpFmt(__ac.bytes.length)+' 已经装不进动图上限 '+gpMbTxtB(__limG)+'，请把动图上限调大，或勾上「动图太大时自动缩分辨率」再试',1);
+        return 'stop';
+      }
+    }
+  }
   var im0=await gpImgFromBytes(F.bytes,F.mime);
   var imW=im0.naturalWidth||im0.width, imH=im0.naturalHeight||im0.height;
   say('正在按关键帧切段…');
@@ -10812,9 +10840,15 @@ async function gpBuildSegs(list, mb){
      v464：预留 100 KB = 首帧重写增量（实测约 31 KB）+ 封装/注释块 + VBR 音频估算误差。 */
   var __segCaps=[], __nCap, __cq, __capLead=100000;
   __nCap=(_gpSegCovers.length? _gpSegCovers.length : 1);
+  var __limOf=function(k){
+    if(!__mixL) return limit;
+    var __cvv=(_gpSegCovers.length? _gpSegCovers[k % _gpSegCovers.length] : F);
+    return gpCoverAnim(__cvv)? __limG : limit;
+  };
   for(__cq=0;__cq<__nCap;__cq++){
     var __cbq=(_gpSegCovers.length? _gpSegCovers[__cq].bytes.length : cb.length);
-    __segCaps.push(Math.max(524288, Math.floor(limit-__cbq-__capLead)));
+    var __lq=__limOf(__cq);
+    __segCaps.push(__lq>=GP_UNL? GP_UNL : Math.max(524288, Math.floor(__lq-__cbq-__capLead)));
   }
   var jobs=[], maxSeg=0, attempt, v, k, r;
   var calcJobs=function(bd){
@@ -10836,24 +10870,33 @@ async function gpBuildSegs(list, mb){
     r=calcJobs(__bdCur);
     if(r.err){ say(r.err+'。请换一个标准 MP4/MOV 文件再试',1); return 'stop'; }
     jobs=r.jobs; maxSeg=r.maxSeg;
-    var __ovK=-1, __kk2, __cbi2, __limK;
+    var __ovK=-1, __kk2, __cbi2, __limK=0;
     for(__kk2=0;__kk2<jobs.length;__kk2++){
       __cbi2=(_gpSegCovers.length? _gpSegCovers[__kk2 % _gpSegCovers.length].bytes.length : cb.length);
-      if(jobs[__kk2].chunk.length+__cbi2+320>limit){ __ovK=__kk2; break; }
+      var __Lkk=__limOf(__kk2);
+      if(__Lkk>=GP_UNL) continue;
+      if(jobs[__kk2].chunk.length+__cbi2+320>__Lkk){ __ovK=__kk2; __limK=__Lkk-__cbi2-320; break; }
     }
     if(__ovK<0) break;
-    __limK=limit-((_gpSegCovers.length? _gpSegCovers[__ovK % _gpSegCovers.length].bytes.length : cb.length))-320;
-    var scale=Math.max(0.35, __limK/Math.max(1,jobs[__ovK].chunk.length))*0.97;
-    var __nb=[], __q2;
-    for(__q2=0;__q2<__bdCur.length;__q2++) __nb.push(Math.max(393216, Math.floor(__bdCur[__q2]*scale)));
-    __bdCur=__nb;
+    if(__mixL && __limK>0){
+      var __cix=__ovK % __nCap, __curB=__bdCur[__cix]||393216;
+      var __nvB=Math.max(393216, Math.floor(__limK*0.97));
+      if(__nvB>=__curB) __nvB=Math.max(393216, Math.floor(__curB*0.75));
+      __bdCur[__cix]=__nvB;
+    }else{
+      var scale=Math.max(0.35, __limK/Math.max(1,jobs[__ovK].chunk.length))*0.97;
+      var __nb=[], __q2;
+      for(__q2=0;__q2<__bdCur.length;__q2++) __nb.push(Math.max(393216, Math.floor(__bdCur[__q2]*scale)));
+      __bdCur=__nb;
+    }
   }
   /* 单张 GIF 载体：视频分段时把载体动图也按帧切成同样段数，每张成品用其中一段。
      段数与每段载体大小互相影响，用二分逼近：预算 ≤ 上限 − 最长动图段 − 320，
      在候选里挑「每段都不超上限、且段数最少（预算最大）」的一组。 */
+  var __agLim=(__mixL? (gpCoverAnim(F)? __limG : limit) : limit);
   var autoGifSegs=null, autoGifRisk=false;
   if(jobs.length>1 && _gpSegCovers.length<=1 && F && F.fmt==='gif' && gpGifFrameCount(F.bytes)>1 && gpSegGifOn() && gpSegGifMB()>0){
-    var tryB=Math.max(393216, limit-cb.length-400-reserve);
+    var tryB=(__agLim>=GP_UNL? 0 : Math.max(393216, __agLim-cb.length-400-reserve));
     var cands=[], gi, it, kx, pick=null;
     for(it=0;it<5;it++){
       var jr=calcJobs(tryB);
@@ -10865,10 +10908,10 @@ async function gpBuildSegs(list, mb){
       var worstGif=0, over=false, oi;
       for(gi=0;gi<gx.segs.length;gi++){
         if(gx.segs[gi].length>worstGif) worstGif=gx.segs[gi].length;
-        if(jr.jobs[gi].chunk.length+gx.segs[gi].length+320>limit) over=true;
+        if(__agLim<GP_UNL && jr.jobs[gi].chunk.length+gx.segs[gi].length+320>__agLim) over=true;
       }
       cands.push({jobs:jr.jobs, maxSeg:jr.maxSeg, gif:gx, budget:tryB, fit:!over});
-      var nb=Math.max(393216, limit-worstGif-320-reserve);
+      var nb=(__agLim>=GP_UNL? 0 : Math.max(393216, __agLim-worstGif-320-reserve));
       var nextB=Math.round((tryB+nb)/2);
       if(Math.abs(nextB-tryB)<Math.max(8192, tryB*0.02)) break;
       tryB=nextB;
@@ -10885,7 +10928,7 @@ async function gpBuildSegs(list, mb){
         var g2=gpGifSplitN(F.bytes, jr2.jobs.length, w2);
         if(!g2) break;
         var fit2=true, wi;
-        for(wi=0;wi<g2.segs.length;wi++){ if(jr2.jobs[wi].chunk.length+g2.segs[wi].length+320>limit){ fit2=false; break; } }
+        for(wi=0;wi<g2.segs.length;wi++){ if(__agLim<GP_UNL && jr2.jobs[wi].chunk.length+g2.segs[wi].length+320>__agLim){ fit2=false; break; } }
         pick={jobs:jr2.jobs, maxSeg:jr2.maxSeg, gif:g2, budget:shrink, fit:fit2};
         if(fit2) break;
       }
@@ -10908,6 +10951,7 @@ async function gpBuildSegs(list, mb){
         mapG={}; var overG=false, anyCut=false;
         for(ci0=0;ci0<nC && !overG;ci0++){
           var cv0=_gpSegCovers[ci0], lst0=segsByCover[ci0];
+          var __Lc0=(__mixL? (gpCoverAnim(cv0)? __limG : limit) : limit);
           if(!lst0.length) continue;
           if(!(cv0&&cv0.fmt==='gif'&&gpGifFrameCount(cv0.bytes)>1)) continue;
           anyCut=true;
@@ -10919,7 +10963,7 @@ async function gpBuildSegs(list, mb){
           }
           if(lst0.length===1){
             mapG[lst0[0]]=baseG0;
-            if(jobs[lst0[0]].chunk.length+baseG0.length+320>limit) overG=true;
+            if(__Lc0<GP_UNL && jobs[lst0[0]].chunk.length+baseG0.length+320>__Lc0) overG=true;
             continue;
           }
           var wts0=[], kw0;
@@ -10928,7 +10972,7 @@ async function gpBuildSegs(list, mb){
           if(!gx0){ overG=true; break; }
           for(kw0=0;kw0<lst0.length;kw0++){
             var jj0=lst0[kw0];
-            if(jobs[jj0].chunk.length+gx0.segs[kw0].length+320>limit){ overG=true; }
+            if(__Lc0<GP_UNL && jobs[jj0].chunk.length+gx0.segs[kw0].length+320>__Lc0){ overG=true; }
             mapG[jj0]=gx0.segs[kw0];
           }
         }
@@ -10945,7 +10989,21 @@ async function gpBuildSegs(list, mb){
     }
   }
   /* v462：单个关键帧区间本身就超过上限时，怎么切都会超，直接给出需要调到多少 MB */
-  if(maxSeg+400>limit){
+  if(__mixL){
+    var __badK=-1, __badNeed=0;
+    for(var __m1=0;__m1<jobs.length;__m1++){
+      var __cbm=(_gpSegCovers.length? _gpSegCovers[__m1 % _gpSegCovers.length].bytes.length : cb.length);
+      var __Lm=__limOf(__m1);
+      if(__Lm>=GP_UNL) continue;
+      if(jobs[__m1].chunk.length+__cbm+400>__Lm){ __badK=__m1; __badNeed=jobs[__m1].chunk.length; break; }
+    }
+    if(__badK>=0){
+      var __needMbM=Math.ceil((__badNeed+400+cbMax)/1000000*2)/2;
+      var __isGifK=gpCoverAnim(_gpSegCovers.length? _gpSegCovers[__badK % _gpSegCovers.length] : F);
+      say('第 '+(__badK+1)+' 段（'+(__isGifK?'动图':'静图')+'）的单个关键帧区间就有 '+gpFmt(__badNeed)+'，'+gpMbTxtB(__limOf(__badK))+' 上限装不下一整段（无损切只能落在关键帧上）；请把'+(__isGifK?'动图':'静图')+'上限调到 '+__needMbM+' MB 以上，或换一个关键帧更密的视频',1);
+      return 'stop';
+    }
+  }else if(maxSeg+400>limit){
     var __needMb=Math.ceil((maxSeg+400+cbMax)/1000000*2)/2;
     say('这个视频单个关键帧区间就有 '+gpFmt(maxSeg)+'，'+mb+' MB 上限装不下一整段（无损切只能落在关键帧上）；请把上限调到 '+__needMb+' MB 以上，或换一个关键帧更密的视频',1);
     return 'stop';
@@ -10954,8 +11012,9 @@ async function gpBuildSegs(list, mb){
     var totSeg=0;
     for(var i3=0;i3<sources.length;i3++) totSeg+=sources[i3].u8.length;
     var needMb=gpSuggestMb(totSeg, cb.length, 64, 0);
-    if(needMb<=mb){
-      say('按这个上限要切出 '+jobs.length+' 张，最多 64 张：载体本身 '+gpFmt(cbMax)+'，在 '+mb+' MB 上限下每张只剩 '+gpFmt(Math.max(0,space))+' 空间。请换小一点的载体（或把上限调到 '+(needMb+1)+' MB 以上）再试',1);
+    var __mbShow=(__mixL? (((limit<GP_UNL? limit : __limG)||0)/1000000) : mb);
+    if(needMb<=__mbShow){
+      say('按这个上限要切出 '+jobs.length+' 张，最多 64 张：载体本身 '+gpFmt(cbMax)+'，在 '+__mbShow+' MB 上限下每张只剩 '+gpFmt(Math.max(0,space))+' 空间。请换小一点的载体（或把上限调到 '+(needMb+1)+' MB 以上）再试',1);
     }else{
       say('按这个上限要切出 '+jobs.length+' 张，最多 64 张；请把上限至少调到 '+needMb+' MB 再试',1);
     }
@@ -10985,8 +11044,9 @@ async function gpBuildSegs(list, mb){
     var FC=await gpStampCarrier(Fcur,lb||'', metaObj, rcBuf);
     var res = FC.fmt==='webp' ? gpInjectWebp(FC.bytes,payload) : gpWrap(FC,payload);
     /* v461：首帧会被重写重编码，载体可能涨几十 KB；成品实际字节超上限时把这张的载体缩小重做 */
+    var __Lj=__limOf(j);
     var __ovTry=0;
-    while(res && res.length>limit && __ovTry<2 && Fcur && Fcur.fmt==='gif' && Fcur.bytes && Fcur.bytes.length){
+    while(res && __Lj<GP_UNL && res.length>__Lj && __ovTry<2 && Fcur && Fcur.fmt==='gif' && Fcur.bytes && Fcur.bytes.length){
       __ovTry++;
       var __gs2=gpGifScale(Fcur.bytes,(__ovTry===1?0.85:0.7));
       if(!__gs2 || !__gs2.bytes || !__gs2.bytes.length) break;
@@ -10995,7 +11055,7 @@ async function gpBuildSegs(list, mb){
       res=gpWrap(FC,payload);
     }
     var payH=await gpPayKeep(payload);
-    var __over=(res && res.length>limit) ? res.length : 0;
+    var __over=(res && __Lj<GP_UNL && res.length>__Lj) ? res.length : 0;
     var __fk=gpAlignFmt(res,(FC&&FC.fmt)||F.fmt,(FC&&FC.ext)||F.ext,(FC&&FC.mime)||F.mime);
     items.push({url:URL.createObjectURL(new Blob([res],{type:__fk.mime})),
                 bytes:res.length, raw:res, name:baseName+('00'+(j+1)).slice(-3)+__fk.ext,
@@ -11012,7 +11072,8 @@ async function gpBuildSegs(list, mb){
   var __ovN=0, __ovMax=0;
   for(j=0;j<items.length;j++){ if(items[j].over){ __ovN++; if(items[j].over>__ovMax) __ovMax=items[j].over; } }
   var __ovMb=Math.ceil(__ovMax/1000000*2)/2;
-  var nh='<div style="font-size:12px;color:var(--text);margin:2px 0 6px">共 '+items.length+' 张成品，'+(__ovN?('<span style="color:#e0663f">其中 '+__ovN+' 张超过 '+mb+' MB 上限（最大 '+gpFmt(__ovMax)+'），建议把上限调到 '+__ovMb+' MB 以上再重做</span>'):('每张 ≤ '+mb+' MB（含载体）'))+'；视频被切成 '+sources.length+' 个文件共 '+jobs.length+' 段，合计 '+gpDurTxt(totalDur)+(gifScaled?('；动图已缩：'+__shNote):'')+(autoGifSegs?('；载体动图也切成了 '+autoGifSegs.length+' 段，每张成品用其中一段，动图各不相同'):'')+(multiGifSegs?multiGifNote:'')+'</div>';
+  var __limTxt2=(__mixL? ('每张'+gpLimBothTxt(__limG,limit)):('每张 ≤ '+mb+' MB'));
+  var nh='<div style="font-size:12px;color:var(--text);margin:2px 0 6px">共 '+items.length+' 张成品，'+(__ovN?('<span style="color:#e0663f">其中 '+__ovN+' 张超过自己那档上限（最大 '+gpFmt(__ovMax)+'），建议把上限调到 '+__ovMb+' MB 以上再重做</span>'):(__limTxt2+'（含载体）'))+'；视频被切成 '+sources.length+' 个文件共 '+jobs.length+' 段，合计 '+gpDurTxt(totalDur)+(gifScaled?('；动图已缩：'+__shNote):'')+(autoGifSegs?('；载体动图也切成了 '+autoGifSegs.length+' 段，每张成品用其中一段，动图各不相同'):'')+(multiGifSegs?multiGifNote:'')+'</div>';
   for(j=0;j<items.length;j++){
     nh+=gpPartCard(j, items, jobs);
   }
@@ -11021,7 +11082,7 @@ async function gpBuildSegs(list, mb){
   out.style.display='';
   document.getElementById('gpAfter').textContent='还原方法：切到「解图」页，把这几张一起选中——每张单独就能播放那一段；全部选上会自动合成一个完整视频并给保存按钮。';
   var tails2=gpPngAnimNote();
-  say('完成：切成 '+items.length+' 张，每张一段（每段都能单独播放），集齐可无损合成完整视频；缺哪段解图页会直接标出来'+(__ovN?('。⚠ 有 '+__ovN+' 张超过 '+mb+' MB 上限（最大 '+gpFmt(__ovMax)+'），请把上限调到 '+__ovMb+' MB 以上再重做'):'')
+  say('完成：切成 '+items.length+' 张，每张一段（每段都能单独播放），集齐可无损合成完整视频；缺哪段解图页会直接标出来'+(__ovN?('。⚠ 有 '+__ovN+' 张超过自己那档上限（最大 '+gpFmt(__ovMax)+'），请把上限调到 '+__ovMb+' MB 以上再重做'):'')
       +(autoGifSegs?('。载体动图也按段切成了 '+autoGifSegs.length+' 段，每张成品用的是其中一段'+(autoGifRisk?'（原动图含局部更新帧，个别段可能有残影）':'（每段首帧已补成完整画面）')):'')+(multiGifSegs?multiGifNote:'')
       +(gifScaled?('。动图太大，已缩：'+__shNote):'')
       +(tails2?('。'+tails2):'')
@@ -11082,8 +11143,46 @@ async function gpJoinSegs(items){
   else setHint('extractHint',msgs.join('；'),'');
 }
 
-/* ===== 成品格式：GIF（注释块） / PNG（私有辅助块 zzTp） ===== */
-function gpOutFmt(){ var el=document.getElementById('gpOutFmt'); var v=el?el.value:''; return (v==='png'||v==='webp')?v:'gif'; }
+/* ===== 成品格式：GIF（注释块） / PNG（私有辅助块 zzTp） / 混合（每张表图各出各的） ===== */
+function gpOutFmt(){ var el=document.getElementById('gpOutFmt'); var v=el?el.value:''; return (v==='png'||v==='webp'||v==='mix')?v:'gif'; }
+/* v661：混合档 = 表图是动图就出 GIF、是静图就出 PNG、是动画 WebP 就出 WebP，各张互不影响 */
+function gpFmtMix(){ try{ return gpOutFmt()==='mix'; }catch(e){ return false; } }
+/* v663：混合档按成品类型分设上限（动图 10MB / 静图 30MB 这种） */
+var GP_UNL=2147483647;
+function gpMbNum(id){
+  try{ var el=document.getElementById(id); var v=el?parseFloat(String(el.value).replace(/[^\d.]/g,'')):0; return (isFinite(v)&&v>0)?v:0; }catch(e){ return 0; }
+}
+function gpLimGifMb(){ if(!gpFmtMix()) return 0; var g=gpMbNum('gpMaxMBGif'); return g>0?g:gpMbNum('gpMaxMB'); }
+function gpLimGifBytes(){ var g=gpLimGifMb(); if(g>0) return Math.floor(g*1000000); var p=gpMbNum('gpMaxMB'); return p>0? Math.floor(p*1000000):GP_UNL; }
+function gpLimPngBytes(){ var p=gpMbNum('gpMaxMB'); return p>0? Math.floor(p*1000000):(gpFmtMix()?GP_UNL:0); }
+function gpMbTxtB(b){ return b>=GP_UNL? '不限' : ((Math.round(b/100000)/10)+'MB'); }
+function gpLimBothTxt(g,p){
+  if(p>=GP_UNL) return '动图 ≤ '+gpMbTxtB(g)+'、静图不限';
+  if(g>=GP_UNL) return '动图不限、静图 ≤ '+gpMbTxtB(p);
+  return '动图 ≤ '+gpMbTxtB(g)+'、静图 ≤ '+gpMbTxtB(p);
+}
+function gpCoverAnim(cv){
+  try{
+    if(!cv||!cv.bytes) return false;
+    if(cv.fmt==='gif') return gpGifFrameCount(cv.bytes)>1;
+    if(cv.fmt==='webp') return gpWebpFrameCount(cv.bytes)>1;
+  }catch(e){}
+  return false;
+}
+function gpLimDefaults(){
+  if(!gpFmtMix()) return;
+  var ge=document.getElementById('gpMaxMBGif'), pe=document.getElementById('gpMaxMB');
+  if(ge && !String(ge.value||'').trim()) ge.value='10';
+  if(pe && !String(pe.value||'').trim()) pe.value='30';
+}
+function gpLimRowUpd(){
+  try{
+    var row=document.getElementById('gpMaxMBGifRow'), lbl=document.getElementById('gpMaxMBLbl');
+    var mix=gpFmtMix();
+    if(row) row.style.display=mix?'flex':'none';
+    if(lbl) lbl.textContent=mix?'静图成品上限':'单个成品上限';
+  }catch(e){}
+}
 function gpCrc32(buf){
   var T=gpCrc32._t;
   if(!T){
@@ -11199,9 +11298,9 @@ function gpRcToggle(){
   try{ gpUpdEst(); }catch(e){}
 }
 function gpSegGifMB(){
-  var el=document.getElementById('gpMaxMB');
-  var v=parseFloat((el&&el.value)||'');
-  return (isFinite(v)&&v>0)?v:0;
+  var v=gpMbNum('gpMaxMB');
+  if(gpFmtMix()){ var g=gpMbNum('gpMaxMBGif'); if(g>0) return g; }
+  return v;
 }
 function gpSegGifOn(){
   var el=document.getElementById('gpSegGif');
@@ -11211,7 +11310,7 @@ function gpSegGifRowUpd(){
   var row=document.getElementById('gpSegGifRow');
   if(!row) return;
   var fmtGif=true;
-  try{ fmtGif=(gpOutFmt()==='gif'); }catch(e){}
+  try{ fmtGif=(gpOutFmt()==='gif') || (gpFmtMix() && gpHasAnimCarrier()); }catch(e){}
   row.style.display=(gpSegGifMB()>0&&fmtGif)?'flex':'none';
 }
 function gpSegGifChanged(){
@@ -11976,6 +12075,14 @@ async function gpPngBytesToGif(u8){
 async function gpCarrierOut(){
   var fmt=gpOutFmt();
   if(!gpSt.bytes && !(gpSt.png&&gpSt.png.length)) return null;
+  if(fmt==='mix'){
+    var __mk=gpSt.bytes?gpBytesKind(gpSt.bytes):'';
+    if(__mk==='gif') return {fmt:'gif', ext:'.gif', mime:'image/gif', bytes:gpSt.bytes};
+    if(__mk==='webp') return {fmt:'webp', ext:'.webp', mime:'image/webp', bytes:gpSt.bytes};
+    if(gpSt.png && gpSt.png.length) return {fmt:'png', ext:'.png', mime:'image/png', bytes:gpSt.png};
+    if(__mk==='png') return {fmt:'png', ext:'.png', mime:'image/png', bytes:gpSt.bytes};
+    return null;
+  }
   if(fmt==='webp'){
     if(gpSt.bytes) return {fmt:'webp', ext:'.webp', mime:'image/webp', bytes:gpSt.bytes};
     return null;
@@ -12487,7 +12594,7 @@ function gpShrinkGifRowUpd(){
   if(!row) return;
   var show=false;
   try{
-    show = !!(gpOutFmt()==='gif' && gpHasAnimCarrier());
+    show = !!((gpOutFmt()==='gif'||gpFmtMix()) && gpHasAnimCarrier());
   }catch(e){ show=false; }
   row.style.display=show?'flex':'none';
 }
@@ -12820,17 +12927,15 @@ async function gpAppendCarriers(files){
     for(var i=0;i<files.length;i++){
       var u8=new Uint8Array(await files[i].arrayBuffer());
       var item=await gpCarrierMakeItem(u8, files[i].type||'', files[i].name||'');
-      var dup=false;
-      for(var k=0;k<_gpSegCovers.length;k++){
-        if(_gpSameBytes(_gpSegCovers[k].bytes, item.bytes)){ dup=true; break; }
-      }
-      if(dup){ skipped++; continue; }
+      /* v660：允许放同一张图。轮转是按张数走的，重复一张就等于多一个槽位，
+         想让大动图只轮到一次、给后面的段多留余量，就靠这个凑张数 */
+      if(_gpSegCovers.length>=24){ skipped++; continue; }
       _gpSegCovers.push(item); added++;
     }
     await gpSyncCarrierNote();
     gpUpdEst();
-    if(added) gpSegSay('已加上 '+added+' 张载体，现在一共 '+_gpSegCovers.length+' 张，按段轮转','ok');
-    else if(skipped) gpSegSay('这几张和已有的重复，没有重复放进去','ok');
+    if(added) gpSegSay('已加上 '+added+' 张表图，现在一共 '+_gpSegCovers.length+' 张，按段轮转（同一张可以重复放）','ok');
+    else if(skipped) gpSegSay('表图最多 24 张，先移除几张再加','ok');
   }catch(e){
     gpSegSay('载体没加上：'+((e&&e.message)||e),'err');
   }
@@ -12850,6 +12955,7 @@ function gpSetOutFmt(v){
   }catch(e){ return false; }
 }
 function gpSyncFmtForGif(){
+  if(gpFmtMix()) return false;
   if(gpOutFmt()==='gif') return false;
   if(!gpSetOutFmt('gif')) return false;
   _gpFmtAutoGif=true;
@@ -12857,6 +12963,7 @@ function gpSyncFmtForGif(){
   return true;
 }
 function gpSyncFmtForStill(){
+  if(gpFmtMix()) return false;
   if(!_gpFmtAutoGif) return false;
   _gpFmtAutoGif=false;
   if(gpOutFmt()==='png') return false;
@@ -12876,7 +12983,7 @@ function gpAddCarrier(f){
   /* 静态图：按成品格式承载。成品选 PNG 时直接用 PNG，不做 256 色量化；只有成品要 GIF 才转 GIF */
   try{ gpSyncFmtForStill(); }catch(e){}
   var fmt=gpOutFmt();
-  if(fmt==='png'){ gpSt.bytes=null; gpCarrierToPng(f); }
+  if(fmt==='png'||fmt==='mix'){ gpSt.bytes=null; gpCarrierToPng(f); }
   else if(fmt==='webp'){ gpSt.png=null; gpConvertToWebp(f); }
   else { gpSt.png=null; gpConvertToGif(f); }
 }
@@ -12931,12 +13038,17 @@ async function gpCarrierToPng(f){
 function gpFmtChanged(fromAuto){
   if(!fromAuto) _gpFmtAutoGif=false;
   try{ gpSegGifRowUpd(); }catch(e){}
+  try{ gpLimDefaults(); }catch(e){}
   gpUpdEst();
   var f=gpSt.file; if(!f) return;
   var isGif=/gif/i.test(f.type||'')||/\.gif$/i.test(f.name||'');
   if(GP_RC_ON) return;
   var fmt=gpOutFmt();
-  if(fmt==='gif'){ if(!isGif && !gpSt.bytes) gpConvertToGif(f); }
+  if(fmt==='mix'){
+    if(isGif){ gpSt.png=null; gpUseRawGif(f); }
+    else if(!(gpSt.png&&gpSt.png.length)){ gpSt.bytes=null; gpCarrierToPng(f); }
+  }
+  else if(fmt==='gif'){ if(!isGif && !gpSt.bytes) gpConvertToGif(f); }
   else if(fmt==='webp'){ if(!gpSt.bytes || !gpWebpIsRiff(gpSt.bytes)) gpConvertToWebp(f); }
   else if(!(gpSt.png&&gpSt.png.length)){ gpCarrierToPng(f); }
 }
@@ -13051,7 +13163,7 @@ function gpUseRawGif(f){
     img.onload=function(){
       var tail=gpTailBytes(gpSt.bytes);
       document.getElementById('gpCarrier').textContent=
-        f.name+' · GIF 原样 · '+(img.naturalWidth||'?')+'×'+(img.naturalHeight||'?')+' · '+gpFmt(gpSt.bytes.length);
+        f.name+' · GIF 原样 · '+(img.naturalWidth||'?')+'×'+(img.naturalHeight||'?')+' · '+gpFmt(gpSt.bytes?gpSt.bytes.length:0);
       var note=null;
       document.getElementById('gpCarrierBox').style.display='flex';
       var cTip=document.getElementById('gpCarrierTip'); if(cTip) cTip.style.display='none';
@@ -13331,6 +13443,7 @@ function gpSecPtrUp(){
 
 function gpUpdEst(){
   try{ gpShrinkGifRowUpd(); }catch(e){}
+  try{ gpLimRowUpd(); }catch(e){}
   var est=document.getElementById('gpEst'), btn=document.getElementById('gpBuildBtn');
   if(!est||!btn) return;
   est.style.display='';
@@ -13341,44 +13454,76 @@ function gpUpdEst(){
   btn.disabled=!(secOk&&carOk);
   if(!carOk&&!secOk){ est.textContent=''; est.style.display='none'; return; }
   if(!carOk){ est.textContent='还差一张表图载体'; return; }
-  /* v630：占用读数 —— 表图 / 里图 / 上限 分开摆清楚
-     口径跟分切代码一致：1MB=1000000 字节；每张可用 = (上限 - 表图 - 420)/1.006 */
+  /* v659：多张表图是「按段轮转、每张成品只装自己那一张」。
+     以前读数一律拿第一张（常常就是那张大的动图）乘张数，把后面小表图也算成大的，
+     张数和「表图占多少」都会算虚。现在逐张按各自体积算，口径与分切一致。 */
   function zzMB(n){ return n>=1000000 ? (n/1000000).toFixed(1)+'MB' : Math.max(0,Math.round(n/1000))+'KB'; }
-  var carLen=carBytes.length;
+  var cSizes=[], cAnim=[], ci, cv0;
+  if(typeof _gpSegCovers!=='undefined' && _gpSegCovers && _gpSegCovers.length){
+    for(ci=0;ci<_gpSegCovers.length;ci++){
+      cv0=_gpSegCovers[ci];
+      if(cv0&&cv0.bytes&&cv0.bytes.length){ cSizes.push(cv0.bytes.length); cAnim.push(gpCoverAnim(cv0)); }
+    }
+  }
+  if(!cSizes.length){ cSizes=[carBytes.length]; cAnim=[gpCoverAnim({fmt:gpBytesKind(carBytes)||'png', bytes:carBytes})]; }
+  var carTot=0, carMax=0;
+  for(ci=0;ci<cSizes.length;ci++){ carTot+=cSizes[ci]; if(cSizes[ci]>carMax) carMax=cSizes[ci]; }
   var secLen=gpSecrets.reduce(function(a,b){ return a+(b.size||0); },0);
   var hasSecLen=gpSecrets.length>0;
   var secText=hasSecLen?zzMB(secLen):(mainN>0?('主隐图 '+mainN+' 个'):'未选');
-  var mbEl=document.getElementById('gpMaxMB');
-  var cap=mbEl?parseFloat(mbEl.value):0;
+  var __mixL=gpFmtMix();
+  var cap=gpMbNum('gpMaxMB');
   var limitB=cap>0?cap*1000000:0;
-  var hot=limitB>0&&carLen/limitB>0.15;   /* 表图吃掉 15% 以上预算就提醒一下 */
-  var carTxt='表图 <b style="color:'+(hot?'#e0a24a':'var(--text)')+';font-weight:600">'+zzMB(carLen)+'</b>';
+  var __limG=(__mixL? gpLimGifBytes() : limitB);
+  var __capB=(limitB>0? limitB : (__mixL? GP_UNL : 0));
+  var __capOf=function(i2){
+    var __lim2=(__mixL && cAnim[i2])? __limG : __capB;
+    return __lim2>=GP_UNL? GP_UNL : Math.floor(__lim2-cSizes[i2]-100000);
+  };
+  var __zzTxt=function(b){ return b>=GP_UNL? '不限' : zzMB(b); };
+  var __hotBase=(__capB<GP_UNL? __capB : (__limG<GP_UNL? __limG : 0));
+  var hot=__hotBase>0&&carMax/__hotBase>0.15;
+  var carTxt='表图 <b style="color:'+(hot?'#e0a24a':'var(--text)')+';font-weight:600">'+zzMB(carTot)+'</b>'
+    +(cSizes.length>1?('<span style="color:var(--muted)">（'+cSizes.length+' 张，最大一张 '+zzMB(carMax)+'）</span>'):'');
   est.style.color='var(--muted)';
-  if(!(cap>0)){
-    est.innerHTML=carTxt+' · 里图 <b style="color:var(--text)">'+secText+'</b> = '+zzMB(carLen+secLen)+'（上限留空：整包装一张）';
+  if(!(cap>0) && !(__mixL && __limG<GP_UNL)){
+    est.innerHTML=carTxt+' · 里图 <b style="color:var(--text)">'+secText+'</b> = '+zzMB(carTot+secLen)+'（上限留空：整包装一张）';
     return;
   }
-  var use=Math.floor((limitB-carLen-420)/1.006);
-  var head=carTxt+' · 里图 <b style="color:var(--text)">'+secText+'</b> ／ 上限 <b style="color:var(--text)">'+cap+'MB</b>';
-  if(!(use>65536)){
-    est.innerHTML=head+'<br><span style="color:#e06c5b">表图自己就把上限吃满了（只剩 '+zzMB(limitB-carLen)+' 可装），换小表图或调大上限</span>';
+  /* 与分切同一口径：每张可用 = 这一张的上限 − 这张表图 − 100KB 封装余量 */
+  var head=carTxt+' · 里图 <b style="color:var(--text)">'+secText+'</b> ／ 上限 <b style="color:var(--text)">'
+    +(__mixL? ('动图 '+gpMbTxtB(__limG)+' / 静图 '+gpMbTxtB(__capB)) : (cap+'MB'))+'</b>';
+  var loU=Infinity, hiU=-Infinity, ci2, u0;
+  for(ci2=0;ci2<cSizes.length;ci2++){ u0=__capOf(ci2); if(u0<loU) loU=u0; if(u0>hiU) hiU=u0; }
+  if(!(loU>65536)){
+    est.innerHTML=head+'<br><span style="color:#e06c5b">表图自己就把上限吃满了（每个成品只剩 '+__zzTxt(loU)+' 可装），换小表图或调大上限</span>';
     return;
   }
   if(!hasSecLen){
     if(mainN>0){ est.innerHTML=head+'（按实际字节自动分张）'; return; }
-    est.innerHTML=head+' → 每张里图最多还能装 '+zzMB(use)+'（还没选里图）';
+    est.innerHTML=head+' → 每张里图最多还能装 '+(loU===hiU?__zzTxt(hiU):(hiU>=GP_UNL? (__zzTxt(loU)+' 起（静图成品不限）'):(__zzTxt(loU)+'–'+__zzTxt(hiU))))+'（还没选里图）';
     return;
   }
-  var n=Math.ceil(secLen/use);
-  if(n<=1){
-    est.innerHTML=head+' → 装得下，还剩 '+zzMB(use-secLen);
-  }else{
-    est.innerHTML=head
-      +'<br>每张里图最多 '+zzMB(use)+'，会切成 <b style="color:#e0a24a;font-weight:600">'+n+' 张</b>'
-      +'（表图每张都占 '+zzMB(carLen)+'，共多占 '+zzMB(carLen*(n-1))+'）';
+  /* 按段轮转逐张累加：第 k 张成品用第 k%N 张表图，装到这张的余量为止 */
+  var n=0, rest=secLen, usedCaps=[], usedCar=0, guard=0, pi, u1;
+  while(rest>0 && guard<400){
+    pi=n%cSizes.length;
+    u1=__capOf(pi);
+    usedCaps.push(u1); usedCar+=cSizes[pi];
+    if(u1>=GP_UNL){ rest=0; n++; guard++; break; }
+    rest-=u1; n++; guard++;
   }
+  if(n<=1){
+    est.innerHTML=head+' → 装得下，还剩 '+(usedCaps[0]>=GP_UNL? '不限' : __zzTxt(Math.max(0,usedCaps[0]-secLen)));
+    return;
+  }
+  var mnC=usedCaps[0], mxC=usedCaps[0], k4;
+  for(k4=0;k4<usedCaps.length;k4++){ if(usedCaps[k4]<mnC) mnC=usedCaps[k4]; if(usedCaps[k4]>mxC) mxC=usedCaps[k4]; }
+  est.innerHTML=head
+    +'<br>会切成 <b style="color:#e0a24a;font-weight:600">'+n+' 张</b>，每张里图最多 '
+    +(mnC===mxC?__zzTxt(mxC):__zzTxt(mnC)+'–'+__zzTxt(mxC))+'（各按自己那张表图算）'
+    +'<br>这 '+n+' 张的表图一共占 '+zzMB(usedCar)+(cSizes.length>1?('，不是每张都 '+zzMB(carMax)):'');
 }
-
 /* ===== 内置 GIF89a 编码器：把任意图片像素转成 GIF 载体 ===== */
 /* LZW 编码（GIF 变体，码宽 9→12，满 4096 发 CLEAR） */
 function gpLzw(indices,minCode){
@@ -13635,17 +13780,24 @@ async function gpBuildParts(list, mb){
     var segRes=await gpBuildSegs(list, mb);
     if(segRes==='done'||segRes==='stop') return;
   }
+  var __mixL=gpFmtMix();
   var limit=Math.floor(mb*1000000);
+  var __limG=__mixL? gpLimGifBytes() : limit;
+  if(__mixL && !(limit>0)) limit=GP_UNL;
+  var __limCov=function(cvv){ if(!__mixL) return limit; return gpCoverAnim(cvv)? __limG : limit; };
   /* 单张可用数据量：按所有载体里最小的一张算，换哪张都不会超上限 */
   var capMin=Infinity, _nCv=Math.max(1,_gpSegCovers.length), _ci;
   for(_ci=0;_ci<_nCv;_ci++){
     var _cl=_gpSegCovers.length?_gpSegCovers[_ci].bytes.length:cb.length;
-    var _u=limit-_cl-420;
+    var _lcv=__limCov(_gpSegCovers.length?_gpSegCovers[_ci]:null);
+    if(_lcv>=GP_UNL) continue;
+    var _u=_lcv-_cl-420;
     if(_u<capMin) capMin=_u;
   }
+  if(!isFinite(capMin)) capMin=GP_UNL;
   capMin=Math.floor(capMin/1.006);
   if(!(capMin>65536)){ say('载体本身 '+gpFmt(cbMax)+' 已接近或超过上限，请把上限调大或换小一点的载体',1); return 'stop'; }
-  say('正在按 '+mb+' MB 自动装张…');
+  say('正在按 '+(__mixL? ('动图 '+gpMbTxtB(__limG)+' / 静图 '+gpMbTxtB(limit)) : (mb+' MB'))+' 自动装张…');
   try{
     /* 只按体积排方案，字节用到才读：49 个文件 168 MB 也不会一次全吃进内存 */
     var queue=[], qi;
@@ -13733,7 +13885,8 @@ async function gpBuildParts(list, mb){
         if(!Fcur || !Fcur.bytes || !Fcur.bytes.length){ say('载体读取失败，先选一张载体再试',1); return 'stop'; }
         var FC=await gpStampCarrier(Fcur,'',metaObj,rcBuf);
         var res = FC.fmt==='webp' ? gpInjectWebp(FC.bytes,payload) : gpWrap(FC,payload);
-        if(res.length>limit && P.kind==='bundle' && P.files.length>1){
+        var __Lp=__limCov(gpSegCoverAt(j,F));
+        if(__Lp<GP_UNL && res.length>__Lp && P.kind==='bundle' && P.files.length>1){
           /* 略超上限：最后一个文件退出来单独排一张，再重做本张 */
           var lastF=P.files.pop();
           P.total-=lastF.size; P.names-=gpUtf8(lastF.name).length;
@@ -13756,14 +13909,15 @@ async function gpBuildParts(list, mb){
     if(dlEl) dlEl.style.display='none';
     var parts=document.getElementById('gpParts');
     parts.style.display='';
-    var nh='<div style="font-size:12px;color:var(--text);margin:2px 0 6px">共 '+items.length+' 张成品，每张 ≤ '+mb+' MB（含载体）</div>';
+    var __limTxt3=(__mixL? ('每张'+gpLimBothTxt(__limG,limit)):('每张 ≤ '+mb+' MB'));
+    var nh='<div style="font-size:12px;color:var(--text);margin:2px 0 6px">共 '+items.length+' 张成品，'+__limTxt3+'（含载体）</div>';
     for(var jj=0;jj<items.length;jj++){ nh+=gpPartCard(jj, items, jobs); }
     nh+='<button type="button" class="btn btn-primary" onclick="gpDlAll()" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#f0bd6e,#c98a3a);color:#22304a;border:0;font-weight:700">全部保存（'+items.length+' 张）</button>';
     parts.innerHTML=nh;
     out.style.display='';
     document.getElementById('gpAfter').textContent='还原方法：切到「解图」页，把这 '+items.length+' 张一起选中（多选或一起拖进去），一次剥出全部文件；被切开的大文件按卷号自动拼回。';
     var tails=gpPngAnimNote();
-    say('完成：'+list.length+' 个文件装进 '+items.length+' 张成品（每张 ≤ '+mb+' MB），平均每张 '+((list.length/items.length).toFixed(1))+' 个'+(tails?('。'+tails):'')+(window.__gpGifFail?'。载体转 GIF 失败，这批按 PNG 出（先把载体缩小或换成 GIF 载体）':''),'ok');
+    say('完成：'+list.length+' 个文件装进 '+items.length+' 张成品（'+(__mixL? gpLimBothTxt(__limG,limit) : ('每张 ≤ '+mb+' MB'))+'），平均每张 '+((list.length/items.length).toFixed(1))+' 个'+(tails?('。'+tails):'')+(window.__gpGifFail?'。载体转 GIF 失败，这批按 PNG 出（先把载体缩小或换成 GIF 载体）':''),'ok');
     gpUpdEst();
   }catch(e){ say('打包失败：'+((e&&e.message)||e),1); }
 }
@@ -13870,9 +14024,9 @@ async function gpBuild(){
   } else {
     say('先选要藏进去的里图（本区块选，或去主隐图里选）',1); return;
   }
-  var mbEl=document.getElementById('gpMaxMB');
-  var mbV=mbEl?parseFloat(mbEl.value):0;
-  if(mbV>0){
+  var mbV=gpMbNum('gpMaxMB');
+  var __gifOnlyV=(gpFmtMix()? gpMbNum('gpMaxMBGif') : 0);
+  if(mbV>0 || __gifOnlyV>0){
     if(!GP_RC_ON){ await gpBuildParts(list, mbV); return; }   // 未开网格：按上限分卷
     // 开了救生网格：只出整张（分卷成品不带小样），先核对能不能装进上限
     var limitB=mbV*1048576, secTotal=0, carLen=(gpSt.png&&gpSt.png.length)?gpSt.png.length:(gpSt.bytes?gpSt.bytes.length:0);
