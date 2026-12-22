@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--PAGE:v653-->
+<!--PAGE:v658-->
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="UTF-8">
@@ -730,7 +730,7 @@ window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
     paintEnv();
   }
   function zzEnvReport(){
-    var m=ZZ_ENV.meta||{}, out=['作战实验室 4.64 · 运行环境自检'];
+    var m=ZZ_ENV.meta||{}, out=['作战实验室 4.65 · 运行环境自检'];
     try{ out.push('时间 '+new Date().toLocaleString('zh-CN',{hour12:false})); }catch(e){}
     out.push('浏览器 '+(m.br||'—')+(m.app?' · App 内':'')+(m.desk?' · 桌面壳':'')+' · '+(m.proto||'')+' · '+(m.vw||'?')+'×'+(m.vh||'?')+'@'+(m.dpr||1));
     out.push('设备 '+(m.hc||'?')+' 核 / 内存 '+(m.dm?m.dm+'GB':'未知'));
@@ -783,7 +783,7 @@ window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
     var head='<div style="flex:0 0 auto;padding:12px 12px 8px;border-bottom:1px solid color-mix(in srgb,var(--text) 10%,transparent)">'
       +'<div style="display:flex;align-items:center;justify-content:space-between">'
       +'<b style="font-size:13px;letter-spacing:.5px">运行环境自检</b>'
-      +'<span style="font-size:11px;color:var(--muted)">页面 4.64</span></div>'
+      +'<span style="font-size:11px;color:var(--muted)">页面 4.65</span></div>'
       +'<div style="font-size:11px;color:var(--muted);margin-top:2px">'+(m.br||'检测中…')+(m.app?' · App 内':'')+' · '+(m.proto||'')+' · '+(m.hc||'?')+' 核'+(m.dm?(' / '+m.dm+'GB'):'')+'</div>'
       +(m.proto==='file'?'<div style="font-size:10.5px;color:var(--muted);margin-top:3px">本地文件方式打开：OPFS 与持久化会受限，网站版/App 里正常</div>':'')
       +(ZZ_ENV.ready&&ZZ_ENV.fails.length?('<div style="font-size:11.5px;color:var(--err);margin-top:4px">不支持 '+ZZ_ENV.fails.length+' 项：'+ZZ_ENV.fails.join('、')+'</div>'):'')
@@ -960,7 +960,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.64</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.65</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   </header>
@@ -969,12 +969,17 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.64</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.65</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
 <section class="upd-sec">
-<div class="upd-ver">4.64<em>本次</em></div>
+<div class="upd-ver">4.65<em>本次</em></div>
+<div class="upd-line"><span class="upd-tag add">新增</span><span>视频转 GIF 能在预览上框选画面的一块，只把这块转成动图，和截取时间段能叠加。</span></div>
+<div class="upd-line"><span class="upd-tag fix">修复</span><span>框选状态下预览不能播放、偶发整张透明转不出来的问题。</span></div>
+</section>
+<section class="upd-sec">
+<div class="upd-ver">4.64</div>
 <div class="upd-line"><span class="upd-tag add">新增</span><span>视频转 GIF 能截一段直接出动图，预览上打点选首尾，抽帧多了 25 fps。</span></div>
 <div class="upd-line"><span class="upd-tag fix">修复</span><span>尺寸默认改成 240；视频面板几个选项并成一排。</span></div>
 </section>
@@ -4645,14 +4650,15 @@ window.pkUnmixSilent=function(bs,dir,ratio){
   <summary style="position:relative;padding-right:42px">Webp/视频转GIF（可截段）<button type="button" class="zzq" data-q="Webp/视频转GIF：把 WebP 动画或 MP4 等视频逐帧解出来，重排成 GIF89a 动图，贴吧、频道、微信都能直接发。
 ① 内核：WebP 靠浏览器自带的逐帧解码（要 Chrome / Android WebView 94 以上）；视频靠浏览器自己的视频解码，H.265/HEVC 这类解不了的编码会直接报错，先用 MP4 修剪工具转一遍。
 ② 选文件：WebP 和视频可以混选，点选、拖进来、Ctrl+V 都行，一个文件一个成品。
-③ 视频抽帧：视频按这里的帧率抽帧，默认 15fps；视频原始帧率浏览器读不准，别指望 100% 全帧。最多 400 帧，超长会自动降帧率并写在结果里。填了截取范围就只转那一段，帧数和时长都只算这一段。
-④ 尺寸：自动档把长边（长宽较大的那边）缩到 720/480/360/240，另一边按比例，原本就更小的不放大；默认自动 240，也可选原尺寸。
+③ 视频抽帧：视频按这里的帧率抽帧，默认 15fps；视频原始帧率浏览器读不准，别指望 100% 全帧。最多 1200 帧，超长会自动降帧率并写在结果里。填了截取范围就只转那一段，帧数和时长都只算这一段。
+④ 尺寸：自动档把长边（长宽较大的那边）缩到 720/480/360/240，另一边按比例，原本就更小的不放大；默认自动 240，也可选原尺寸；框选了画面区域时，长边按这个框的长边算。
 ⑤ 颜色：GIF 每帧自带色表，256 = 尽量还原；128 / 64 / 32 更小，渐变会有台阶。
 ⑥ 帧率（只对 WebP）：100% = 全帧；50% = 隔帧留一，跳过的帧延时累加到保留帧，总时长不变。视频不看这一项。
 ⑦ 帧差分：每帧只写变动的矩形块，背景不动的画面能省很多，画面无损。
 ⑧ 透明：GIF 只有「透 / 不透」，半透明像素按透明处理；同一动图里透明帧和不透明帧混用时会露出上一帧。
 ⑨ 体积：每帧都要带色表，通常比原文件大，嫌大就降颜色、降尺寸或降帧率。
-⑩ 帧延时最小 2/100 秒（GIF 播放下限）。">?</button></summary>
+⑩ 帧延时最小 2/100 秒（GIF 播放下限）。
+⑪ 画面裁切：点「框选画面区域」在预览上拖一个框，只截画面里的这一块，时间截段照样生效；点「整幅画面」退回全画面。">?</button></summary>
   <div style="margin-top:14px">
     <div class="drop" id="wp2g_drop" onclick="document.getElementById('wp2g_file').click()">
       <div class="label">选文件（WebP 动图 / 静态 WebP / MP4 等视频，可多选）</div>
@@ -4701,7 +4707,27 @@ window.pkUnmixSilent=function(bs,dir,ratio){
         </label>
       </div>      <div id="wp2g_vwrap" style="display:none;margin-top:10px">
         <div class="hint" id="wp2g_vhint" style="margin-top:6px"></div>
-        <video id="wp2g_prev" controls preload="metadata" playsinline webkit-playsinline style="width:100%;max-height:38vh;border-radius:8px;background:#000;display:none;margin-top:10px"></video>
+        <div id="wp2g_pw" style="position:relative;display:none;margin-top:10px;line-height:0;overflow:hidden;border-radius:8px">
+          <video id="wp2g_prev" controls preload="metadata" playsinline webkit-playsinline style="width:100%;max-height:38vh;border-radius:8px;background:#000;display:block"></video>
+          <div id="wp2g_ov" style="position:absolute;left:0;top:0;right:0;bottom:0;display:none;z-index:2;pointer-events:none"></div>
+          <div id="wp2g_dim" style="position:absolute;left:0;top:0;right:0;bottom:0;display:none;z-index:2;pointer-events:none">
+            <div id="wp2g_dt" style="position:absolute;left:0;top:0;right:0;height:0;background:rgba(0,0,0,.5)"></div>
+            <div id="wp2g_db" style="position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.5)"></div>
+            <div id="wp2g_dl" style="position:absolute;left:0;top:0;width:0;height:0;background:rgba(0,0,0,.5)"></div>
+            <div id="wp2g_dr" style="position:absolute;right:0;top:0;width:0;height:0;background:rgba(0,0,0,.5)"></div>
+          </div>
+          <div id="wp2g_rect" style="position:absolute;display:none;z-index:3;box-sizing:border-box;border:1px solid #ffcc44;pointer-events:none;touch-action:none">
+            <span data-hd="nw" style="position:absolute;left:0;top:0;width:14px;height:14px;background:#ffcc44;border-radius:3px;pointer-events:auto;touch-action:none"></span>
+            <span data-hd="ne" style="position:absolute;right:0;top:0;width:14px;height:14px;background:#ffcc44;border-radius:3px;pointer-events:auto;touch-action:none"></span>
+            <span data-hd="sw" style="position:absolute;left:0;bottom:0;width:14px;height:14px;background:#ffcc44;border-radius:3px;pointer-events:auto;touch-action:none"></span>
+            <span data-hd="se" style="position:absolute;right:0;bottom:0;width:14px;height:14px;background:#ffcc44;border-radius:3px;pointer-events:auto;touch-action:none"></span>
+          </div>
+        </div>
+        <div id="wp2g_crow" style="display:none;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-ghost" id="wp2g_pickbtn" style="flex:1 1 40%;width:auto;display:inline-block;font-size:13px;padding:9px 6px" onclick="wp2gPickToggle()">框选画面区域</button>
+          <button type="button" class="btn btn-ghost" style="flex:1 1 40%;width:auto;display:inline-block;font-size:13px;padding:9px 6px" onclick="wp2gCropClear()">整幅画面</button>
+        </div>
+        <div class="hint" id="wp2g_chint" style="display:none;margin-top:6px"></div>
         <div class="hint" id="wp2g_now" style="margin-top:6px;display:none"></div>
         <div id="wp2g_marks" style="display:none;gap:8px;margin-top:8px;flex-wrap:wrap">
           <button type="button" class="btn btn-ghost" style="flex:1 1 40%;width:auto;display:inline-block;font-size:13px;padding:9px 6px" onclick="wp2gMark('s')">标起点（当前时间）</button>
@@ -16770,10 +16796,185 @@ function wp2gNowUpd(){
   var t=v.currentTime||0, d=isFinite(v.duration)? v.duration : 0;
   el.textContent='当前 '+t.toFixed(1)+' 秒'+(d? ' / 共 '+d.toFixed(1)+' 秒':'');
 }
+
+/* ---------- 画面裁切：预览上拖框，只截画面里的一块 ---------- */
+var wp2gCrop=null, wp2gPickMode=false, wp2gDrag=null, wp2gCropBound=false;
+function wp2gRectEl(){ return document.getElementById('wp2g_rect'); }
+function wp2gOvEl(){ return document.getElementById('wp2g_ov'); }
+function wp2gPwEl(){ return document.getElementById('wp2g_pw'); }
+/* 视频画面在 #wp2g_pw 里的真实位置（element 有 max-height，可能出现黑边） */
+function wp2gContentBox(){
+  var v=wp2gPrevEl(), pw=wp2gPwEl();
+  if(!v || !pw) return null;
+  var vb=v.getBoundingClientRect(), pb=pw.getBoundingClientRect();
+  if(!vb.width || !vb.height) return null;
+  var vw=v.videoWidth||0, vh=v.videoHeight||0;
+  if(!vw || !vh) return {left:vb.left-pb.left, top:vb.top-pb.top, w:vb.width, h:vb.height, vw:0, vh:0};
+  var s=Math.min(vb.width/vw, vb.height/vh), w=vw*s, h=vh*s;
+  return {left:vb.left-pb.left+(vb.width-w)/2, top:vb.top-pb.top+(vb.height-h)/2, w:w, h:h, vw:vw, vh:vh};
+}
+function wp2gCropHint(){
+  var el=document.getElementById('wp2g_chint'), v=wp2gPrevEl();
+  if(!el) return;
+  el.style.display=(v && v.style.display!=='none')? '' : 'none';
+  var box=wp2gContentBox(), vw=(box&&box.vw)||0, vh=(box&&box.vh)||0;
+  el.style.color='var(--muted)';
+  if(!wp2gCrop || !vw || !vh){
+    el.textContent='默认整幅画面；只想留画面里一块，点「框选画面区域」后在上面拖一个框';
+    return;
+  }
+  var x=Math.round(wp2gCrop.x*vw), y=Math.round(wp2gCrop.y*vh);
+  var w=Math.max(1,Math.round(wp2gCrop.w*vw)), h=Math.max(1,Math.round(wp2gCrop.h*vh));
+  el.textContent='画面区域 '+w+'×'+h+'（左上 '+x+','+y+'），尺寸档按这块的长边算';
+}
+function wp2gPaintCrop(){
+  var r=wp2gRectEl(), box=wp2gContentBox();
+  if(!r) return;
+  if(!wp2gCrop || !box){ r.style.display='none'; wp2gDimPaint(null); wp2gCropHint(); return; }
+  r.style.display='block';
+  r.style.left=(box.left+wp2gCrop.x*box.w).toFixed(1)+'px';
+  r.style.top=(box.top+wp2gCrop.y*box.h).toFixed(1)+'px';
+  r.style.width=Math.max(2,wp2gCrop.w*box.w).toFixed(1)+'px';
+  r.style.height=Math.max(2,wp2gCrop.h*box.h).toFixed(1)+'px';
+  r.style.pointerEvents=wp2gPickMode? 'auto' : 'none';
+  r.style.cursor='move';
+  wp2gDimPaint(box);
+  wp2gCropHint();
+}
+function wp2gDimPaint(box){
+  var dim=document.getElementById('wp2g_dim');
+  if(!dim) return;
+  if(!wp2gPickMode || !wp2gCrop || !box){ dim.style.display='none'; return; }
+  dim.style.display='block';
+  var L=box.left+wp2gCrop.x*box.w, T=box.top+wp2gCrop.y*box.h;
+  var R=L+wp2gCrop.w*box.w, B=T+wp2gCrop.h*box.h;
+  var dt=document.getElementById('wp2g_dt'), db=document.getElementById('wp2g_db'),
+      dl=document.getElementById('wp2g_dl'), dr=document.getElementById('wp2g_dr');
+  if(dt){ dt.style.height=Math.max(0,T)+'px'; }
+  if(db){ db.style.top=Math.max(0,B)+'px'; }
+  if(dl){ dl.style.top=Math.max(0,T)+'px'; dl.style.width=Math.max(0,L)+'px'; dl.style.height=Math.max(0,B-T)+'px'; }
+  if(dr){ dr.style.top=Math.max(0,T)+'px'; dr.style.width=Math.max(0,box.left+box.w-R)+'px'; dr.style.height=Math.max(0,B-T)+'px'; }
+}
+function wp2gPt(e){
+  var ov=wp2gOvEl(), box=wp2gContentBox();
+  if(!ov || !box || !box.w || !box.h) return null;
+  var ob=ov.getBoundingClientRect();
+  var nx=(e.clientX-ob.left-box.left)/box.w, ny=(e.clientY-ob.top-box.top)/box.h;
+  return {x:Math.max(0,Math.min(1,nx)), y:Math.max(0,Math.min(1,ny))};
+}
+function wp2gCropDragTo(nx,ny){
+  var d=wp2gDrag;
+  if(!d) return;
+  var MIN=0.06, o=d.orig;
+  if(d.mode==='new'){
+    if(!d.started){
+      if(Math.abs(nx-d.ax)<0.008 && Math.abs(ny-d.ay)<0.008) return;   /* 手指没动：当点击处理 */
+      d.started=true;
+      try{ wp2gPrevEl().pause(); }catch(e0){}
+    }
+    var x0=Math.min(d.ax,nx), y0=Math.min(d.ay,ny), x1=Math.max(d.ax,nx), y1=Math.max(d.ay,ny);
+    wp2gCrop={x:x0, y:y0, w:Math.max(0,x1-x0), h:Math.max(0,y1-y0)};
+  } else if(d.mode==='move'){
+    wp2gCrop={x:Math.max(0,Math.min(1-o.w, o.x+(nx-d.ax))),
+              y:Math.max(0,Math.min(1-o.h, o.y+(ny-d.ay))), w:o.w, h:o.h};
+  } else {
+    var l=o.x, t=o.y, rr=o.x+o.w, bb=o.y+o.h;
+    if(d.mode.indexOf('w')>=0) l=Math.max(0,Math.min(rr-MIN,nx));
+    if(d.mode.indexOf('e')>=0) rr=Math.min(1,Math.max(l+MIN,nx));
+    if(d.mode.indexOf('n')>=0) t=Math.max(0,Math.min(bb-MIN,ny));
+    if(d.mode.indexOf('s')>=0) bb=Math.min(1,Math.max(t+MIN,ny));
+    wp2gCrop={x:l, y:t, w:Math.max(MIN,rr-l), h:Math.max(MIN,bb-t)};
+  }
+  wp2gPaintCrop();
+}
+function wp2gCropBind(){
+  if(wp2gCropBound) return;
+  var ov=wp2gOvEl(), r=wp2gRectEl();
+  if(!ov) return;
+  wp2gCropBound=true;
+  function down(e, kind){
+    if(!wp2gPickMode) return;
+    var p=wp2gPt(e);
+    if(!p) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if((kind==='move' || kind.charAt(0)==='r') && wp2gCrop){
+      try{ wp2gPrevEl().pause(); }catch(e0){}
+      wp2gDrag={mode:kind, ax:p.x, ay:p.y, orig:{x:wp2gCrop.x, y:wp2gCrop.y, w:wp2gCrop.w, h:wp2gCrop.h}};
+    } else {
+      wp2gDrag={mode:'new', ax:p.x, ay:p.y, started:false,
+                orig:(wp2gCrop? {x:wp2gCrop.x, y:wp2gCrop.y, w:wp2gCrop.w, h:wp2gCrop.h} : null)};
+    }
+  }
+  var pw=wp2gPwEl(), vid=wp2gPrevEl();
+  if(pw){
+    pw.addEventListener('pointerdown', function(e){
+      if(!wp2gPickMode) return;
+      if(r && (e.target===r || (r.contains && r.contains(e.target)))) return;   /* 框本体和四角由自己的监听处理 */
+      if(vid){
+        var vb=vid.getBoundingClientRect();
+        if(e.clientY > vb.bottom-44) return;   /* 底部控件条：留给原生播放/进度条，不拦 */
+      }
+      down(e,'new');
+    });
+  }
+  if(r){
+    r.addEventListener('pointerdown', function(e){
+      var hd=(e.target && e.target.getAttribute)? (e.target.getAttribute('data-hd')||'') : '';
+      down(e, hd? ('r'+hd) : 'move');
+    });
+  }
+  window.addEventListener('pointermove', function(e){
+    if(!wp2gDrag) return;
+    var p=wp2gPt(e);
+    if(!p) return;
+    e.preventDefault();
+    wp2gCropDragTo(p.x, p.y);
+  }, {passive:false});
+  window.addEventListener('pointerup', function(){
+    if(!wp2gDrag) return;
+    var d=wp2gDrag;
+    wp2gDrag=null;
+    if(d.mode==='new' && !d.started){
+      wp2gCrop=d.orig;                       /* 只是点了一下：不动框，切播放/暂停 */
+      var v0=wp2gPrevEl();
+      if(v0){ try{ if(v0.paused) v0.play(); else v0.pause(); }catch(e1){} }
+    } else if(d.mode==='new' && (!wp2gCrop || wp2gCrop.w<0.04 || wp2gCrop.h<0.04)){
+      wp2gCrop=d.orig;                       /* 框太小当误触，回到原来的框 */
+    }
+    wp2gPaintCrop();
+  });
+  window.addEventListener('pointercancel', function(){ if(wp2gDrag){ wp2gDrag=null; wp2gPaintCrop(); } });
+  window.addEventListener('resize', function(){ if(wp2gCrop) wp2gPaintCrop(); });
+  var v=wp2gPrevEl();
+  if(v) v.addEventListener('loadedmetadata', function(){ wp2gPaintCrop(); });
+}
+function wp2gPickToggle(){
+  var v=wp2gPrevEl(), ov=wp2gOvEl(), btn=document.getElementById('wp2g_pickbtn'), ch=document.getElementById('wp2g_chint');
+  if(!v || v.style.display==='none') return;
+  wp2gPickMode=!wp2gPickMode;
+  if(wp2gPickMode){ try{ v.pause(); }catch(e){} }   /* 进框选先停一帧方便对位，想边放边框直接点播放 */
+  var pw2=wp2gPwEl();
+  if(pw2) pw2.style.cursor=wp2gPickMode? 'crosshair' : '';
+  if(ov) ov.style.display=wp2gPickMode? 'block':'none';
+  if(btn) btn.textContent=wp2gPickMode? '确认框选' : '框选画面区域';
+  var pw3=wp2gPwEl(); if(pw3) pw3.style.touchAction=wp2gPickMode? 'none' : '';
+  if(wp2gPickMode && ch){
+    ch.style.color='var(--muted)';
+    ch.textContent='按住拖一个框；拖四角改大小，拖框里整体挪动；点一下画面播放/暂停，底边控件条也照常能用';
+  }
+  wp2gCropBind();
+  wp2gPaintCrop();
+}
+function wp2gCropClear(){
+  wp2gCrop=null;
+  wp2gPaintCrop();
+}
 function wp2gPrevBind(){
   var v=wp2gPrevEl();
   if(!v) return;
   var nowEl=document.getElementById('wp2g_now'), marks=document.getElementById('wp2g_marks');
+  var pwEl=document.getElementById('wp2g_pw'), crowEl=document.getElementById('wp2g_crow'), chintEl=document.getElementById('wp2g_chint');
   var vid=[], i;
   for(i=0;i<wp2gJobs.length;i++){ if(wp2gJobs[i].kind==='video') vid.push(wp2gJobs[i]); }
   if(wp2gPrevUrl){ try{ URL.revokeObjectURL(wp2gPrevUrl); }catch(e){} wp2gPrevUrl=null; }
@@ -16783,6 +16984,14 @@ function wp2gPrevBind(){
     if(nowEl) nowEl.style.display='none';
     if(marks) marks.style.display='none';
     var gd0=document.getElementById('wp2g_gd'); if(gd0) gd0.style.display='none';
+    if(pwEl) pwEl.style.display='none';
+    if(crowEl) crowEl.style.display='none';
+    if(chintEl) chintEl.style.display='none';
+    wp2gCrop=null; wp2gPickMode=false;
+    var ov0=wp2gOvEl(), rc0=wp2gRectEl(), pb0=document.getElementById('wp2g_pickbtn');
+    if(ov0) ov0.style.display='none';
+    if(rc0) rc0.style.display='none';
+    if(pb0) pb0.textContent='框选画面区域';
     return;
   }
   wp2gPrevUrl=URL.createObjectURL(vid[0].file);
@@ -16796,6 +17005,16 @@ function wp2gPrevBind(){
   if(t1) t1.placeholder=(vid[0].dur? vid[0].dur.toFixed(1) : '结尾');
   v.ontimeupdate=wp2gNowUpd;
   v.onseeked=wp2gNowUpd;
+  if(pwEl) pwEl.style.display='block';
+  if(crowEl) crowEl.style.display='flex';
+  if(chintEl) chintEl.style.display='';
+  wp2gCrop=null; wp2gPickMode=false;
+  var ov1=wp2gOvEl(), rc1=wp2gRectEl(), pb1=document.getElementById('wp2g_pickbtn');
+  if(ov1) ov1.style.display='none';
+  if(rc1) rc1.style.display='none';
+  if(pb1) pb1.textContent='框选画面区域';
+  wp2gCropBind();
+  wp2gPaintCrop();
   wp2gNowUpd();
 }
 /* 标起点/标终点：和 MP4 修剪同一套手势——播到位置按一下，起点一按就暂停 */
@@ -16892,34 +17111,54 @@ function wp2gSpWebp(u8, opt){
 }
 
 /* 视频：<video> 定位到时间点再画进画布，按目标 fps 均匀抽帧 */
+/* 判断一帧里有没有不透明像素（隔点抽样，够快） */
+function wp2gHasOpaque(data){
+  var n=data.length, p;
+  for(p=3;p<n;p+=4*13){ if(data[p]>=128) return true; }
+  return false;
+}
+
 function wp2gSpVideo(file, opt){
   var v=document.createElement('video');
   var url=URL.createObjectURL(file);
   var canvas=null, ctx=null, nw=0, nh=0, dur=0, W=0, H=0, fps=15, cnt=1, gen=0, s0=0, e0=0, seg=0;
+  var cx0=0, cy0=0, cw=0, ch=0, lastGood=null;
   v.muted=true; v.preload='auto';
   v.setAttribute('playsinline','');
   v.setAttribute('webkit-playsinline','');
+  /* 挂进文档再解码：部分安卓 WebView 对游离的 video 做 drawImage 会画不出东西 */
+  v.style.cssText='position:fixed;left:-8px;top:-8px;width:2px;height:2px;opacity:0.01;pointer-events:none;border:0';
+  try{ document.body.appendChild(v); }catch(e){}
   v.src=url;
+
+  function readyWait(ms){
+    return new Promise(function(res){
+      if(v.readyState>=2 && v.videoWidth>0) return res(true);
+      var fin=false;
+      function h(){ if(v.readyState>=2 && v.videoWidth>0) done(true); }
+      function done(ok){
+        if(fin) return; fin=true;
+        try{ v.removeEventListener('loadeddata',h); v.removeEventListener('canplay',h); }catch(e){}
+        clearTimeout(to); res(ok);
+      }
+      var to=setTimeout(function(){ done(v.readyState>=2); }, ms||4000);
+      v.addEventListener('loadeddata',h);
+      v.addEventListener('canplay',h);
+    });
+  }
 
   function seekTo(t){
     return new Promise(function(res){
       var my=++gen, fin=false;
       if(Math.abs((v.currentTime||0)-t)<0.001 && v.readyState>=2){ res(my); return; }
       function ok(){
-        if(fin) return;
-        fin=true;
+        if(fin) return; fin=true;
         try{ v.removeEventListener('seeked', ok); }catch(e){}
         res(my);
       }
       v.addEventListener('seeked', ok);
       try{ v.currentTime=t; }catch(e){ ok(); return; }
-      setTimeout(function(){
-        if(my===gen && !fin){
-          fin=true;
-          try{ v.removeEventListener('seeked', ok); }catch(e){}
-          res(my);
-        }
-      }, 3000);
+      setTimeout(function(){ if(my===gen && !fin) ok(); }, 8000);
     });
   }
 
@@ -16942,6 +17181,13 @@ function wp2gSpVideo(file, opt){
           dur=isFinite(v.duration)? v.duration : 0;
           W=v.videoWidth||0; H=v.videoHeight||0;
           if(!W || !H){ rej(new Error('读不到视频画幅')); return; }
+          var cr=(opt && opt.crop) || null;
+          if(cr && cr.w>0.005 && cr.h>0.005){
+            cx0=Math.max(0, Math.min(W-1, Math.round(cr.x*W)));
+            cy0=Math.max(0, Math.min(H-1, Math.round(cr.y*H)));
+            cw=Math.max(1, Math.min(W-cx0, Math.round(cr.w*W)));
+            ch=Math.max(1, Math.min(H-cy0, Math.round(cr.h*H)));
+          } else { cx0=0; cy0=0; cw=W; ch=H; }
           fps=opt.vfps||15;
           var rs=(typeof opt.start==='number' && isFinite(opt.start))? opt.start : 0;
           var re=(typeof opt.end==='number' && isFinite(opt.end))? opt.end : 0;
@@ -16968,6 +17214,8 @@ function wp2gSpVideo(file, opt){
           sp.total=cnt;
           sp.info.dur=dur; sp.info.fps=fps; sp.info.frames=cnt;
           sp.info.s0=s0; sp.info.e0=(e0>0? e0 : dur); sp.info.seg=(seg>0? seg : 0);
+          sp.info.cw=cw; sp.info.ch=ch; sp.info.cx=cx0; sp.info.cy=cy0;
+          sp.info.crop=(cw!==W || ch!==H);
           res();
         });
         try{ v.load(); }catch(e){}
@@ -16980,22 +17228,38 @@ function wp2gSpVideo(file, opt){
       if(dur>0 && t>dur-0.02) t=Math.max(0, dur-0.02);
       await seekTo(t);
       if(!canvas){
-        var scl=wp2gScale(W,H,opt);
-        nw=Math.max(1,Math.round(W*scl));
-        nh=Math.max(1,Math.round(H*scl));
+        var scl=wp2gScale(cw||W, ch||H, opt);
+        nw=Math.max(1,Math.round((cw||W)*scl));
+        nh=Math.max(1,Math.round((ch||H)*scl));
         canvas=document.createElement('canvas');
         canvas.width=nw; canvas.height=nh;
         ctx=canvas.getContext('2d',{willReadFrequently:true});
       }
-      ctx.clearRect(0,0,nw,nh);
-      try{ ctx.drawImage(v,0,0,nw,nh); }catch(e0){}
-      var data=ctx.getImageData(0,0,nw,nh).data;
-      return {data:data, W:W, H:H, cumUs:Math.round(((i+1)/fps)*1000000)};
+      var data=null, tries=0, okDraw=false;
+      while(tries<4){
+        if(v.readyState<2) await readyWait(3000);
+        ctx.clearRect(0,0,nw,nh);
+        okDraw=true;
+        try{ ctx.drawImage(v, cx0, cy0, (cw||W), (ch||H), 0, 0, nw, nh); }
+        catch(e0){ okDraw=false; }
+        data=ctx.getImageData(0,0,nw,nh).data;
+        if(okDraw && wp2gHasOpaque(data)){ lastGood=data; break; }
+        tries++;
+        if(tries>=4) break;
+        /* 这一帧没解出来：等一下重新对时再画一次 */
+        await new Promise(function(r){ setTimeout(r, 120+tries*180); });
+        try{ v.currentTime=t; }catch(e){}
+      }
+      if(!lastGood){
+        return {data:data, W:(cw||W), H:(ch||H), cumUs:Math.round(((i+1)/fps)*1000000), blank:true};
+      }
+      return {data:lastGood, W:(cw||W), H:(ch||H), cumUs:Math.round(((i+1)/fps)*1000000)};
     },
     close: function(){
       try{ v.pause(); }catch(e){}
       try{ v.removeAttribute('src'); v.load(); }catch(e){}
       try{ URL.revokeObjectURL(url); }catch(e){}
+      try{ if(v.parentNode) v.parentNode.removeChild(v); }catch(e){}
     }
   };
   return sp;
@@ -17179,6 +17443,7 @@ async function wp2gEnc(sp, opt, prog){
     try{ fr=await sp.frame(i); }
     catch(e1){ return bail('第 '+(i+1)+' 帧解码失败：'+((e1&&e1.message)||e1)); }
     if(!fr) continue;
+    if(fr.blank) return bail(i===0 ? '这个视频解出来的画面是空的（可能是 HDR / 10bit / HEVC），先用 MP4 修剪工具转成 H.264 再试' : '第 '+(i+1)+' 帧没解出来（画面全透明），把截取范围往后挪一点再试');
     W=fr.W; H=fr.H;
     if(!nw){
       var scl=wp2gScale(W,H,opt);
@@ -17216,7 +17481,14 @@ async function wp2gEnc(sp, opt, prog){
       } else {
         q=wp2gQuant(data,nw,nh,opt.colors);
       }
-      if(q.err) return bail(q.err);
+      if(q.err){
+        if(prev){
+          pushArr(wp2gDelayBlock(Math.min(65535, dly)));
+          emittedCs += dly; durMs += dly*10;
+          continue;
+        }
+        return bail(q.err);
+      }
       if(q.transIdx>=0 && !hasTrans && outFrames>0) mixAlpha=true;
       if(q.transIdx>=0) hasTrans=true;
       if(!outFrames){
@@ -17330,7 +17602,8 @@ async function wp2gRun(){
     vfps: parseInt((document.getElementById('wp2g_vfps')||{}).value,10)||15,
     diff: !!(document.getElementById('wp2g_diff') && document.getElementById('wp2g_diff').checked),
     start: wp2gNum('wp2g_t0'),
-    end: wp2gNum('wp2g_t1')
+    end: wp2gNum('wp2g_t1'),
+    crop: wp2gCrop
   };
   if(opt.start!==null && opt.end!==null && opt.end<=opt.start+0.02){
     if(st){ st.style.color='#ff8a8a'; st.textContent='截取范围不对：止要比起大（想转整段就把两个框清空）'; }
@@ -17371,6 +17644,9 @@ async function wp2gRun(){
       var segTxt='';
       if(typeof sp.info.s0==='number' && sp.info.e0-sp.info.s0>0.05){
         segTxt=' · 截取 '+sp.info.s0.toFixed(1)+'–'+sp.info.e0.toFixed(1)+' 秒';
+      }
+      if(sp.info.crop){
+        segTxt+=' · 画面 '+sp.info.cw+'×'+sp.info.ch+'（左上 '+sp.info.cx+','+sp.info.cy+'）';
       }
       vInfo='视频 '+(sp.info.dur? sp.info.dur.toFixed(1)+' 秒' : '时长未知')+' · 抽帧 '+sp.info.fps+' fps'+
             (sp.info.autoFps? '（超 '+WP2G_MAXFRAMES+' 帧上限，已自动降）' : '')+segTxt;
