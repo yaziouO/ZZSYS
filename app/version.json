@@ -1,6 +1,6 @@
 {
-  "code": 119,
-  "name": "4.68",
+  "code": 118,
+  "name": "4.67",
   "url": "https://yaziouo.github.io/ZZSYS/app/ZZSYS.apk",
-  "note": "新增：App 内自检能读出手机真实内存，不再被浏览器卡在 8GB。"
+  "note": "修复：解图端不再因为图太大把整张跳过，多大都照常做像素检测。"
 }
