@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--PAGE:v668-->
+<!--PAGE:v669-->
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="UTF-8">
@@ -615,12 +615,14 @@ window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
     var app=!!(window.Android&&window.Android.fileBegin), desk=!!window.desktop;
     ZZ_ENV.meta={br:zzEnvUA(ua),ua:ua,app:app,desk:desk,proto:location.protocol.replace(':',''),
       vw:window.innerWidth,vh:window.innerHeight,dpr:Math.round((window.devicePixelRatio||1)*100)/100,
-      hc:navigator.hardwareConcurrency||0,dm:navigator.deviceMemory||0};
+      hc:navigator.hardwareConcurrency||0,dm:navigator.deviceMemory||0,
+      nm:(function(){ try{ var a=window.Android; if(a&&a.deviceInfo){ var d=JSON.parse(String(a.deviceInfo()||'{}')); if(d&&d.mem>0) return +d.mem; } }catch(e){} return 0; })()};
     zzEnvInfo('平台','浏览器',ZZ_ENV.meta.br,ua);
     zzEnvInfo('平台','App 通道',app?'有':'无','只在安卓 App 内接得上');
     if(desk) zzEnvInfo('平台','桌面壳','有','');
     zzEnvInfo('平台','协议/视口',ZZ_ENV.meta.proto+' · '+ZZ_ENV.meta.vw+'×'+ZZ_ENV.meta.vh+'@'+ZZ_ENV.meta.dpr,'');
-    zzEnvInfo('平台','CPU/内存',(ZZ_ENV.meta.hc||'?')+' 核 / '+(ZZ_ENV.meta.dm?ZZ_ENV.meta.dm+'GB':'未知'),'');
+    zzEnvInfo('平台','CPU/内存',(ZZ_ENV.meta.hc||'?')+' 核 / '+(ZZ_ENV.meta.nm?ZZ_ENV.meta.nm+'GB':(ZZ_ENV.meta.dm?ZZ_ENV.meta.dm+'GB':'未知')),
+      ZZ_ENV.meta.nm?'系统实际内存（浏览器 API 最多只报 8GB）':'浏览器估算值，实机常见被压在 8GB，别当真');
     /* ---- 取图解码：真解一张画出来的图，不看 API 名 ---- */
     var cv=null,cx=null,pngU8=null;
     try{ cv=document.createElement('canvas'); cv.width=8; cv.height=8; }catch(e){}
@@ -730,10 +732,10 @@ window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
     paintEnv();
   }
   function zzEnvReport(){
-    var m=ZZ_ENV.meta||{}, out=['作战实验室 4.67 · 运行环境自检'];
+    var m=ZZ_ENV.meta||{}, out=['作战实验室 4.68 · 运行环境自检'];
     try{ out.push('时间 '+new Date().toLocaleString('zh-CN',{hour12:false})); }catch(e){}
     out.push('浏览器 '+(m.br||'—')+(m.app?' · App 内':'')+(m.desk?' · 桌面壳':'')+' · '+(m.proto||'')+' · '+(m.vw||'?')+'×'+(m.vh||'?')+'@'+(m.dpr||1));
-    out.push('设备 '+(m.hc||'?')+' 核 / 内存 '+(m.dm?m.dm+'GB':'未知'));
+    out.push('设备 '+(m.hc||'?')+' 核 / 内存 '+(m.nm?(m.nm+'GB（系统实际）'):(m.dm?m.dm+'GB（浏览器估算）':'未知')));
     var gs=[], map={};
     for(var i=0;i<ZZ_ENV.items.length;i++){ var it=ZZ_ENV.items[i]; if(!map[it.g]){ map[it.g]=[]; gs.push(it.g); } map[it.g].push(it); }
     for(var k=0;k<gs.length;k++){
@@ -783,8 +785,8 @@ window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
     var head='<div style="flex:0 0 auto;padding:12px 12px 8px;border-bottom:1px solid color-mix(in srgb,var(--text) 10%,transparent)">'
       +'<div style="display:flex;align-items:center;justify-content:space-between">'
       +'<b style="font-size:13px;letter-spacing:.5px">运行环境自检</b>'
-      +'<span style="font-size:11px;color:var(--muted)">页面 4.67</span></div>'
-      +'<div style="font-size:11px;color:var(--muted);margin-top:2px">'+(m.br||'检测中…')+(m.app?' · App 内':'')+' · '+(m.proto||'')+' · '+(m.hc||'?')+' 核'+(m.dm?(' / '+m.dm+'GB'):'')+'</div>'
+      +'<span style="font-size:11px;color:var(--muted)">页面 4.68</span></div>'
+      +'<div style="font-size:11px;color:var(--muted);margin-top:2px">'+(m.br||'检测中…')+(m.app?' · App 内':'')+' · '+(m.proto||'')+' · '+(m.hc||'?')+' 核'+(m.nm?(' / '+m.nm+'GB'):(m.dm?(' / '+m.dm+'GB'):''))+'</div>'
       +(m.proto==='file'?'<div style="font-size:10.5px;color:var(--muted);margin-top:3px">本地文件方式打开：OPFS 与持久化会受限，网站版/App 里正常</div>':'')
       +(ZZ_ENV.ready&&ZZ_ENV.fails.length?('<div style="font-size:11.5px;color:var(--err);margin-top:4px">不支持 '+ZZ_ENV.fails.length+' 项：'+ZZ_ENV.fails.join('、')+'</div>'):'')
       +'</div>';
@@ -960,7 +962,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.67</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.68</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   </header>
@@ -969,12 +971,16 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.67</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.68</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
 <section class="upd-sec">
-<div class="upd-ver">4.67<em>本次</em></div>
+<div class="upd-ver">4.68<em>本次</em></div>
+<div class="upd-line"><span class="upd-tag add">新增</span><span>App 内的自检能直接读出手机真实内存，不再被浏览器卡在 8GB。</span></div>
+</section>
+<section class="upd-sec">
+<div class="upd-ver">4.67</div>
 <div class="upd-line"><span class="upd-tag fix">修复</span><span>解图端不再因为图太大把整张跳过，多大都照常做像素检测。</span></div>
 </section>
 <section class="upd-sec">
