@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--PAGE:v664-->
+<!--PAGE:v668-->
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="UTF-8">
@@ -730,7 +730,7 @@ window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
     paintEnv();
   }
   function zzEnvReport(){
-    var m=ZZ_ENV.meta||{}, out=['作战实验室 4.66 · 运行环境自检'];
+    var m=ZZ_ENV.meta||{}, out=['作战实验室 4.67 · 运行环境自检'];
     try{ out.push('时间 '+new Date().toLocaleString('zh-CN',{hour12:false})); }catch(e){}
     out.push('浏览器 '+(m.br||'—')+(m.app?' · App 内':'')+(m.desk?' · 桌面壳':'')+' · '+(m.proto||'')+' · '+(m.vw||'?')+'×'+(m.vh||'?')+'@'+(m.dpr||1));
     out.push('设备 '+(m.hc||'?')+' 核 / 内存 '+(m.dm?m.dm+'GB':'未知'));
@@ -783,7 +783,7 @@ window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
     var head='<div style="flex:0 0 auto;padding:12px 12px 8px;border-bottom:1px solid color-mix(in srgb,var(--text) 10%,transparent)">'
       +'<div style="display:flex;align-items:center;justify-content:space-between">'
       +'<b style="font-size:13px;letter-spacing:.5px">运行环境自检</b>'
-      +'<span style="font-size:11px;color:var(--muted)">页面 4.66</span></div>'
+      +'<span style="font-size:11px;color:var(--muted)">页面 4.67</span></div>'
       +'<div style="font-size:11px;color:var(--muted);margin-top:2px">'+(m.br||'检测中…')+(m.app?' · App 内':'')+' · '+(m.proto||'')+' · '+(m.hc||'?')+' 核'+(m.dm?(' / '+m.dm+'GB'):'')+'</div>'
       +(m.proto==='file'?'<div style="font-size:10.5px;color:var(--muted);margin-top:3px">本地文件方式打开：OPFS 与持久化会受限，网站版/App 里正常</div>':'')
       +(ZZ_ENV.ready&&ZZ_ENV.fails.length?('<div style="font-size:11.5px;color:var(--err);margin-top:4px">不支持 '+ZZ_ENV.fails.length+' 项：'+ZZ_ENV.fails.join('、')+'</div>'):'')
@@ -960,7 +960,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.66</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.67</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   </header>
@@ -969,12 +969,16 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.66</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.67</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
 <section class="upd-sec">
-<div class="upd-ver">4.66<em>本次</em></div>
+<div class="upd-ver">4.67<em>本次</em></div>
+<div class="upd-line"><span class="upd-tag fix">修复</span><span>解图端不再因为图太大把整张跳过，多大都照常做像素检测。</span></div>
+</section>
+<section class="upd-sec">
+<div class="upd-ver">4.66</div>
 <div class="upd-line"><span class="upd-tag add">新增</span><span>图种式的表图可以重复放；成品格式多了「混合」，同一批里能同时出 GIF 和 PNG，动图、静图各按自己的上限切。</span></div>
 <div class="upd-line"><span class="upd-tag fix">修复</span><span>混合档的超限提示改成按成品类型说清是动图还是静图、该调到多少 MB。</span></div>
 </section>
@@ -5979,7 +5983,10 @@ function mmgErrExplain(msg){
   msg=(msg||'').toString();
   var m=msg.toLowerCase();
   var html;
-  if(m.indexOf('out of memory')>=0 || m.indexOf('invalid array length')>=0 || m.indexOf('allocation failed')>=0 || m.indexOf('memory')>=0){
+  var isMake = m.indexOf('getimagedata')>=0 || m.indexOf('imagedata')>=0 || m.indexOf('canvas')>=0 || m.indexOf('rendering context')>=0;
+  if(isMake){
+    html='<b>原因：</b>按当前密度放大后，成品画布超出了浏览器能画出的像素，画布不是建不出来就是读不出像素——不是工具提前停手，是浏览器给不了这么大的画布。<br><b>怎么避免：</b>提高存储密度（3/5/7 位，同一张表图的容量分别约 ×3 / ×5 / ×7），或换一张更大的表图，或把视频拆小后分张做；几百 MB 的整段视频走图种式的分段成品更稳。';
+  } else if(m.indexOf('out of memory')>=0 || m.indexOf('invalid array length')>=0 || m.indexOf('allocation failed')>=0 || m.indexOf('memory')>=0){
     html='<b>原因：</b>处理这张图时要一次性分配一个超大数组（本设备内存不够）。<br><b>怎么避免：</b>关掉后台其他应用再试；手机上可改用「App 专用：原生加速批量剥出」，或在电脑网页上剥。';
   } else if(m.indexOf('没有藏东西')>=0 || (m.indexOf('not')>=0 && m.indexOf('tool')>=0)){
     html='<b>原因：</b>这张图里没有本工具藏的数据，可能选错图、不是成品、或只是普通图片。<br><b>怎么避免：</b>换回真正用本工具生成的成品图；确认选的是嵌入视频或隐写后的成品。';
@@ -6821,7 +6828,7 @@ var f30=await mmgFit30Scale(cw0,ch0,reloaded,async function(cwT,chT){
     }
     if(useOpfs){ try{ await mmgOpfsCleanup(_evTag); }catch(e){} }
     mmgHideProg('mmgEmbedProg');
-  }catch(e){ if(useOpfs){ try{ await mmgOpfsCleanup(_evTag); }catch(_){} } mmgHint('mmgHint','出错了：'+e.message,'err'); mmgHideProg('mmgEmbedProg'); }
+  }catch(e){ if(useOpfs){ try{ await mmgOpfsCleanup(_evTag); }catch(_){} } mmgHint('mmgHint','出错了：'+e.message,'err'); mmgErrAppend('mmgHint',e.message); mmgHideProg('mmgEmbedProg'); }
 }
 async function mmgEmbedGif(){
   mmgHint('mmgHint','正在嵌入动图…','');
@@ -6871,7 +6878,7 @@ var f30=await mmgFit30Scale(cw0,ch0,reloaded,function(cwT,chT){
     var blob=await mmgEncodePngBlob(canvas,cw,ch);
     if(!blob){ mmgHint('mmgHint','成品导出失败：这张表图太大，先缩小表图再试','err'); mmgHideProg('mmgEmbedProg'); return; }
     var fr=new FileReader(); fr.onload=function(){ var url=fr.result; _rawResult=url; _rawImg=null; _glowApplied=false; var _gb=document.getElementById('glowBtn'); if(_gb) _gb.textContent='表图光棱化'; mmgEl('mmgPreview').src=url; mmgEl('mmgDownload').href=url; mmgEl('mmgResult').style.display='block'; mmgHint('mmgHint','完成！动图已整份嵌入，成品 '+cw+'×'+ch+'；用解图剥出可还原成动画（GIF/WebP）。','ok'); mmgHideProg('mmgEmbedProg'); }; fr.readAsDataURL(blob);
-  }catch(e){ mmgHint('mmgHint','出错了：'+e.message,'err'); mmgHideProg('mmgEmbedProg'); }
+  }catch(e){ mmgHint('mmgHint','出错了：'+e.message,'err'); mmgErrAppend('mmgHint',e.message); mmgHideProg('mmgEmbedProg'); }
 }
 var _rawResult=null;
 var _rawImg=null;
@@ -7180,7 +7187,7 @@ async function mmgEmbedBundle(){
     }
     if(useOpfs){ try{ await mmgOpfsCleanup(tag); }catch(e){} }
     mmgHideProg('mmgEmbedProg');
-  }catch(e){ if(useOpfs){ try{ await mmgOpfsCleanup(tag); }catch(_){} } mmgHint('mmgHint','出错了：'+e.message,'err'); mmgHideProg('mmgEmbedProg'); }
+  }catch(e){ if(useOpfs){ try{ await mmgOpfsCleanup(tag); }catch(_){} } mmgHint('mmgHint','出错了：'+e.message,'err'); mmgErrAppend('mmgHint',e.message); mmgHideProg('mmgEmbedProg'); }
 }
 
 /* ===== GIF 动图·像素层藏原图（gfw，实验分支） =====
@@ -7686,7 +7693,7 @@ var f30=await mmgFit30Scale(cw0,ch0,reloaded,function(cwT,chT){
     var blob=await mmgEncodePngBlob(canvas,cw,ch);
     if(!blob){ mmgHint('mmgHint','成品导出失败：这张表图太大，先缩小表图再试','err'); mmgHideProg('mmgEmbedProg'); return; }
     var fr=new FileReader(); fr.onload=function(){ var url=fr.result; _rawResult=url; _rawImg=null; _glowApplied=false; var _gb=document.getElementById('glowBtn'); if(_gb) _gb.textContent='表图光棱化'; mmgEl('mmgPreview').src=url; mmgEl('mmgDownload').href=url; mmgEl('mmgResult').style.display='block'; mmgHint('mmgHint','完成！成品 '+cw+'×'+ch+'，内含 '+n+' 张小图（'+(singleImg?'独立小图':'拼成长条')+'·'+(mmgSt.quality==='png'?'PNG':'JPEG')+'·小图约 '+S+'px）。','ok'); mmgHideProg('mmgEmbedProg'); }; fr.readAsDataURL(blob);
-  }catch(e){ mmgHint('mmgHint','出错了：'+e.message,'err'); mmgHideProg('mmgEmbedProg'); }
+  }catch(e){ mmgHint('mmgHint','出错了：'+e.message,'err'); mmgErrAppend('mmgHint',e.message); mmgHideProg('mmgEmbedProg'); }
 }
 // 多小图还原统一走主取图页（主取图已识别多小图成品并自动切分）
 mmgEl('mmgEmbedBtn').addEventListener('click',mmgEmbed);
@@ -11731,7 +11738,7 @@ function gpCarrierScale(w,h){
 var GP_RC_MAGIC=[0x8B,0x4C,0x52];
 /* 网格解码的像素阀：只防空图，不是分辨率上限。2400 万像素 ≈ 6000×4000 */
 var GP_RC_PX_MAX=window.IS_DESKTOP?64000000:24000000;
-function gpRcTooBig(w,h){ return !!(w&&h&&w*h>GP_RC_PX_MAX); }
+function gpRcTooBig(w,h){ return false; }
 /* 从一张成品里把救生网格的标题小样救回来（主数据没了也能用） */
 async function gpRescueGrid(img){
   try{
