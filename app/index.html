@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--PAGE:v688-->
+<!--PAGE:v719-->
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="UTF-8">
@@ -261,6 +261,25 @@ details>summary{position:relative}
  font-size:15px;line-height:1;cursor:pointer;padding:2px 4px}
 #zzQTip .zzq-x:hover{color:var(--accent)}
 #zzQTip{padding-right:26px}
+
+.zzurl{display:block;margin-top:8px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;
+    background:var(--card2);text-align:left;text-decoration:none;color:var(--text);
+    -webkit-tap-highlight-color:transparent;user-select:text;-webkit-user-select:text}
+.zzurl:active{background:var(--card)}
+.zzurl-t{display:block;font-size:12.5px;font-weight:700;color:var(--text)}
+.zzurl-t:after{content:' ↗';color:var(--accent);font-weight:400}
+.zzurl-u{display:block;margin-top:2px;font-size:11px;color:var(--muted);word-break:break-all}
+.zzchan{display:inline-block;color:var(--accent);text-decoration:none;padding-bottom:1px;border-bottom:1px dashed rgba(226,178,84,.5);-webkit-tap-highlight-color:transparent}
+.zzchan:active{opacity:.7}
+.zzchan:after{content:' ↗';font-size:10px;border:0}
+
+.bug-btn{top:31px;text-decoration:none;font-size:8px;font-weight:600;letter-spacing:0;
+    padding:2px 5px;border-radius:5px;gap:0}
+.bug-btn:after{content:' ↗';color:var(--accent);font-weight:400}
+/* 窄屏：说明文字让出右侧位置，避免与按钮叠字 */
+@media (max-width:380px){
+  header p{padding-right:44px}
+}
 </style>
 <style id="mmgLbStyle">#mmgLightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:99999;align-items:center;justify-content:center;cursor:zoom-out}#mmgLightbox img{max-width:92vw;max-height:88vh;border-radius:10px;box-shadow:0 8px 40px rgba(0,0,0,.6)}</style>
 <script>
@@ -642,7 +661,7 @@ window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
     paintEnv();
   }
   function zzEnvReport(){
-    var m=ZZ_ENV.meta||{}, out=['作战实验室 4.80 · 运行环境自检'];
+    var m=ZZ_ENV.meta||{}, out=['作战实验室 4.81 · 运行环境自检'];
     try{ out.push('时间 '+new Date().toLocaleString('zh-CN',{hour12:false})); }catch(e){}
     out.push('浏览器 '+(m.br||'—')+(m.app?' · App 内':'')+(m.desk?' · 桌面壳':'')+' · '+(m.proto||'')+' · '+(m.vw||'?')+'×'+(m.vh||'?')+'@'+(m.dpr||1));
     out.push('性能档 '+(window.zzp?zzp().name:'均衡')+'：'+(window.zzp?zzp().note:''));
@@ -704,7 +723,7 @@ window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
     var head='<div style="flex:0 0 auto;padding:12px 12px 8px;border-bottom:1px solid color-mix(in srgb,var(--text) 10%,transparent)">'
       +'<div style="display:flex;align-items:center;justify-content:space-between">'
       +'<b style="font-size:13px;letter-spacing:.5px">运行环境自检</b>'
-      +'<span style="font-size:11px;color:var(--muted)">页面 4.80</span></div>'
+      +'<span style="font-size:11px;color:var(--muted)">页面 4.81</span></div>'
       +'<div style="font-size:11px;color:var(--muted);margin-top:2px">'+(m.br||'检测中…')+(m.app?' · App 内':'')+' · '+(m.proto||'')+' · '+(m.hc||'?')+' 核'+(m.nm?(' / '+(zzNomGB(m.nm)||m.nm)+'GB（系统 '+m.nm+'GB）'):(m.dm?(' / '+m.dm+'GB'):''))+'</div>'
       +(m.proto==='file'?'<div style="font-size:10.5px;color:var(--muted);margin-top:3px">本地文件方式打开：OPFS 与持久化会受限，网站版/App 里正常</div>':'')
       +(ZZ_ENV.ready&&ZZ_ENV.fails.length?('<div style="font-size:11.5px;color:var(--err);margin-top:4px">不支持 '+ZZ_ENV.fails.length+' 项：'+ZZ_ENV.fails.join('、')+'</div>'):'')
@@ -868,21 +887,28 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.80</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.81</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
+  <a class="upd-btn bug-btn" href="https://qm.qq.com/q/SWaNAxUcoO" target="_blank" rel="noopener"
+     onclick="return zzOpenUrl(this.href)" title="反馈问题：直接跳转 QQ 群">BUG 反馈</a>
   </header>
 
 <div class="upd-mask" id="updMask" onclick="if(event.target===this)updClose()">
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.80</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.81</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
 <section class="upd-sec">
-<div class="upd-ver">4.80<em>本次</em></div>
+<div class="upd-ver">4.81<em>本次</em></div>
+<div class="upd-line"><span class="upd-tag add">新增</span><span>在线网址、APK 下载、腾讯频道与 BUG 群一键直达；幻影图成品改白底/黑底双预览，点哪张放大哪张。</span></div>
+<div class="upd-line"><span class="upd-tag fix">修复</span><span>幻影图里图等比不拉伸、边带留空、画幅跟随表图；幻影图与光棱图宽屏铺满；性能徽标按档配色。</span></div>
+</section>
+<section class="upd-sec">
+<div class="upd-ver">4.80</div>
 <div class="upd-line"><span class="upd-tag add">新增</span><span>加了性能档和跑分，点一下出综合分与可分配内存，按机器自动定档。</span></div>
 <div class="upd-line"><span class="upd-tag fix">修复</span><span>内存直读、闪退留痕、下拉换深色、编码提速、低性能先慢不崩、大图流式门槛与分块双升，换肤去掉只留黑金。</span></div>
 </section>
@@ -1387,6 +1413,16 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 .glt-app .glt-item-row input[type="number"]{width:64px;background:var(--glt-card2);color:var(--glt-text);border:1px solid var(--glt-border);border-radius:8px;padding:5px 6px;font-size:14px;text-align:center}
 .glt-app .glt-item-actions{display:flex;gap:8px;margin-top:8px}
 .glt-app .glt-item-actions .glt-btn{width:auto;flex:1;font-size:14px;padding:10px 0}
+/* 桌面端整宽：本块在 head 的 @media 之后，必须在这里再声明一次才生效 */
+@media (min-width:960px){
+  .glt-app{max-width:none;margin:0;padding:16px 0 20px}
+  .glt-app .glt-drop-row .glt-drop{padding:30px 20px}
+  /* 宽屏下参数行两列排布，别让滑条拉成一整行 */
+  #gltPaneEmbed>.glt-opt{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:center}
+  #gltPaneExtract>.glt-opt{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:center}
+  #gltPaneExtract>.glt-opt>.glt-chk{margin:6px 0}
+  #gltPaneExtract>.glt-opt>.glt-row{grid-column:1/2}
+}
 
 </style>
 
@@ -2344,9 +2380,12 @@ window.tjpDoExtract=function(){
 .mrg-app .mrg-adv summary{font-size:13px;font-weight:600;color:var(--mrg-muted);cursor:pointer}
 .mrg-app .mrg-adv[open] summary{margin-bottom:6px}
 .mrg-app .mrg-out{margin-top:14px}
-.mrg-app .mrg-out .t{font-size:13px;font-weight:600;margin-bottom:8px}
-.mrg-app .mrg-out canvas{width:100%;height:auto;display:block;margin:0 auto;border:1px solid var(--mrg-border);border-radius:8px;background:#000;transition:background .15s}
-.mrg-app .mrg-lightbar{display:flex;align-items:center;justify-content:center;margin:10px 0 6px}
+.mrg-app .mrg-out .t{font-size:12px;font-weight:600;margin-bottom:5px;text-align:center;color:var(--mrg-muted)}
+.mrg-app .mrg-duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.mrg-app .mrg-duo-cell{min-width:0}
+.mrg-app .mrg-duo canvas{width:100%;height:auto;display:block;border:1px solid var(--mrg-border);border-radius:8px;cursor:zoom-in}
+.mrg-app #mrgOutLight{background:#fff}
+.mrg-app #mrgOutDark{background:#000}
 .mrg-app .mrg-btn-lite{border:1px solid var(--mrg-border);background:var(--mrg-card2);color:var(--mrg-text);border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;transition:border-color .15s,color .15s}
 .mrg-app .mrg-btn-lite:hover{border-color:var(--mrg-accent);color:var(--mrg-accent)}
 .mrg-app .mrg-hint{font-size:12px;color:var(--mrg-muted);margin:4px 2px;min-height:18px}
@@ -2355,12 +2394,22 @@ window.tjpDoExtract=function(){
 .mrg-app .mrg-btn{display:block;width:100%;border:0;border-radius:12px;cursor:pointer;font-size:16px;font-weight:700;padding:13px 0;margin-top:10px;text-align:center;text-decoration:none}
 .mrg-app .mrg-btn-primary{background:var(--mrg-accent);color:#22304a}
 .mrg-app .mrg-btn-primary:disabled{background:var(--mrg-card2);color:var(--mrg-muted)}
+/* 桌面端整宽（同上，本块在 head 的 @media 之后） */
+@media (min-width:960px){
+  .mrg-app{max-width:none;margin:0;padding:14px 0 20px}
+  .mrg-app .mrg-drop-row .mrg-drop{padding:30px 20px}
+  /* 参数卡两列：输出长边 / 全彩 一行，两个色阶一行 */
+  #mrg-app>.mrg-wrap:nth-of-type(2){display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:center}
+  #mrg-app>.mrg-wrap:nth-of-type(2)>.mrg-row{margin:6px 0}
+  #mrg-app>.mrg-wrap:nth-of-type(2)>.mrg-hr,
+  #mrg-app>.mrg-wrap:nth-of-type(2)>.mrg-adv{grid-column:1/-1}
+}
 </style>
 
 <details id="mrg-app-details" style="margin-top:12px">
   <summary style="position:relative;padding-right:42px">幻影图制作工具<button type="button" class="zzq" data-q="幻影图（幻影坦克）：同一张图，白底看是表图、黑底看是里图，两个画面叠在一张图里。
 ① 表图（白背景显示）② 里图（黑背景显示）。
-可设输出尺寸与全彩/黑白；高级参数里有里图去色和混合权重。
+可设输出长边与全彩/黑白；画幅比例跟表图，里图等比放入不拉伸，里图比表图大时自动放大表图。
 适合两张强反差画面（白天/夜晚、正/邪），白底环境更明显。">?</button></summary>
   <div style="margin-top:14px">
 <section id="mrg-app" class="mrg-app">
@@ -2387,7 +2436,7 @@ window.tjpDoExtract=function(){
 
   <div class="mrg-wrap">
     <div class="mrg-row">
-      <label>输出尺寸（长宽较大值）</label>
+      <label>输出长边（默认跟表图）</label>
       <input type="number" id="mrgMaxSize" min="0" max="4096" value="0">
     </div>
 
@@ -2429,9 +2478,17 @@ window.tjpDoExtract=function(){
 
   <div class="mrg-wrap">
     <div class="mrg-out">
-      <canvas id="mrgOutputCanvas" width="1" height="1" style="cursor:zoom-in" onclick="try{zoomOpen(this.toDataURL('image/png'))}catch(e){}"></canvas>
-      <div class="mrg-lightbar"><button type="button" class="mrg-btn-lite" id="mrgToggleLight">开关灯：黑背景</button></div>
-      <div class="mrg-hint" id="mrgHint">尚未选择图片</div>
+      <div class="mrg-duo" id="mrgDuo" hidden>
+        <div class="mrg-duo-cell">
+          <div class="t">成品 · 白底看表图</div>
+          <canvas id="mrgOutLight" width="1" height="1"></canvas>
+        </div>
+        <div class="mrg-duo-cell">
+          <div class="t">成品 · 黑底看里图</div>
+          <canvas id="mrgOutDark" width="1" height="1"></canvas>
+        </div>
+      </div>
+      <div class="mrg-hint" id="mrgHint" style="margin-top:6px">尚未选择图片</div>
       <button type="button" class="mrg-btn mrg-btn-primary" id="mrgSave" disabled>保存成品（PNG）</button>
       <button type="button" class="mrg-btn" id="mrgSaveJpg" disabled style="margin-top:6px;background:rgba(255,255,255,.09)">保存为 JPG（保留透明，白底表图·黑底里图）</button>
     </div>
@@ -7626,6 +7683,7 @@ if(!root) return;
 
 var state={ inner:null, cover:null, innerData:null, coverData:null,
   innerGray:null, coverGray:null, W:0, H:0,
+  innerW:0, innerH:0, coverW:0, coverH:0, coverUp:false, innerDown:false,
   scale_i:0.3, scale_c:0.8, desat_i:0, desat_c:0, weight_i:0.7,
   colored:true, max_size:1200, outData:null };
 var mrgMaxTouched=false; // 用户是否手动改过输出尺寸
@@ -7683,47 +7741,111 @@ function loadImg(file,t){
   fr.readAsDataURL(file);
 }
 
-/* ---------- 里图：按 max_size 缩放 ---------- */
-function setInner(img){
-  if(!mrgMaxTouched){ state.max_size=Math.max(img.width,img.height); el('mrgMaxSize').value=state.max_size; }
+/* ---------- 版式：画幅跟表图；里图等比放入不拉伸；里图更大时放大表图直到刚好放下 ---------- */
+var MRG_SIDE_CAP=4096;
+function mrgCoverLong(){ return Math.max(state.coverW||1, state.coverH||1); }
+function layout(){
+  if(!state.inner && !state.cover) return;
   var W=0,H=0;
-  if(state.max_size>0 && (img.width>img.height)){
-    W=state.max_size; H=Math.max(1,Math.ceil(img.height*state.max_size/img.width));
-  } else if(state.max_size>0){
-    H=state.max_size; W=Math.max(1,Math.ceil(img.width*state.max_size/img.height));
-  } else { W=img.width; H=img.height; }
-  var c=document.createElement('canvas'); c.width=W; c.height=H;
-  c.getContext('2d').drawImage(img,0,0,W,H);
-  state.inner=img; state.innerData=c.getContext('2d').getImageData(0,0,W,H);
-  state.innerGray=grayOf(state.innerData); state.W=W; state.H=H;
-  el('mrgInnerPrev').src=c.toDataURL(); el('mrgInnerPrev').hidden=false;
-  el('mrgDropInner').classList.add('has-img');
-  if(state.cover) setCoverToW();
+  if(state.cover && state.inner){
+    var cw=state.coverW, ch=state.coverH, iw=state.innerW, ih=state.innerH;
+    var baseLong=(mrgMaxTouched && state.max_size>0) ? state.max_size : Math.max(cw,ch);
+    /* 按表图比例、能 1:1 装下里图所需的最小长边 */
+    var needLong=(cw>=ch) ? Math.max(iw, ih*cw/ch) : Math.max(ih, iw*ch/cw);
+    var L=Math.min(Math.max(baseLong, needLong), MRG_SIDE_CAP);
+    if(cw>=ch){ W=Math.round(L); H=Math.max(1,Math.round(L*ch/cw)); }
+    else { H=Math.round(L); W=Math.max(1,Math.round(L*cw/ch)); }
+    state.coverUp=(L>Math.max(cw,ch)+0.5);
+  } else if(state.inner){
+    W=state.innerW; H=state.innerH; state.coverUp=false;
+  } else {
+    W=state.coverW; H=state.coverH; state.coverUp=false;
+  }
+  state.W=W; state.H=H;
+  drawCover(W,H); drawInner(W,H);
 }
-/* ---------- 表图：居中裁切到里图尺寸 ---------- */
-function setCoverToW(){
-  var c=document.createElement('canvas'); c.width=state.W; c.height=state.H;
+
+/* ---------- 表图：铺满画幅（画幅比例=表图比例，不裁不拉） ---------- */
+function drawCover(W,H){
+  if(!state.cover){ state.coverData=null; state.coverGray=null; return; }
+  var c=document.createElement('canvas'); c.width=W; c.height=H;
   var cx=c.getContext('2d');
-  var iw=state.cover.naturalWidth||state.cover.width, ih=state.cover.naturalHeight||state.cover.height;
-  var a=iw/ih, ta=state.W/state.H, sx=0,sy=0,sw=iw,sh=ih;
-  if(a>ta){ sw=ih*ta; sx=(iw-sw)/2; } else { sh=iw/ta; sy=(ih-sh)/2; }
-  cx.drawImage(state.cover,sx,sy,sw,sh,0,0,state.W,state.H);
-  state.coverData=cx.getImageData(0,0,state.W,state.H);
+  cx.drawImage(state.cover,0,0,W,H);
+  state.coverData=cx.getImageData(0,0,W,H);
   state.coverGray=grayOf(state.coverData);
   el('mrgCoverPrev').src=c.toDataURL(); el('mrgCoverPrev').hidden=false;
   el('mrgDropCover').classList.add('has-img');
 }
+
+/* ---------- 边带填补：取表图同位置像素，接缝用渐变羽化 ---------- */
+function fillGapWithCover(cx,W,H,ox,oy,dw,dh){
+  var t=document.createElement('canvas'); t.width=W; t.height=H;
+  var tx=t.getContext('2d');
+  tx.drawImage(state.cover,0,0,W,H);
+  tx.globalCompositeOperation='destination-in';
+  var base=Math.min(W,H), S='rgba(255,255,255,';
+  if(oy>0){
+    var f=Math.max(1,Math.min(Math.round(base*0.03), Math.floor(oy*0.75)||1, Math.floor(dh*0.2)||1));
+    var g=tx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,S+'1)');
+    g.addColorStop(Math.max(0,oy-f)/H,S+'1)');
+    g.addColorStop(Math.min(1,(oy+f)/H),S+'0)');
+    g.addColorStop(Math.max(0,(oy+dh-f))/H,S+'0)');
+    g.addColorStop(Math.min(1,(oy+dh+f)/H),S+'1)');
+    g.addColorStop(1,S+'1)');
+    tx.fillStyle=g; tx.fillRect(0,0,W,H);
+  }
+  if(ox>0){
+    var f2=Math.max(1,Math.min(Math.round(base*0.03), Math.floor(ox*0.75)||1, Math.floor(dw*0.2)||1));
+    var g2=tx.createLinearGradient(0,0,W,0);
+    g2.addColorStop(0,S+'1)');
+    g2.addColorStop(Math.max(0,ox-f2)/W,S+'1)');
+    g2.addColorStop(Math.min(1,(ox+f2)/W),S+'0)');
+    g2.addColorStop(Math.max(0,(ox+dw-f2))/W,S+'0)');
+    g2.addColorStop(Math.min(1,(ox+dw+f2))/W,S+'1)');
+    g2.addColorStop(1,S+'1)');
+    tx.fillStyle=g2; tx.fillRect(0,0,W,H);
+  }
+  tx.globalCompositeOperation='source-over';
+  cx.drawImage(t,0,0);
+}
+
+/* ---------- 里图：等比放入画幅，空出的边带用表图补（不拉伸、不重复里图） ---------- */
+function drawInner(W,H){
+  if(!state.inner){ state.innerData=null; state.innerGray=null; return; }
+  var iw=state.innerW, ih=state.innerH;
+  var s=Math.min(W/iw, H/ih);
+  state.innerDown=(s<0.999);
+  var dw=Math.max(1,Math.round(iw*s)), dh=Math.max(1,Math.round(ih*s));
+  var ox=Math.round((W-dw)/2), oy=Math.round((H-dh)/2);
+  state.gapEmpty=(ox>0||oy>0);
+  var c=document.createElement('canvas'); c.width=W; c.height=H;
+  var cx=c.getContext('2d');
+  cx.drawImage(state.inner,0,0,iw,ih,ox,oy,dw,dh);
+  /* 里图盖不到的边带：用表图同一位置补上（不再拉单行像素），接缝处做渐变过渡 */
+  /* 边带留空：不填补，里图没盖到的地方保持透明（白底视图偏白、黑底视图纯黑） */
+  state.innerData=cx.getImageData(0,0,W,H);
+  state.innerGray=grayOf(state.innerData);
+  /* 里图缩略图只显示原图本身（等比、不排版），避免被误看成''被拉伸/被拼接'' */
+  if(state.inner && state.inner.src){ el('mrgInnerPrev').src=state.inner.src; el('mrgInnerPrev').hidden=false; }
+  el('mrgDropInner').classList.add('has-img');
+}
+
+/* ---------- 选图入口 ---------- */
+function setInner(img){
+  state.inner=img;
+  state.innerW=img.naturalWidth||img.width; state.innerH=img.naturalHeight||img.height;
+  if(!mrgMaxTouched){
+    var L=state.cover?mrgCoverLong():Math.max(state.innerW,state.innerH);
+    state.max_size=L; el('mrgMaxSize').value=L;
+  }
+  layout();
+}
 function setCover(img){
   state.cover=img;
-  if(state.inner) setCoverToW();
-  else {
-    var c=document.createElement('canvas'); c.width=img.width; c.height=img.height;
-    c.getContext('2d').drawImage(img,0,0);
-    state.coverData=c.getContext('2d').getImageData(0,0,img.width,img.height);
-    state.coverGray=grayOf(state.coverData); state.W=img.width; state.H=img.height;
-    el('mrgCoverPrev').src=c.toDataURL(); el('mrgCoverPrev').hidden=false;
-    el('mrgDropCover').classList.add('has-img');
-  }
+  state.coverW=img.naturalWidth||img.width; state.coverH=img.naturalHeight||img.height;
+  if(!mrgMaxTouched){ state.max_size=mrgCoverLong(); el('mrgMaxSize').value=state.max_size; }
+  layout();
 }
 
 /* ---------- 渲染 ---------- */
@@ -7759,10 +7881,19 @@ function renderNow(){
     }
   }
   state.outData=out;
-  var oc=el('mrgOutputCanvas'); oc.width=W; oc.height=H;
-  oc.getContext('2d').putImageData(new ImageData(out,W,H),0,0);
+  paintOut(W,H);
   el('mrgSave').disabled=false; el('mrgSaveJpg').disabled=false;
-  setHint('已生成 '+W+'×'+H+' 成品','ok');
+  setHint('已生成 '+W+'×'+H+' 成品'+(state.coverUp?'（表图已放大到刚好放下里图）':'')+(state.innerDown?'（里图已等比缩入）':'')+(state.gapEmpty?'（里图没盖到的边带留空）':''),'ok');
+}
+/* 两张预览：同一份成品，分别铺白底/黑底 */
+function paintOut(W,H){
+  var duo=el('mrgDuo'); if(duo) duo.hidden=false;
+  var ids=['mrgOutLight','mrgOutDark'];
+  for(var k=0;k<ids.length;k++){
+    var cv=el(ids[k]); if(!cv) continue;
+    cv.width=W; cv.height=H;
+    cv.getContext('2d').putImageData(new ImageData(state.outData,W,H),0,0);
+  }
 }
 var last=0,timer=null;
 function requestRender(){
@@ -7791,27 +7922,32 @@ el('mrgColored').addEventListener('change',function(){ state.colored=this.checke
 el('mrgMaxSize').addEventListener('input',function(){
   mrgMaxTouched=true;
   var v=parseInt(this.value,10); if(isNaN(v)) return;
-  v=Math.min(Math.max(v,0),4096); this.value=v;
-  state.max_size=v;
-  if(state.inner){ state.innerData=null; setInner(state.inner); }
+  v=Math.min(Math.max(v,0),MRG_SIDE_CAP); this.value=v;
+  state.max_size=v; layout();
   if(state.inner&&state.cover) requestRender();
 });
 
-/* ---------- 开关灯（输出画布黑/白背景切换） ---------- */
-var mrgLightDark=true; // true=黑背景
-function setLight(dark){
-  mrgLightDark=dark;
-  el('mrgOutputCanvas').style.background=dark?'#000':'#fff';
-  el('mrgToggleLight').textContent=dark?'开关灯：黑背景（看里图）':'开关灯：白背景（看表图）';
+/* ---------- 两张预览：点哪张就放大哪张（各自带底色） ---------- */
+function mrgFlat(bg){
+  var W=state.W,H=state.H;
+  if(!state.outData||!W||!H) return null;
+  var t=document.createElement('canvas'); t.width=W; t.height=H;
+  t.getContext('2d').putImageData(new ImageData(state.outData,W,H),0,0);
+  if(!bg) return t;
+  var c=document.createElement('canvas'); c.width=W; c.height=H;
+  var cx=c.getContext('2d');
+  cx.fillStyle=bg; cx.fillRect(0,0,W,H); cx.drawImage(t,0,0);
+  return c;
 }
-el('mrgToggleLight').addEventListener('click',function(){ setLight(!mrgLightDark); });
-setLight(true);
+function mrgZoom(bg){ var c=mrgFlat(bg); if(!c) return; try{ zoomOpen(c.toDataURL('image/png')); }catch(e){} }
+el('mrgOutLight').addEventListener('click',function(){ mrgZoom('#ffffff'); });
+el('mrgOutDark').addEventListener('click',function(){ mrgZoom('#000000'); });
 
 /* ---------- 保存 ---------- */
 el('mrgSave').addEventListener('click',function(){
   try{
     var a=document.createElement('a');
-    a.href=el('mrgOutputCanvas').toDataURL('image/png');
+    a.href=mrgFlat('').toDataURL('image/png');
     a.download='幻影图成品.png';
     document.body.appendChild(a); a.click(); setTimeout(function(){ document.body.removeChild(a); },100);
   }catch(err){ setHint('保存失败：'+err.message,'err'); mmgErrAppend('mrgHint','保存失败'); }
@@ -7820,7 +7956,7 @@ el('mrgSave').addEventListener('click',function(){
 el('mrgSaveJpg').addEventListener('click',function(){
   try{
     var a=document.createElement('a');
-    a.href=el('mrgOutputCanvas').toDataURL('image/png');
+    a.href=mrgFlat('').toDataURL('image/png');
     a.download='幻影图成品.jpg';
     document.body.appendChild(a); a.click(); setTimeout(function(){ document.body.removeChild(a); },100);
   }catch(err){ setHint('保存失败：'+err.message,'err'); mmgErrAppend('mrgHint','保存失败'); }
@@ -7830,15 +7966,28 @@ el('mrgSaveJpg').addEventListener('click',function(){
 <div id="download-area">
   <details id="zzMirror" style="margin-top:10px;text-align:center;padding:7px 12px">
     <summary style="font-size:12.5px">其他在线网址 + 离线APP版</summary>
-    <div style="margin-top:8px;font-size:12px;line-height:1.9;color:var(--muted);text-align:center">
-    <div style="margin-top:6px">GitHub Pages 主站：<span style="color:var(--text);user-select:text;-webkit-user-select:text;word-break:break-all;font-size:11.5px">https://yaziouo.github.io/ZZSYS/</span></div>
-    <div style="margin-top:6px">主站 App 入口：<span style="color:var(--text);user-select:text;-webkit-user-select:text;word-break:break-all;font-size:11.5px">https://yaziouo.github.io/ZZSYS/app/index.html</span></div>
-    <div style="margin-top:6px">ArtiDrop：<span style="color:var(--text);user-select:text;-webkit-user-select:text;word-break:break-all;font-size:11.5px">https://artidrop.ai/a/FqKOBoeNX3</span></div>
-    <div style="margin-top:10px">安卓 App 安装包：长按复制，到浏览器打开<br><span style="color:var(--text);user-select:text;-webkit-user-select:text;word-break:break-all;font-size:11.5px">https://yaziouo.github.io/ZZSYS/app/ZZSYS.apk</span></div>
+    <div class="sub" style="margin-top:6px">点一下直接打开，不用再复制</div>
+    <div style="margin-top:2px">
+    <a class="zzurl" href="https://yaziouo.github.io/ZZSYS/" target="_blank" rel="noopener" onclick="return zzOpenUrl(this.href)"><span class="zzurl-t">GitHub Pages 主站</span><span class="zzurl-u">https://yaziouo.github.io/ZZSYS/</span></a>
+    <a class="zzurl" href="https://yaziouo.github.io/ZZSYS/app/index.html" target="_blank" rel="noopener" onclick="return zzOpenUrl(this.href)"><span class="zzurl-t">主站 App 入口</span><span class="zzurl-u">https://yaziouo.github.io/ZZSYS/app/index.html</span></a>
+    <a class="zzurl" href="https://artidrop.ai/a/FqKOBoeNX3" target="_blank" rel="noopener" onclick="return zzOpenUrl(this.href)"><span class="zzurl-t">ArtiDrop</span><span class="zzurl-u">https://artidrop.ai/a/FqKOBoeNX3</span></a>
+    <a class="zzurl" href="https://yaziouo.github.io/ZZSYS/app/ZZSYS.apk" target="_blank" rel="noopener" onclick="return zzOpenUrl(this.href)"><span class="zzurl-t">安卓 App 安装包</span><span class="zzurl-u">https://yaziouo.github.io/ZZSYS/app/ZZSYS.apk</span></a>
     </div>
   </details>
-  <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:6px;letter-spacing:.5px">腾讯频道号 592962059Q</div>
-  <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px;letter-spacing:.5px">BUG反馈Q群：592941563</div>
+<script>
+/* 网址卡片：点一下直接跳。Prefer 原生（APK 里能交给系统浏览器），网页里开新标签 */
+function zzOpenUrl(u){
+  if(window.Android){
+    try{ if(typeof Android.openUrl==='function'){ Android.openUrl(u); return false; } }catch(e){}
+    location.href=u;   /* 老版 APK 没这个方法：本页打开，按返回能回工具 */
+    return false;
+  }
+  return true;   /* 网页交给 target=_blank 自己开新标签 */
+}
+</script>
+
+  <div style="font-size:11px;text-align:center;margin-top:6px;letter-spacing:.5px"><a class="zzchan" href="https://pd.qq.com/s/16c822vtk9?b=5" target="_blank" rel="noopener" onclick="return zzOpenUrl(this.href)" title="点一下打开腾讯频道">腾讯频道：592962059Q</a></div>
+  <div style="font-size:11px;text-align:center;margin-top:4px;letter-spacing:.5px"><a class="zzchan" href="https://qm.qq.com/q/SWaNAxUcoO" target="_blank" rel="noopener" onclick="return zzOpenUrl(this.href)" title="点一下加入 BUG 反馈群">BUG反馈Q群：592941563</a></div>
   <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px;line-height:1.7;letter-spacing:.5px">如遇报错请连同错误代码与运行环境一起截图发往群聊@群主。</div>
   <div id="zzEnvLine" style="font-size:11px;color:var(--muted);text-align:center;margin-top:6px;line-height:1.7;letter-spacing:.3px">运行环境 检测中…</div>
 </div>
@@ -18206,14 +18355,17 @@ function wp2gSave(k){
   window.zzpChunk=function(){ return P(cur).chunk*MB; };
   window.zzpBigRead=function(){ return P(cur).bigRead*MB; };
   window.zzpSuggest=suggest;
+  function chipStyle(){
+    var c=(cur==='low')?'var(--accent)':'var(--ok)';
+    return 'display:inline-flex;align-items:center;padding:1px 6px;border-radius:8px;font-size:10.5px;line-height:1.6;letter-spacing:0;white-space:nowrap;'
+      +'color:'+c+';border:1px solid color-mix(in srgb,'+c+' 40%,transparent);background:color-mix(in srgb,'+c+' 12%,transparent)';
+  }
   window.zzpChipHtml=function(){
-    var s='display:inline-flex;align-items:center;padding:1px 6px;border-radius:8px;font-size:10.5px;line-height:1.6;letter-spacing:0;white-space:nowrap;'
-      +'color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent)';
-    return '<span id="zzPerfChip" title="点开可切低性能 / 均衡 / 高性能" style="'+s+'">性能 '+P(cur).name+'</span>';
+    return '<span id="zzPerfChip" title="点开可切低性能 / 均衡 / 高性能" style="'+chipStyle()+'">性能 '+P(cur).name+'</span>';
   };
   window.zzpPaint=function(){
     try{
-      var chip=document.getElementById('zzPerfChip'); if(chip) chip.textContent='性能 '+P(cur).name;
+      var chip=document.getElementById('zzPerfChip'); if(chip){ chip.textContent='性能 '+P(cur).name; chip.style.cssText=chipStyle(); }
       var box=document.getElementById('zzPerfBox'); if(!box) return;
       var bs=box.querySelectorAll('[data-zp]');
       for(var i=0;i<bs.length;i++){
