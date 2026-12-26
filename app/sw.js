@@ -1,4 +1,4 @@
-var CACHE = "zzs-pwa-v32";
+var CACHE = "zzs-pwa-v33";
 var PRECACHE = [
   "./",
   "./index.html",

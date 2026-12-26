@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--PAGE:v720-->
+<!--PAGE:v721-->
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="UTF-8">
@@ -661,7 +661,7 @@ window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
     paintEnv();
   }
   function zzEnvReport(){
-    var m=ZZ_ENV.meta||{}, out=['作战实验室 4.81 · 运行环境自检'];
+    var m=ZZ_ENV.meta||{}, out=['作战实验室 4.82 · 运行环境自检'];
     try{ out.push('时间 '+new Date().toLocaleString('zh-CN',{hour12:false})); }catch(e){}
     out.push('浏览器 '+(m.br||'—')+(m.app?' · App 内':'')+(m.desk?' · 桌面壳':'')+' · '+(m.proto||'')+' · '+(m.vw||'?')+'×'+(m.vh||'?')+'@'+(m.dpr||1));
     out.push('性能档 '+(window.zzp?zzp().name:'均衡')+'：'+(window.zzp?zzp().note:''));
@@ -723,7 +723,7 @@ window.DESKTOP_MAXSIDE = window.IS_DESKTOP ? 4096 : 1920;
     var head='<div style="flex:0 0 auto;padding:12px 12px 8px;border-bottom:1px solid color-mix(in srgb,var(--text) 10%,transparent)">'
       +'<div style="display:flex;align-items:center;justify-content:space-between">'
       +'<b style="font-size:13px;letter-spacing:.5px">运行环境自检</b>'
-      +'<span style="font-size:11px;color:var(--muted)">页面 4.81</span></div>'
+      +'<span style="font-size:11px;color:var(--muted)">页面 4.82</span></div>'
       +'<div style="font-size:11px;color:var(--muted);margin-top:2px">'+(m.br||'检测中…')+(m.app?' · App 内':'')+' · '+(m.proto||'')+' · '+(m.hc||'?')+' 核'+(m.nm?(' / '+(zzNomGB(m.nm)||m.nm)+'GB（系统 '+m.nm+'GB）'):(m.dm?(' / '+m.dm+'GB'):''))+'</div>'
       +(m.proto==='file'?'<div style="font-size:10.5px;color:var(--muted);margin-top:3px">本地文件方式打开：OPFS 与持久化会受限，网站版/App 里正常</div>':'')
       +(ZZ_ENV.ready&&ZZ_ENV.fails.length?('<div style="font-size:11.5px;color:var(--err);margin-top:4px">不支持 '+ZZ_ENV.fails.length+' 项：'+ZZ_ENV.fails.join('、')+'</div>'):'')
@@ -887,7 +887,7 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
 
 <header>
   <!-- 版本号：每次发版只改下面这个 v404 -->
-  <h1>作战实验室<span class="zz-ver">4.81</span></h1>
+  <h1>作战实验室<span class="zz-ver">4.82</span></h1>
   <p>与申鹤斗智斗勇の一站式藏图解图</p>
   <button type="button" class="upd-btn" onclick="updOpen()" title="查看最近几个版本的更新内容"><i></i>更新公告</button>
   <a class="upd-btn bug-btn" href="https://qm.qq.com/q/SWaNAxUcoO" target="_blank" rel="noopener"
@@ -898,12 +898,17 @@ makeDraggable(document.getElementById('refreshToggle'), function(){ location.rel
   <div class="upd-card">
     <div class="upd-head">
       <div class="upd-kicker">RELEASE NOTES</div>
-      <div class="upd-title">更新公告<span class="upd-pill">4.81</span></div>
+      <div class="upd-title">更新公告<span class="upd-pill">4.82</span></div>
       <button type="button" class="upd-x" onclick="updClose()" aria-label="关闭">×</button>
     </div>
     <div class="upd-body">
 <section class="upd-sec">
-<div class="upd-ver">4.81<em>本次</em></div>
+<div class="upd-ver">4.82<em>本次</em></div>
+<div class="upd-line"><span class="upd-tag add">新增</span><span>幻影码按像素定尺寸，最小 222px，图片丢进扫码软件直接就能认。</span></div>
+<div class="upd-line"><span class="upd-tag fix">修复</span><span>小表图下幻影码缩到糊、扫码软件扫不出来的问题。</span></div>
+</section>
+<section class="upd-sec">
+<div class="upd-ver">4.81</div>
 <div class="upd-line"><span class="upd-tag add">新增</span><span>在线网址、APK 下载、腾讯频道与 BUG 群一键直达；幻影图成品改白底/黑底双预览，点哪张放大哪张。</span></div>
 <div class="upd-line"><span class="upd-tag fix">修复</span><span>幻影图里图等比不拉伸、边带留空、画幅跟随表图；幻影图与光棱图宽屏铺满；性能徽标按档配色；频道、Q 群里点加入或跳转直接交给 QQ 打开。</span></div>
 </section>
@@ -5796,20 +5801,16 @@ function mmgSetProg(id,frac){ var e=document.getElementById(id); if(e){ e.classL
 var MMG_QR_ON=false;
 function mmgQrToggle(){ var el=document.getElementById('mmgQrOn'); MMG_QR_ON=!!(el&&el.checked); }
 function mmgMirageRect(w,h){
-  if(!MMG_QR_ON||!GP_QR_ROWS.length) return null;
-  var N=GP_QR_N, R=2, total=N+R*2;
-  var m=Math.round(Math.min(w,h)*0.02)+5;
-  var size=Math.max(96, Math.min(198, Math.round(Math.min(w,h)*0.18)));
-  var cell=Math.floor(size/total); if(cell<1) return null;
-  var q=cell*total;
-  var x=w-m-q, y=h-m-q;
+  if(!MMG_QR_ON) return null;
+  var g=zzQrGeom(w,h); if(!g) return null;
+  var x=w-g.m-g.q, y=h-g.m-g.q;
   if(x<0||y<0) return null;
-  return {w:w,h:h,x:x,y:y,q:q,cell:cell};
+  return {w:w,h:h,x:x,y:y,q:g.q,cell:g.cell,small:g.small};
 }
 function mmgUsablePx(w,h){ var r=mmgMirageRect(w,h); return w*h-(r?r.q*r.q:0); }
 function mmgApplyMiragePx(px,w,h){
   var rect=mmgMirageRect(w,h); if(!rect) return null;
-  var N=GP_QR_N,R=2,ix=rect.x,iy=rect.y,iq=rect.q,cell=rect.cell,si=GP_MRG_SI,sc=GP_MRG_SC;
+  var N=GP_QR_N,R=ZZ_QR_QUIET,ix=rect.x,iy=rect.y,iq=rect.q,cell=rect.cell,si=GP_MRG_SI,sc=GP_MRG_SC;
   var gI=new Float32Array(w*h);
   var yy,xx,r,c,row,pxx,pyy;
   for(yy=iy;yy<iy+iq;yy++){ if(yy<0||yy>=h) continue;
@@ -11473,13 +11474,11 @@ function gpDrawBadgeLabel(cx,w,h,txt){
 }
 /* 右下角幻影主页二维码；v522 起密码不印画面，标签恒空，不再为文字上移避让 */
 function gpDrawCornerQr(cx,w,h,label){
-  if(!GP_QR_ON||!GP_QR_ROWS.length) return;
-  var N=GP_QR_N, R=2, total=N+R*2;
-  var m=Math.round(Math.min(w,h)*0.02)+5;
-  var size=Math.max(96, Math.min(198, Math.round(Math.min(w,h)*0.18)));
-  var cell=Math.floor(size/total); if(cell<1) return;
-  var q=cell*total;
-  var x=w-m-q, y=h-m-q;
+  if(!GP_QR_ON) return;
+  var N=GP_QR_N, R=ZZ_QR_QUIET;
+  var g=zzQrGeom(w,h); if(!g) return;
+  var cell=g.cell, q=g.q;
+  var x=w-g.m-q, y=h-g.m-q;
   if(x<0||y<0) return;
   cx.save();
   cx.fillStyle='rgba(255,255,255,'+GP_QR_BG+')';
@@ -11495,15 +11494,13 @@ function gpDrawCornerQr(cx,w,h,label){
 }
 /* ===== 幻影角落码：黑底浮现二维码，白底保持表图原色；二维码下方同掩膜加一行提示小字 ===== */
 function gpMirageInner(w,h,label){
-  if(!GP_QR_ON||!GP_QR_ROWS.length) return null;
-  var N=GP_QR_N, R=2, total=N+R*2;
-  var m=Math.round(Math.min(w,h)*0.02)+5;
-  var size=Math.max(96, Math.min(198, Math.round(Math.min(w,h)*0.18)));
-  var cell=Math.floor(size/total); if(cell<1) return null;
-  var q=cell*total;
+  if(!GP_QR_ON) return null;
+  var N=GP_QR_N, R=ZZ_QR_QUIET;
+  var g=zzQrGeom(w,h); if(!g) return null;
+  var cell=g.cell, q=g.q;
   var th=Math.max(10, Math.round(q*0.16));          /* 提示文字带高度 */
   var Htot=q+th;
-  var x=w-m-q, y=h-m-Htot;
+  var x=w-g.m-q, y=h-g.m-Htot;
   if(x<0||y<0) return null;
   var gI=new Float32Array(w*h);
   var r,c,row,px,py,xx,yy;
@@ -11579,10 +11576,11 @@ function gpPrevToggleQr(){
   var wrap=document.getElementById('gpPrevWrap'); if(!wrap) return;
   var old=document.getElementById('gpQrOverlay');
   if(old){ old.remove(); return; }
-  var N=GP_QR_N, R=2, total=N+R*2;
+  var N=GP_QR_N, R=ZZ_QR_QUIET;
   var pw=wrap.clientWidth||240;
-  var size=Math.max(96, Math.min(180, Math.round(pw*0.35)));
-  var cell=Math.floor(size/total), q=cell*total;
+  var g=zzQrGeom(pw,pw); if(!g) return;
+  var cell=g.cell, q=g.q;
+  while(cell>1 && cell*g.total>Math.round(pw*0.62)){ cell--; q=cell*g.total; }
   var c=document.createElement('canvas'); c.width=q; c.height=q;
   var cx=c.getContext('2d');
   cx.fillStyle='#ffffff'; cx.fillRect(0,0,q,q);
@@ -11739,7 +11737,26 @@ var GP_QR_N=29;
 var GP_QR_BG=0.5;  /* 白底衬透明度：二维码定位角需要干净静默边，无白底实测扫不出 */
 var GP_QR_FG=0.8;  /* 黑码透明度：配合半透白底，实测全图可解码 */
 /* 幻影角落码参数（定稿：白底=表图原色，黑底浮现二维码） */
-var GP_MRG_SI=0.15;  /* 里图色阶 */
+var GP_MRG_SI=0.85;  /* 幻影码码块亮度：黑底上白块≈min(表图亮度, 255*0.85)，实测两套解码库整图全过，白底仍与表图同色 */
+/* 幻影码几何：29 模块矩阵 + 2 格静默边 = 33 格；按“像素/格”定尺寸，保证手机扫码软件能解 */
+var ZZ_QR_QUIET=4;       /* 码四周静默边格数（4 格才稳） */
+var ZZ_QR_PX_PER_CELL=150;  /* 短边每 150px 给 1 格（约 25% 边长） */
+var ZZ_QR_CELL_MIN=6;    /* 每格最少 6px（整码 222px），低于此值很多扫码软件解不出 */
+var ZZ_QR_CELL_MAX=8;    /* 每格最多 8px（整码 296px），再大就挤占表图 */
+var ZZ_QR_MAX_FRAC=0.7;  /* 码最多占短边 70%，表图特别小时按这个上限尽量给大 */
+function zzQrGeom(w,h){
+  if(!GP_QR_ROWS.length) return null;
+  var total=GP_QR_N+ZZ_QR_QUIET*2;
+  var mn=Math.min(w,h), m=Math.round(mn*0.02)+5;
+  var avail=Math.min(w-m*2, Math.round(mn*ZZ_QR_MAX_FRAC));
+  var cell=Math.round(mn/ZZ_QR_PX_PER_CELL);       /* 短边每 215px 给 1 格（约 18% 边长） */
+  if(cell<ZZ_QR_CELL_MIN) cell=ZZ_QR_CELL_MIN;     /* 下限：每格 6px，太小就扫不出 */
+  if(cell>ZZ_QR_CELL_MAX) cell=ZZ_QR_CELL_MAX;     /* 上限：每格 8px，再大挤占表图 */
+  while(cell>0 && cell*total>avail) cell--;
+  if(cell<1) return null;
+  var q=cell*total;
+  return {m:m,total:total,q:q,cell:cell,small:cell<ZZ_QR_CELL_MIN};
+}
 var GP_MRG_SC=1.0;   /* 表图色阶（拉满，白底不发灰） */
 var GP_MRG_WI=0.0;   /* 里图混合权重（0=白底不掺入里图，保持原图色彩） */
 var GP_QR_ROWS=[
